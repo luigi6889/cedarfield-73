@@ -231,6 +231,7 @@ en: {
   a_catsQ: "Last question. These are the expense categories for your books \u2014 fuel, materials, paying helpers, and so on. They come ready to use, and you can add your own later.",
   a_done: "All set! You're ready to work. Whenever you need me, tap the Pancho button and I'll walk you through it, step by step.",
   a_help: "Hi again! What do you want to do?",
+  a_intro: "Hello! I'm Pancho. Your business is already set up, so no long questions here. Welcome to {app}: everything you saved in the other apps is already here too.",
   a_helpPrices: "See or change my services and prices",
   a_helpClose: "Close",
   language: "Language", myServices: "My services and prices",
@@ -295,6 +296,7 @@ es: {
   a_catsQ: "\u00DAltima pregunta. Estas son las categor\u00EDas de gastos para tus libros: gasolina, materiales, pago a ayudantes, y as\u00ED. Ya vienen listas para usar, y puedes agregar las tuyas despu\u00E9s.",
   a_done: "\u00A1Listo! Ya puedes trabajar. Cuando me necesites, toca el bot\u00F3n de Pancho y te llevo paso a paso.",
   a_help: "\u00A1Hola otra vez! \u00BFQu\u00E9 quieres hacer?",
+  a_intro: "\u00A1Hola! Soy Pancho. Tu negocio ya qued\u00F3 configurado, as\u00ED que aqu\u00ED no hay preguntas largas. Bienvenido a {app}: todo lo que guardaste en las otras apps ya est\u00E1 aqu\u00ED tambi\u00E9n.",
   a_helpPrices: "Ver o cambiar mis servicios y precios",
   a_helpClose: "Cerrar",
   language: "Idioma", myServices: "Mis servicios y precios",
@@ -370,7 +372,7 @@ var UNIT_KEYS = ["visit","job","hour","sqft","tree","application","service"];
 
 function suiteDefaultData() {
   return {
-    settings: { lang: null, bizName: "", trades: [], payMethods: [], setupDone: false, lawnSeeded: false },
+    settings: { lang: null, bizName: "", trades: [], payMethods: [], setupDone: false, lawnSeeded: false, introApps: {} },
     clients: [], services: [], estimates: [], jobs: [], income: [], expenses: []
   };
 }
@@ -476,6 +478,29 @@ var suiteRenderMain = function () {};
    it adds Pancho's first-run view-preference question and the matching
    Settings control. Inert in Estimador and Bookkeeper. */
 var suiteViewPrefEnabled = false;
+/* Per-app first-run greeting: Pancho introduces himself the first time
+   EACH app is opened, not only in whichever app happened to run the
+   global setup first. The flag lives in settings.introApps, keyed by
+   this app's own SUITE_APP_NAME (set in its own script tag below). */
+function suiteIntroKey() {
+  return (typeof SUITE_APP_NAME !== "undefined" && SUITE_APP_NAME) ? SUITE_APP_NAME : "suite";
+}
+function suiteIntroDone() {
+  var m = suiteData.settings.introApps;
+  return !!(m && m[suiteIntroKey()] === true);
+}
+function suiteMarkIntroDone() {
+  if (!suiteData.settings.introApps) { suiteData.settings.introApps = {}; }
+  if (suiteData.settings.introApps[suiteIntroKey()] !== true) {
+    suiteData.settings.introApps[suiteIntroKey()] = true;
+    suiteSave();
+  }
+}
+function suiteAppDisplayName() {
+  var t = document.querySelector(".appTitle");
+  if (t && t.childNodes.length && t.childNodes[0].nodeType === 3) { return t.childNodes[0].textContent.trim(); }
+  return suiteIntroKey();
+}
 function suiteSchedView() {
   var v = suiteData.settings.schedView;
   return (v === "3weeks" || v === "gantt") ? v : "week";
@@ -498,7 +523,10 @@ function asstShow() {
   var ov = document.getElementById("assistantOverlay");
   if (!ov) { return; }
   ov.classList.remove("hiddenOverlay");
-  if (suiteData.settings.setupDone) { asstRenderHelp(); return; }
+  if (suiteData.settings.setupDone) {
+    if (!suiteIntroDone()) { asstRenderIntro(); return; }
+    asstRenderHelp(); return;
+  }
   var steps = asstBuildSteps();
   asstCurrentStep = steps.length ? steps[0] : null;
   document.getElementById("asstBody").innerHTML = "";
@@ -532,6 +560,7 @@ function asstAdvance() {
 }
 function asstFinishSetup() {
   suiteData.settings.setupDone = true;
+  suiteMarkIntroDone();
   suiteSave();
   asstHide();
   suiteRenderMain();
@@ -684,6 +713,26 @@ function asstPickLang(langCode) {
   suiteSave();
   suiteApplyLang();
   asstAdvance();
+}
+function asstRenderIntro() {
+  document.getElementById("asstBody").innerHTML = "";
+  asstBubble(tr("a_intro").replace("{app}", suiteAppDisplayName()));
+  if (suiteViewPrefEnabled && !suiteData.settings.schedView) {
+    /* Scheduler's own setup question was never asked (another app ran
+       the global setup): ask it here, as part of this app's own intro. */
+    asstSetActions('<button type="button" class="bigBtn" id="asstIntroGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    document.getElementById("asstIntroGo").addEventListener("click", function () {
+      asstCurrentStep = "viewPref";
+      asstRenderStep();
+    });
+  } else {
+    asstSetActions('<button type="button" class="bigBtn" id="asstIntroGo">' + suiteEsc(tr("startWorking")) + '</button>');
+    document.getElementById("asstIntroGo").addEventListener("click", function () {
+      suiteMarkIntroDone();
+      asstHide();
+      suiteRenderMain();
+    });
+  }
 }
 function asstRenderHelp() {
   document.getElementById("asstBody").innerHTML = "";
@@ -850,7 +899,7 @@ function suiteInit(renderMainFn) {
   var guide = document.getElementById("guideBtn");
   if (guide) { guide.addEventListener("click", function () { asstShow(); }); }
   suiteRenderMain();
-  if (!suiteData.settings.setupDone) { asstShow(); }
+  if (!suiteData.settings.setupDone || !suiteIntroDone()) { asstShow(); }
 }
 
 </script>

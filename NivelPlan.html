@@ -153,6 +153,29 @@ body.markup-on .markup-btn { min-height: 52px; min-width: 76px; font-size: 15.5p
 body.markup-on .markup-done { background: #d43a2a; color: #fff; font-weight: 700; }
 body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
 
+/* ---- phone fit (Dec 23, 2026): at phone width the side panels start
+   collapsed (see the phone-fit script at the end of this file) and the
+   chrome wraps instead of overflowing, so the whole app fits the screen
+   with no sideways scrolling and no panel floating over blank space.
+   Phone scope is view + field markup. Desktop layout above is unchanged. ---- */
+@media (max-width: 760px) {
+  html, body { overflow-x: hidden; }
+  #titlebar { gap: 8px; padding: 6px 8px; }
+  #titlebar .brand { font-size: 17px; }
+  #projectName { min-width: 0; flex: 1 1 auto; }
+  .lang-toggle { padding: 5px 9px; font-size: 13.5px; }
+  #menubar { flex-wrap: wrap; }
+  .menu-item { padding: 6px 9px; }
+  #main { overflow: hidden; }
+  #libraryPanel { width: min(218px, 82vw); }
+  #rightPanel { width: min(302px, 86vw); }
+  .expand-lib { width: 30px; font-size: 17px; }
+  #statusbar { flex-wrap: wrap; gap: 6px 10px; padding: 5px 8px; font-size: 12.5px; }
+  #statusbar .hint { flex: 1 1 100%; }
+  #statusbar .spacer { display: none; }
+  #coords { min-width: 0; }
+}
+
 </style>
 </head>
 <body>
@@ -5425,6 +5448,76 @@ ${xrefPos}
   window.__nivelplan = { editor, getDoc: () => doc, actions, importDxfText, showPreprintChecklist };
 })();
 
+</script>
+<script>
+/* Phone fit (Dec 23, 2026): at phone width (<= 760px) the fixed side
+   panels start collapsed, using the app's own collapse toggles, so the
+   canvas gets the screen and nothing needs sideways panning. Expanding
+   one panel collapses the other (the two fixed panels plus the canvas
+   cannot share a phone screen). Panels this script collapsed on the way
+   in are restored if the screen grows past phone width again, unless the
+   user has since toggled them by hand. Desktop behavior is untouched. */
+(function () {
+  "use strict";
+  var NP_PHONE_MAX = 760;
+  var npWasNarrow = null;
+  var npAutoLib = false;
+  var npAutoRight = false;
+  var npBusy = false;
+  function npIsNarrow() { return window.innerWidth <= NP_PHONE_MAX; }
+  function npPanelOpen(panelId) {
+    var p = document.getElementById(panelId);
+    return !!p && !p.classList.contains("collapsed");
+  }
+  function npClickBtn(id) {
+    var b = document.getElementById(id);
+    if (!b) { return; }
+    npBusy = true;
+    b.click();
+    npBusy = false;
+  }
+  function npApplyPhonePanels() {
+    var narrow = npIsNarrow();
+    if (narrow === npWasNarrow) { return; }
+    npWasNarrow = narrow;
+    if (narrow) {
+      if (npPanelOpen("libraryPanel")) { npClickBtn("collapseLib"); npAutoLib = true; }
+      if (npPanelOpen("rightPanel")) { npClickBtn("collapseRight"); npAutoRight = true; }
+    } else {
+      if (npAutoLib && !npPanelOpen("libraryPanel")) { npClickBtn("expandLib"); }
+      if (npAutoRight && !npPanelOpen("rightPanel")) { npClickBtn("expandRight"); }
+      npAutoLib = false;
+      npAutoRight = false;
+    }
+  }
+  function npAccordion(which) {
+    if (!npIsNarrow()) { return; }
+    /* Runs after the app's own toggle handler (registered earlier):
+       if this panel just opened, close the other one. */
+    setTimeout(function () {
+      if (which === "lib" && npPanelOpen("libraryPanel") && npPanelOpen("rightPanel")) { npClickBtn("collapseRight"); }
+      if (which === "right" && npPanelOpen("rightPanel") && npPanelOpen("libraryPanel")) { npClickBtn("collapseLib"); }
+    }, 0);
+  }
+  function npInitPhonePanels() {
+    var lib = document.getElementById("expandLib");
+    var right = document.getElementById("expandRight");
+    var cLib = document.getElementById("collapseLib");
+    var cRight = document.getElementById("collapseRight");
+    if (!lib || !right || !cLib || !cRight) { return; }
+    lib.addEventListener("click", function () { if (!npBusy) { npAutoLib = false; } npAccordion("lib"); });
+    right.addEventListener("click", function () { if (!npBusy) { npAutoRight = false; } npAccordion("right"); });
+    cLib.addEventListener("click", function () { if (!npBusy) { npAutoLib = false; } });
+    cRight.addEventListener("click", function () { if (!npBusy) { npAutoRight = false; } });
+    npApplyPhonePanels();
+    window.addEventListener("resize", npApplyPhonePanels);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", npInitPhonePanels);
+  } else {
+    npInitPhonePanels();
+  }
+})();
 </script>
 </body>
 </html>

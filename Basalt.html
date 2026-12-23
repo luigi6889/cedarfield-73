@@ -198,25 +198,53 @@
   .filesViewer img { max-width: 100%; max-height: 300px; border-radius: 8px; }
   .filesViewer .viewerCaption { font-size: 12px; color: var(--win-dim); margin-top: 6px; }
 
-  /* ---------- Phone layout ---------- */
+  /* ---------- Phone face (v3): one shell, two faces ----------
+     The elements below exist at every width but stay hidden unless the
+     phone media block shows them; the desktop face is untouched. */
+  #basaltHome, #basaltFavBar { display: none; }
   @media (max-width: 760px) {
-    #basaltDesktop { left: 0; bottom: 66px; }
-    #basaltDock {
-      top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 66px;
-      flex-direction: row; justify-content: flex-start; padding: 4px 2px;
-      border-right: none; border-top: 1px solid var(--line);
-      overflow-x: auto; overflow-y: hidden;
+    #basaltDesktop { left: 0; bottom: 84px; }
+    #basaltDock { display: none; }
+    #basaltHome {
+      position: fixed; top: 42px; left: 0; right: 0; bottom: 84px; z-index: 3000;
+      padding: 16px 14px; background: var(--wall);
+      grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 12px;
     }
-    .dockTile { width: 56px; padding: 4px 1px 3px; }
-    .dockTile .tileIcon { width: 36px; height: 36px; }
-    .dockTile svg { width: 22px; height: 22px; }
-    .dockTile .tileLabel { font-size: 8.5px; max-width: 54px; }
-    .dockTile .runDot { left: 50%; top: auto; bottom: 1px; transform: translateX(-50%); }
-    .dockTile.dockExtra { display: none; }
+    #basaltHome.basaltHomeShow { display: grid; }
+    .homeTile {
+      min-height: 88px; border: 1px solid var(--line); border-radius: 16px; cursor: pointer;
+      background: var(--tile-bg); color: var(--dock-ink); font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 4px;
+    }
+    .homeTile:active { background: var(--tile-bg-active); transform: scale(0.96); }
+    .homeTile.isRunning { border-color: var(--accent); }
+    .homeTileIcon { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; }
+    .homeTileIcon svg { width: 44px; height: 44px; }
+    .homeTileLabel { font-size: 13px; line-height: 1.2; text-align: center; }
+    #basaltFavBar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 84px; z-index: 4500;
+      background: var(--dock-bg); border-top: 1px solid var(--line);
+      display: flex; align-items: stretch; padding: 6px 4px;
+      backdrop-filter: blur(6px);
+    }
+    .favSlot {
+      flex: 1; border: none; background: transparent; cursor: pointer; color: var(--dock-ink);
+      font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border-radius: 12px; padding: 4px 1px;
+    }
+    .favSlot:active { background: var(--tile-bg-active); transform: scale(0.96); }
+    .favSlot.isFront { background: var(--tile-bg-active); }
+    .favIcon { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+    .favIcon svg { width: 28px; height: 28px; }
+    .favLabel { font-size: 11.5px; line-height: 1.15; text-align: center; }
     .basaltWindow {
       top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important;
       border-radius: 0; border: none; min-width: 0; min-height: 0;
     }
+    .winBtnMin, .winBtnMax { display: none; }
+    .winBtnClose { width: 48px; height: 38px; border-radius: 0; background: transparent; color: #e0533d; font-size: 16px; }
+    .fileRow button { min-height: 44px; }
   }
 </style>
 </head>
@@ -239,6 +267,8 @@
 
 <div id="basaltDesktop"></div>
 <div id="basaltDock" role="navigation" aria-label="Basalt apps"></div>
+<div id="basaltHome" aria-label="Basalt apps"></div>
+<div id="basaltFavBar" role="navigation" aria-label="Favorite apps"></div>
 
 <script>
 "use strict";
@@ -252,7 +282,7 @@ var BASALT_APPS = [
   { id: "nivelplan",  label: "NivelPlan",     kind: "iframe", src: "NivelPlan.html" },
   { id: "estimador",  label: "Estimador",          kind: "iframe", src: "Estimador.html" },
   { id: "scheduler",  label: "Scheduler",          kind: "iframe", src: "Scheduler.html" },
-  { id: "bookkeeper", label: "Bookkeeper Personal", kind: "iframe", src: "Bookkeeper.html" },
+  { id: "bookkeeper", label: "Bookkeeper Personal", shortLabel: "Bookkeeper", kind: "iframe", src: "Bookkeeper.html" },
   { id: "sealmentor", label: "SealMentor",    kind: "iframe", src: "https://luigi6889.github.io/northbench-52/" },
   { id: "monk",       label: "Monk's Gambit", kind: "iframe", src: "https://luigi6889.github.io/monks-gambit/" },
   { id: "docs",       label: "Docs",          kind: "stub", extra: false },
@@ -275,13 +305,21 @@ var BASALT_GLYPHS = {
   slides: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><rect x="3" y="4" width="18" height="12"/><path d="M12 16v3M8 21l4-2 4 2M7 8h6M7 11.5h9"/></svg>',
   layout: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><rect x="3" y="3" width="18" height="18"/><path d="M3 10h11V3M14 10v11M14 15h7"/></svg>',
   ide: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.9"><path d="M8 6 L3 12l5 6M16 6l5 6-5 6"/></svg>',
-  files: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
+  files: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>'
 };
+
+/* Phone favorites bar: one explicit list, in this order (never derived
+   from registry order). NivelPlan holds the fifth slot because its
+   canonical panel fix lands in the same build as this phone face. */
+var BASALT_FAVORITES = ["estimador", "scheduler", "bookkeeper", "files", "nivelplan"];
 
 var basaltZTop = 10;
 var basaltOpenWins = {};   /* appId -> window element */
 var basaltCascade = 0;
 var basaltDragState = null;
+var basaltFrontApp = null;   /* appId of the front window (phone face) */
+var basaltPhoneHidden = {};  /* appIds hidden only by phone switching */
 
 /* ---------- Theme ---------- */
 function basaltApplyTheme(themeName) {
@@ -334,6 +372,7 @@ function basaltAppById(appId) {
 function basaltFocusWindow(winEl) {
   basaltZTop += 1;
   winEl.style.zIndex = basaltZTop;
+  if (winEl.id && winEl.id.indexOf("win-") === 0) { basaltFrontApp = winEl.id.slice(4); }
 }
 function basaltLaunchApp(appId) {
   var appDef = basaltAppById(appId);
@@ -342,12 +381,14 @@ function basaltLaunchApp(appId) {
   if (existing) {
     existing.style.display = "flex";
     basaltFocusWindow(existing);
+    basaltPhoneOnLaunch(appId);
     return;
   }
   var desktop = document.getElementById("basaltDesktop");
   var winEl = document.createElement("div");
   winEl.className = "basaltWindow";
   winEl.id = "win-" + appId;
+  winEl.style.display = "flex";
   var offset = (basaltCascade % 6) * 28;
   basaltCascade += 1;
   winEl.style.width = "720px";
@@ -384,6 +425,7 @@ function basaltLaunchApp(appId) {
   basaltOpenWins[appId] = winEl;
   basaltMarkTileRunning(appId, true);
   basaltFocusWindow(winEl);
+  basaltPhoneOnLaunch(appId);
 
   titlebar.querySelector(".winBtnClose").addEventListener("click", function (ev) { ev.stopPropagation(); basaltCloseWindow(appId); });
   titlebar.querySelector(".winBtnMin").addEventListener("click", function (ev) { ev.stopPropagation(); basaltMinimizeWindow(appId); });
@@ -396,9 +438,16 @@ function basaltLaunchApp(appId) {
 function basaltCloseWindow(appId) {
   var winEl = basaltOpenWins[appId];
   if (!winEl) { return; }
+  var wasFront = (basaltFrontApp === appId);
   if (winEl.parentNode) { winEl.parentNode.removeChild(winEl); }
   delete basaltOpenWins[appId];
+  delete basaltPhoneHidden[appId];
   basaltMarkTileRunning(appId, false);
+  if (wasFront) {
+    basaltFrontApp = null;
+    if (basaltIsPhone()) { basaltShowHome(); }
+  }
+  basaltMarkFavActive();
 }
 function basaltMinimizeWindow(appId) {
   var winEl = basaltOpenWins[appId];
@@ -409,6 +458,7 @@ function basaltToggleMaxWindow(appId) {
   if (winEl) { winEl.classList.toggle("isMaximized"); basaltFocusWindow(winEl); }
 }
 function basaltStartDrag(ev, winEl) {
+  if (basaltIsPhone()) { return; }
   if (winEl.classList.contains("isMaximized")) { return; }
   if (ev.target && ev.target.classList && ev.target.classList.contains("winBtn")) { return; }
   basaltDragState = {
@@ -433,6 +483,122 @@ function basaltInitDrag() {
     winEl.style.top = ny + "px";
   });
   document.addEventListener("mouseup", function () { basaltDragState = null; });
+}
+
+/* ---------- Phone face (v3) ----------
+   One shell, two faces: at phone width the dock gives way to a
+   3-column grid home plus a fixed favorites bar. Switching faces or
+   apps NEVER reloads a local iframe: windows are only hidden and
+   re-displayed, because an unsaved Estimador draft lives in its
+   iframe's memory. A window element is destroyed only by its own
+   titlebar close button. No status strip (cut by design). */
+function basaltIsPhone() {
+  try { return !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches); }
+  catch (err) { return false; }
+}
+function basaltBuildHome() {
+  var home = document.getElementById("basaltHome");
+  if (!home) { return; }
+  BASALT_APPS.forEach(function (appDef) {
+    var tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "homeTile";
+    tile.setAttribute("data-app", appDef.id);
+    tile.setAttribute("aria-label", appDef.label);
+    tile.innerHTML = '<span class="homeTileIcon">' + BASALT_GLYPHS[appDef.id] + '</span><span class="homeTileLabel">' + (appDef.shortLabel || appDef.label) + "</span>";
+    tile.addEventListener("click", function () { basaltLaunchApp(appDef.id); });
+    home.appendChild(tile);
+  });
+}
+function basaltBuildFavBar() {
+  var bar = document.getElementById("basaltFavBar");
+  if (!bar) { return; }
+  var homeSlot = document.createElement("button");
+  homeSlot.type = "button";
+  homeSlot.className = "favSlot favHome";
+  homeSlot.setAttribute("aria-label", "Home");
+  homeSlot.innerHTML = '<span class="favIcon">' + BASALT_GLYPHS.home + '</span><span class="favLabel">Home</span>';
+  homeSlot.addEventListener("click", function () { basaltShowHome(); });
+  bar.appendChild(homeSlot);
+  BASALT_FAVORITES.forEach(function (favId) {
+    var appDef = basaltAppById(favId);
+    if (!appDef) { return; }
+    var slot = document.createElement("button");
+    slot.type = "button";
+    slot.className = "favSlot";
+    slot.setAttribute("data-app", favId);
+    slot.setAttribute("aria-label", appDef.label);
+    slot.innerHTML = '<span class="favIcon">' + BASALT_GLYPHS[favId] + '</span><span class="favLabel">' + (appDef.shortLabel || appDef.label) + "</span>";
+    slot.addEventListener("click", function () { basaltLaunchApp(favId); });
+    bar.appendChild(slot);
+  });
+}
+function basaltMarkFavActive() {
+  var slots = document.querySelectorAll(".favSlot");
+  for (var i = 0; i < slots.length; i++) {
+    var slotApp = slots[i].getAttribute("data-app");
+    if (slots[i].classList.contains("favHome")) {
+      slots[i].classList.toggle("isFront", !basaltFrontApp);
+    } else {
+      slots[i].classList.toggle("isFront", !!slotApp && slotApp === basaltFrontApp);
+    }
+  }
+  var tiles = document.querySelectorAll(".homeTile");
+  for (var j = 0; j < tiles.length; j++) {
+    tiles[j].classList.toggle("isRunning", !!basaltOpenWins[tiles[j].getAttribute("data-app")]);
+  }
+}
+function basaltPhoneOnLaunch(appId) {
+  basaltFrontApp = appId;
+  if (basaltIsPhone()) {
+    for (var otherId in basaltOpenWins) {
+      if (otherId === appId) { continue; }
+      var otherWin = basaltOpenWins[otherId];
+      if (otherWin.style.display !== "none") { basaltPhoneHidden[otherId] = true; }
+      otherWin.style.display = "none";
+    }
+    delete basaltPhoneHidden[appId];
+    var home = document.getElementById("basaltHome");
+    if (home) { home.classList.remove("basaltHomeShow"); }
+  }
+  basaltMarkFavActive();
+}
+function basaltShowHome() {
+  if (!basaltIsPhone()) { return; }
+  for (var appId in basaltOpenWins) {
+    var winEl = basaltOpenWins[appId];
+    if (winEl.style.display !== "none") { basaltPhoneHidden[appId] = true; }
+    winEl.style.display = "none";
+  }
+  basaltFrontApp = null;
+  var home = document.getElementById("basaltHome");
+  if (home) { home.classList.add("basaltHomeShow"); }
+  basaltMarkFavActive();
+}
+function basaltApplyPhoneLayout() {
+  var home = document.getElementById("basaltHome");
+  if (!home) { return; }
+  if (basaltIsPhone()) {
+    var front = (basaltFrontApp && basaltOpenWins[basaltFrontApp]) ? basaltFrontApp : null;
+    for (var appId in basaltOpenWins) {
+      var winEl = basaltOpenWins[appId];
+      if (appId === front) {
+        winEl.style.display = "flex";
+        delete basaltPhoneHidden[appId];
+      } else {
+        if (winEl.style.display !== "none") { basaltPhoneHidden[appId] = true; }
+        winEl.style.display = "none";
+      }
+    }
+    home.classList.toggle("basaltHomeShow", !front);
+  } else {
+    home.classList.remove("basaltHomeShow");
+    for (var hidId in basaltPhoneHidden) {
+      if (basaltOpenWins[hidId]) { basaltOpenWins[hidId].style.display = "flex"; }
+    }
+    basaltPhoneHidden = {};
+  }
+  basaltMarkFavActive();
 }
 
 /* ---------- Stub body (honest Stage 2 placeholder) ---------- */
@@ -608,11 +774,20 @@ function basaltFilesDelete(recId) {
 function basaltInit() {
   basaltInitTheme();
   basaltBuildDock();
+  basaltBuildHome();
+  basaltBuildFavBar();
   basaltInitDrag();
   basaltTickClock();
   setInterval(basaltTickClock, 1000);
   document.getElementById("basaltThemeBtn").addEventListener("click", basaltToggleTheme);
   basaltFilesInit();
+  basaltApplyPhoneLayout();
+  var basaltMq = null;
+  try { basaltMq = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null; } catch (err) { basaltMq = null; }
+  if (basaltMq) {
+    if (basaltMq.addEventListener) { basaltMq.addEventListener("change", basaltApplyPhoneLayout); }
+    else if (basaltMq.addListener) { basaltMq.addListener(basaltApplyPhoneLayout); }
+  }
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", basaltInit);
