@@ -36,7 +36,7 @@ button.bigBtn, .bigBtn {
   background: #2e7d32; color: #fff; border: none; border-radius: 12px; cursor: pointer;
   margin: 8px 0; text-align: center; text-decoration: none;
 }
-button.bigBtn:active { filter: brightness(1.12); }
+button.bigBtn:active { filter: brightness(1.12); transform: scale(.985); }
 button.ghostBtn {
   display: block; width: 100%; min-height: 50px; padding: 11px 14px;
   font-size: 16px; font-weight: 600; font-family: inherit;
@@ -79,6 +79,16 @@ textarea.fInput { min-height: 76px; }
   z-index: 200; max-width: 92vw; text-align: center;
 }
 .toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ---------- Press feedback (touch-first: :active, never hover-only) ---------- */
+button { -webkit-tap-highlight-color: transparent; }
+button.bigBtn, button.ghostBtn, button.smallBtn, .iconBtn, .toggleBtn {
+  transition: transform .07s ease, filter .07s ease, background-color .07s ease;
+}
+button.ghostBtn:active { background: #e7f2e4; transform: scale(.985); }
+button.smallBtn:active { filter: brightness(.92); transform: scale(.96); }
+button.smallBtn.primary:active { filter: brightness(1.18); }
+.iconBtn:active { background: rgba(255,255,255,.34); transform: scale(.93); }
+.toggleBtn:active { background: #f1ebdb; transform: scale(.99); }
 /* ---------- Assistant overlay ---------- */
 #assistantOverlay {
   position: fixed; inset: 0; z-index: 100; background: #f4f1ea;
@@ -122,8 +132,25 @@ textarea.fInput { min-height: 76px; }
   display: block; width: 100%; text-align: left; min-height: 52px; margin: 7px 0;
   padding: 11px 14px; font-size: 16px; font-family: inherit; cursor: pointer;
   background: #f2eee1; border: 1.5px solid #cfc4ab; border-radius: 12px; color: #26221c;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .07s ease, background-color .12s ease, border-color .12s ease;
 }
+.svcChip:active { background: #e2efdb; border-color: #2e7d32; transform: scale(.99); }
 .svcChip .chipPrice { float: right; font-weight: 700; }
+.svcChip .chipCheck { display: none; font-weight: 800; color: #2e7d32; margin-right: 7px; }
+.svcChip.chipAdded { background: #d9ecd4; border-color: #2e7d32; }
+.svcChip.chipAdded .chipCheck { display: inline; }
+.svcHeadRow { align-items: baseline; }
+.estCountPill { background: #d9ecd4; color: #24551f; white-space: nowrap; }
+.addBanner {
+  position: sticky; top: 76px; z-index: 30;
+  background: #2e7d32; color: #fff; font-weight: 650; font-size: 15.5px;
+  border-radius: 10px; box-shadow: 0 2px 8px rgba(46,74,42,.35);
+  max-height: 0; padding: 0 14px; margin: 0; opacity: 0; overflow: hidden;
+  transform: translateY(-4px);
+  transition: opacity .2s ease, transform .2s ease, max-height .25s ease, padding .25s ease, margin .25s ease;
+}
+.addBanner.showBanner { opacity: 1; transform: none; max-height: 76px; padding: 11px 14px; margin: 4px 0 8px; }
 .lineRow { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid #eee6d4; }
 .lineRow .lineDesc { flex: 1; min-width: 0; }
 .lineRow .lineQty { width: 62px; min-height: 44px; padding: 6px; font-size: 16px; border: 1.5px solid #b9ae97; border-radius: 9px; }
@@ -149,7 +176,11 @@ textarea.fInput { min-height: 76px; }
       <input class="fInput" id="estClientAddr" type="text">
       <button type="button" class="bigBtn" id="estClientSaveBtn"></button>
     </div>
-    <h2 class="secTitle" id="estSvcTitle"></h2>
+    <div class="rowLine svcHeadRow">
+      <h2 class="secTitle grow" id="estSvcTitle"></h2>
+      <span class="pill estCountPill" id="estLineCount" style="display:none"></span>
+    </div>
+    <div id="estAddBanner" class="addBanner" role="status"></div>
     <div id="estSvcChips"></div>
     <div id="estLines"></div>
     <label class="fLabel" for="estCustomDesc" id="estCustomLabel"></label>
@@ -217,7 +248,8 @@ en: {
   u_tree: "per tree", u_application: "per application", u_service: "per service",
   date: "Date", total: "Total", amount: "Amount", description: "Description", category: "Category",
   newEstimate: "New estimate", estimates: "Estimates", noEstimates: "No estimates yet.",
-  tapServices: "Tap a service to add it:", customLine: "Custom line", descPh: "Description",
+  tapServices: "Tap a service to add it:", addedLine: "Added", lineWord: "line", linesWord: "lines",
+  customLine: "Custom line", descPh: "Description",
   qty: "Qty", saveEstimate: "Save estimate", printEst: "Print / share",
   est_draft: "Draft", est_sent: "Sent", est_accepted: "Accepted", est_rejected: "Rejected",
   markSent: "Mark sent", markAccepted: "Accept \u2014 create the job", markRejected: "Mark rejected",
@@ -280,7 +312,8 @@ es: {
   u_tree: "por \u00E1rbol", u_application: "por aplicaci\u00F3n", u_service: "por servicio",
   date: "Fecha", total: "Total", amount: "Cantidad", description: "Descripci\u00F3n", category: "Categor\u00EDa",
   newEstimate: "Nuevo estimado", estimates: "Estimados", noEstimates: "Todav\u00EDa no hay estimados.",
-  tapServices: "Toca un servicio para agregarlo:", customLine: "L\u00EDnea propia", descPh: "Descripci\u00F3n",
+  tapServices: "Toca un servicio para agregarlo:", addedLine: "Agregado", lineWord: "l\u00EDnea", linesWord: "l\u00EDneas",
+  customLine: "L\u00EDnea propia", descPh: "Descripci\u00F3n",
   qty: "Cant.", saveEstimate: "Guardar estimado", printEst: "Imprimir / compartir",
   est_draft: "Borrador", est_sent: "Enviado", est_accepted: "Aceptado", est_rejected: "Rechazado",
   markSent: "Marcar enviado", markAccepted: "Aceptar: crear el trabajo", markRejected: "Marcar rechazado",
@@ -871,13 +904,33 @@ function estRenderSvcChips() {
     var b = document.createElement("button");
     b.type = "button"; b.className = "svcChip";
     b.setAttribute("data-svc-chip", svc.id);
-    b.innerHTML = "<span>" + suiteEsc(suiteSvcName(svc)) + "</span><span class='chipPrice'>" + suiteMoney(svc.price) + "</span>";
+    b.innerHTML = "<span class='chipCheck' aria-hidden='true'>\u2713</span><span>" + suiteEsc(suiteSvcName(svc)) + "</span><span class='chipPrice'>" + suiteMoney(svc.price) + "</span>";
     b.addEventListener("click", function () {
       estDraftLines.push({ descEn: svc.nameEn, descEs: svc.nameEs, qty: 1, price: svc.price });
       estRenderLines();
+      estFlashChip(b);
+      estShowAdded(suiteSvcName(svc), svc.price);
     });
     host.appendChild(b);
   });
+}
+var estChipTimers = {};
+function estFlashChip(btn) {
+  var key = btn.getAttribute("data-svc-chip") || "";
+  btn.classList.remove("chipAdded");
+  void btn.offsetWidth;
+  btn.classList.add("chipAdded");
+  if (estChipTimers[key]) { clearTimeout(estChipTimers[key]); }
+  estChipTimers[key] = setTimeout(function () { btn.classList.remove("chipAdded"); }, 1500);
+}
+var estBannerTimer = null;
+function estShowAdded(desc, price) {
+  var banner = document.getElementById("estAddBanner");
+  if (!banner) { return; }
+  banner.textContent = tr("addedLine") + ": " + desc + " \u2014 " + suiteMoney(price);
+  banner.classList.add("showBanner");
+  if (estBannerTimer) { clearTimeout(estBannerTimer); }
+  estBannerTimer = setTimeout(function () { banner.classList.remove("showBanner"); }, 2600);
 }
 function estLineDesc(line) { return suiteLang() === "es" ? (line.descEs || line.descEn) : (line.descEn || line.descEs); }
 function estDraftTotal() {
@@ -913,6 +966,15 @@ function estRenderLines() {
     host.appendChild(row);
   });
   document.getElementById("estTotalVal").textContent = suiteMoney(estDraftTotal());
+  var countPill = document.getElementById("estLineCount");
+  var nLines = estDraftLines.length;
+  if (nLines === 0) {
+    countPill.style.display = "none";
+    countPill.textContent = "";
+  } else {
+    countPill.style.display = "";
+    countPill.textContent = nLines + " " + (nLines === 1 ? tr("lineWord") : tr("linesWord")) + " \u00B7 " + suiteMoney(estDraftTotal());
+  }
 }
 function estRenderList() {
   var host = document.getElementById("estList");
@@ -1042,6 +1104,7 @@ function estInit() {
     document.getElementById("estCustomDesc").value = "";
     document.getElementById("estCustomPrice").value = "";
     estRenderLines();
+    estShowAdded(desc, price);
   });
   document.getElementById("estSaveBtn").addEventListener("click", function () {
     var cid = document.getElementById("estClientSel").value;

@@ -36,7 +36,7 @@ button.bigBtn, .bigBtn {
   background: #2e7d32; color: #fff; border: none; border-radius: 12px; cursor: pointer;
   margin: 8px 0; text-align: center; text-decoration: none;
 }
-button.bigBtn:active { filter: brightness(1.12); }
+button.bigBtn:active { filter: brightness(1.12); transform: scale(.985); }
 button.ghostBtn {
   display: block; width: 100%; min-height: 50px; padding: 11px 14px;
   font-size: 16px; font-weight: 600; font-family: inherit;
@@ -79,6 +79,16 @@ textarea.fInput { min-height: 76px; }
   z-index: 200; max-width: 92vw; text-align: center;
 }
 .toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ---------- Press feedback (touch-first: :active, never hover-only) ---------- */
+button { -webkit-tap-highlight-color: transparent; }
+button.bigBtn, button.ghostBtn, button.smallBtn, .iconBtn, .toggleBtn {
+  transition: transform .07s ease, filter .07s ease, background-color .07s ease;
+}
+button.ghostBtn:active { background: #e7f2e4; transform: scale(.985); }
+button.smallBtn:active { filter: brightness(.92); transform: scale(.96); }
+button.smallBtn.primary:active { filter: brightness(1.18); }
+.iconBtn:active { background: rgba(255,255,255,.34); transform: scale(.93); }
+.toggleBtn:active { background: #f1ebdb; transform: scale(.99); }
 /* ---------- Assistant overlay ---------- */
 #assistantOverlay {
   position: fixed; inset: 0; z-index: 100; background: #f4f1ea;
@@ -244,7 +254,8 @@ en: {
   u_tree: "per tree", u_application: "per application", u_service: "per service",
   date: "Date", total: "Total", amount: "Amount", description: "Description", category: "Category",
   newEstimate: "New estimate", estimates: "Estimates", noEstimates: "No estimates yet.",
-  tapServices: "Tap a service to add it:", customLine: "Custom line", descPh: "Description",
+  tapServices: "Tap a service to add it:", addedLine: "Added", lineWord: "line", linesWord: "lines",
+  customLine: "Custom line", descPh: "Description",
   qty: "Qty", saveEstimate: "Save estimate", printEst: "Print / share",
   est_draft: "Draft", est_sent: "Sent", est_accepted: "Accepted", est_rejected: "Rejected",
   markSent: "Mark sent", markAccepted: "Accept \u2014 create the job", markRejected: "Mark rejected",
@@ -307,7 +318,8 @@ es: {
   u_tree: "por \u00E1rbol", u_application: "por aplicaci\u00F3n", u_service: "por servicio",
   date: "Fecha", total: "Total", amount: "Cantidad", description: "Descripci\u00F3n", category: "Categor\u00EDa",
   newEstimate: "Nuevo estimado", estimates: "Estimados", noEstimates: "Todav\u00EDa no hay estimados.",
-  tapServices: "Toca un servicio para agregarlo:", customLine: "L\u00EDnea propia", descPh: "Descripci\u00F3n",
+  tapServices: "Toca un servicio para agregarlo:", addedLine: "Agregado", lineWord: "l\u00EDnea", linesWord: "l\u00EDneas",
+  customLine: "L\u00EDnea propia", descPh: "Descripci\u00F3n",
   qty: "Cant.", saveEstimate: "Guardar estimado", printEst: "Imprimir / compartir",
   est_draft: "Borrador", est_sent: "Enviado", est_accepted: "Aceptado", est_rejected: "Rechazado",
   markSent: "Marcar enviado", markAccepted: "Aceptar: crear el trabajo", markRejected: "Marcar rechazado",
