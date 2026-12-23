@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141210">
+<title>Basalt</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", "Ubuntu", "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+
+  /* ---------- Theme palettes ---------- */
+  :root, html[data-theme="dark"] {
+    --bar-bg: #141210;
+    --bar-ink: #f0e9e0;
+    --dock-bg: rgba(22, 19, 16, 0.86);
+    --dock-ink: #e8dfd2;
+    --tile-bg: rgba(255, 255, 255, 0.06);
+    --tile-bg-hover: rgba(255, 255, 255, 0.13);
+    --tile-bg-active: rgba(255, 122, 41, 0.22);
+    --win-bg: #221e1a;
+    --win-bar: #2e2823;
+    --win-ink: #f0e9e0;
+    --win-dim: #b3a48f;
+    --line: #3b342b;
+    --panel: #2a251f;
+    --accent: #ff7a29;
+    --accent-soft: #ffb347;
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    --wall:
+      radial-gradient(640px 420px at 90% 108%, rgba(255, 92, 18, 0.55), rgba(255, 92, 18, 0) 62%),
+      radial-gradient(1000px 700px at 104% 88%, rgba(255, 164, 60, 0.20), rgba(255, 164, 60, 0) 60%),
+      radial-gradient(1200px 800px at 12% -10%, rgba(120, 104, 84, 0.20), rgba(120, 104, 84, 0) 55%),
+      linear-gradient(158deg, #28231e 0%, #191510 55%, #100d0a 100%);
+  }
+  html[data-theme="light"] {
+    --bar-bg: #eae2d2;
+    --bar-ink: #2b241c;
+    --dock-bg: rgba(240, 234, 220, 0.92);
+    --dock-ink: #3a3126;
+    --tile-bg: rgba(60, 45, 25, 0.06);
+    --tile-bg-hover: rgba(60, 45, 25, 0.12);
+    --tile-bg-active: rgba(255, 122, 41, 0.25);
+    --win-bg: #f8f3e8;
+    --win-bar: #ece3d0;
+    --win-ink: #2b241c;
+    --win-dim: #776851;
+    --line: #d9cdb4;
+    --panel: #fffdf6;
+    --accent: #e85d10;
+    --accent-soft: #ff8a3c;
+    --shadow: 0 18px 50px rgba(74, 58, 32, 0.28);
+    --wall:
+      radial-gradient(640px 420px at 90% 108%, rgba(255, 110, 30, 0.38), rgba(255, 110, 30, 0) 62%),
+      radial-gradient(1000px 700px at 104% 88%, rgba(255, 170, 70, 0.16), rgba(255, 170, 70, 0) 60%),
+      linear-gradient(158deg, #f4eddc 0%, #e9dfc9 58%, #ded0b2 100%);
+  }
+
+  /* ---------- Top bar ---------- */
+  #basaltTopbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 42px; z-index: 5000;
+    background: var(--bar-bg); color: var(--bar-ink);
+    display: flex; align-items: center; gap: 10px; padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  #basaltTopbar .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: 0.4px; font-size: 15px; }
+  #basaltTopbar .spacer { flex: 1; }
+  #basaltTopbar .aiWrap { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--bar-ink); opacity: 0.92; }
+  .aiDot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: basaltPulse 2.4s infinite; }
+  @keyframes basaltPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+  #basaltClock { font-size: 13.5px; font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+  #basaltThemeBtn {
+    background: var(--tile-bg); color: var(--bar-ink); border: 1px solid var(--line);
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 15px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #basaltThemeBtn:hover { background: var(--tile-bg-hover); }
+
+  /* ---------- Desktop ---------- */
+  #basaltDesktop {
+    position: fixed; top: 42px; left: 78px; right: 0; bottom: 0;
+    background: var(--wall);
+    overflow: hidden;
+    transition: background 0.25s ease;
+  }
+
+  /* ---------- Dock ---------- */
+  #basaltDock {
+    position: fixed; top: 42px; left: 0; bottom: 0; width: 78px; z-index: 4000;
+    background: var(--dock-bg); color: var(--dock-ink);
+    display: flex; flex-direction: column; align-items: center; padding: 10px 0; gap: 6px;
+    border-right: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+    overflow-y: auto; overflow-x: hidden;
+    transition: background 0.25s ease;
+  }
+  .dockTile {
+    width: 64px; padding: 7px 2px 5px; border: none; background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--dock-ink); border-radius: 12px; position: relative; flex: none;
+    font-family: inherit;
+  }
+  .dockTile .tileIcon {
+    width: 42px; height: 42px; border-radius: 11px; background: var(--tile-bg);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s ease;
+  }
+  .dockTile:hover .tileIcon { background: var(--tile-bg-hover); }
+  .dockTile.isRunning .tileIcon { background: var(--tile-bg-active); }
+  .dockTile .tileLabel { font-size: 9.5px; line-height: 1.15; text-align: center; max-width: 62px; overflow: hidden; }
+  .dockTile .runDot {
+    position: absolute; left: 3px; top: 50%; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); transform: translateY(-50%); display: none;
+  }
+  .dockTile.isRunning .runDot { display: block; }
+  .dockTile svg { width: 26px; height: 26px; }
+
+  /* ---------- Windows ---------- */
+  .basaltWindow {
+    position: absolute; display: flex; flex-direction: column;
+    background: var(--win-bg); color: var(--win-ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow); overflow: hidden;
+    min-width: 300px; min-height: 200px;
+  }
+  .basaltWindow.isMaximized { top: 8px !important; left: 8px !important; width: calc(100% - 16px) !important; height: calc(100% - 16px) !important; }
+  .winTitlebar {
+    height: 38px; flex: none; background: var(--win-bar);
+    display: flex; align-items: center; gap: 8px; padding: 0 10px;
+    cursor: grab; border-bottom: 1px solid var(--line);
+  }
+  .winTitlebar:active { cursor: grabbing; }
+  .winBtns { display: flex; gap: 7px; align-items: center; flex: none; }
+  .winBtn {
+    width: 15px; height: 15px; border-radius: 50%; border: none; cursor: pointer;
+    font-size: 10px; line-height: 1; color: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .winBtnClose { background: #e0533d; }
+  .winBtnMin { background: #d9a441; }
+  .winBtnMax { background: #7d9b5a; }
+  .winBtn:hover { filter: brightness(1.12); }
+  .winTitle { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .winBody { flex: 1; position: relative; overflow: hidden; background: var(--win-bg); }
+  .winBody iframe { width: 100%; height: 100%; border: none; display: block; background: #fff; }
+
+  /* Stub panel */
+  .stubPanel {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 28px; text-align: center; background: var(--panel);
+  }
+  .stubPanel svg { width: 64px; height: 64px; opacity: 0.9; }
+  .stubPanel h2 { font-size: 21px; font-weight: 650; }
+  .stubPanel p { font-size: 14px; color: var(--win-dim); max-width: 380px; line-height: 1.5; }
+  .stubBadge {
+    font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 20px; padding: 4px 12px;
+  }
+
+  /* Files window */
+  .filesWrap { height: 100%; display: flex; flex-direction: column; background: var(--win-bg); }
+  .filesToolbar {
+    flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .filesImportBtn {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .filesImportBtn:hover { filter: brightness(1.1); }
+  .filesNote { font-size: 12px; color: var(--win-dim); }
+  .filesList { flex: 1; overflow-y: auto; padding: 8px 12px; }
+  .filesEmpty { color: var(--win-dim); font-size: 13.5px; padding: 18px 6px; text-align: center; }
+  .fileRow {
+    display: flex; align-items: center; gap: 10px; padding: 8px 6px;
+    border-bottom: 1px solid var(--line); font-size: 13.5px;
+  }
+  .fileRow .fMeta { flex: 1; min-width: 0; }
+  .fileRow .fName { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fileRow .fSub { color: var(--win-dim); font-size: 11.5px; }
+  .fileRow button {
+    background: var(--tile-bg); color: var(--win-ink); border: 1px solid var(--line);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: inherit; flex: none;
+  }
+  .fileRow button:hover { background: var(--tile-bg-hover); }
+  .filesViewer { flex: none; max-height: 46%; overflow: auto; border-top: 1px solid var(--line); display: none; padding: 10px; text-align: center; }
+  .filesViewer img { max-width: 100%; max-height: 300px; border-radius: 8px; }
+  .filesViewer .viewerCaption { font-size: 12px; color: var(--win-dim); margin-top: 6px; }
+
+  /* ---------- Phone layout ---------- */
+  @media (max-width: 760px) {
+    #basaltDesktop { left: 0; bottom: 66px; }
+    #basaltDock {
+      top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 66px;
+      flex-direction: row; justify-content: flex-start; padding: 4px 2px;
+      border-right: none; border-top: 1px solid var(--line);
+      overflow-x: auto; overflow-y: hidden;
+    }
+    .dockTile { width: 56px; padding: 4px 1px 3px; }
+    .dockTile .tileIcon { width: 36px; height: 36px; }
+    .dockTile svg { width: 22px; height: 22px; }
+    .dockTile .tileLabel { font-size: 8.5px; max-width: 54px; }
+    .dockTile .runDot { left: 50%; top: auto; bottom: 1px; transform: translateX(-50%); }
+    .dockTile.dockExtra { display: none; }
+    .basaltWindow {
+      top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important;
+      border-radius: 0; border: none; min-width: 0; min-height: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="basaltTopbar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="2" y="2" width="44" height="44" rx="10" fill="#241d16"></rect>
+      <path d="M14 36 V12 h11 a7.5 7.5 0 0 1 0 15 h-4 v-5 h5 a7.5 7.5 0 0 1 0 15 z" fill="#e8ddc9"></path>
+      <path d="M31 33 l4 5 M33 22 l5 3" stroke="#ff7a29" stroke-width="2.4" stroke-linecap="round"></path>
+    </svg>
+    <span>Basalt</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="aiWrap"><span class="aiDot"></span><span>AI</span></div>
+  <button id="basaltThemeBtn" type="button" title="Toggle light / dark theme" aria-label="Toggle light / dark theme">&#9789;</button>
+  <div id="basaltClock">--:--</div>
+</div>
+
+<div id="basaltDesktop"></div>
+<div id="basaltDock" role="navigation" aria-label="Basalt apps"></div>
+
+<script>
+"use strict";
+/* ================= Basalt Shell v1 =================
+   Single-file desktop shell. Apps plug in as windows.
+   Stage 1: shell + window manager + theme + Files.
+   Flagship apps with live pages load in iframes; the
+   office apps are honest Stage 2 stubs. */
+
+var BASALT_APPS = [
+  { id: "nivelplan",  label: "NivelPlan",     kind: "stub" },
+  { id: "estimador",  label: "Estimador",          kind: "iframe", src: "Estimador.html" },
+  { id: "scheduler",  label: "Scheduler",          kind: "iframe", src: "Scheduler.html" },
+  { id: "bookkeeper", label: "Bookkeeper Personal", kind: "iframe", src: "Bookkeeper.html" },
+  { id: "sealmentor", label: "SealMentor",    kind: "iframe", src: "https://luigi6889.github.io/northbench-52/" },
+  { id: "monk",       label: "Monk's Gambit", kind: "iframe", src: "https://luigi6889.github.io/monks-gambit/" },
+  { id: "docs",       label: "Docs",          kind: "stub", extra: false },
+  { id: "sheets",     label: "Sheets",        kind: "stub", extra: true },
+  { id: "slides",     label: "Slides",        kind: "stub", extra: true },
+  { id: "layout",     label: "Layout",        kind: "stub", extra: true },
+  { id: "ide",        label: "IDE",           kind: "stub", extra: false },
+  { id: "files",      label: "Files",         kind: "files", extra: false }
+];
+
+var BASALT_GLYPHS = {
+  estimador: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6M10 8h2"/></svg>',
+  scheduler: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17.5h7"/></svg>',
+  bookkeeper: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1z"/><path d="M5 17h14M9 7.5h6M9 11h6"/></svg>',
+  nivelplan: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><rect x="3" y="4" width="18" height="16"/><path d="M3 12h8V4M11 12v8M11 16h10"/></svg>',
+  sealmentor: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><circle cx="10" cy="10" r="6"/><path d="M13.5 13.5 L21 21M7.5 10h5M10 7.5v5"/></svg>',
+  monk: '<svg viewBox="0 0 24 24" fill="#ffb347"><text x="12" y="19" font-size="17" text-anchor="middle" fill="#ffb347">&#9822;</text></svg>',
+  docs: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>',
+  sheets: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><rect x="3" y="4" width="18" height="16"/><path d="M3 9.3h18M3 14.6h18M9 4v16M15 4v16"/></svg>',
+  slides: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><rect x="3" y="4" width="18" height="12"/><path d="M12 16v3M8 21l4-2 4 2M7 8h6M7 11.5h9"/></svg>',
+  layout: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><rect x="3" y="3" width="18" height="18"/><path d="M3 10h11V3M14 10v11M14 15h7"/></svg>',
+  ide: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.9"><path d="M8 6 L3 12l5 6M16 6l5 6-5 6"/></svg>',
+  files: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.7"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
+};
+
+var basaltZTop = 10;
+var basaltOpenWins = {};   /* appId -> window element */
+var basaltCascade = 0;
+var basaltDragState = null;
+
+/* ---------- Theme ---------- */
+function basaltApplyTheme(themeName) {
+  document.documentElement.setAttribute("data-theme", themeName);
+  try { localStorage.setItem("basalt_theme", themeName); } catch (err) { /* storage unavailable */ }
+  var btn = document.getElementById("basaltThemeBtn");
+  if (btn) { btn.innerHTML = themeName === "dark" ? "&#9789;" : "&#9728;"; }
+}
+function basaltToggleTheme() {
+  var current = document.documentElement.getAttribute("data-theme") || "dark";
+  basaltApplyTheme(current === "dark" ? "light" : "dark");
+}
+function basaltInitTheme() {
+  var saved = "dark";
+  try { saved = localStorage.getItem("basalt_theme") || "dark"; } catch (err) { saved = "dark"; }
+  basaltApplyTheme(saved === "light" ? "light" : "dark");
+}
+
+/* ---------- Clock ---------- */
+function basaltTickClock() {
+  var el = document.getElementById("basaltClock");
+  if (!el) { return; }
+  el.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+/* ---------- Dock ---------- */
+function basaltBuildDock() {
+  var dock = document.getElementById("basaltDock");
+  BASALT_APPS.forEach(function (appDef) {
+    var tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "dockTile" + (appDef.extra ? " dockExtra" : "");
+    tile.id = "dockTile-" + appDef.id;
+    tile.setAttribute("aria-label", appDef.label);
+    tile.innerHTML = '<span class="runDot"></span><span class="tileIcon">' + BASALT_GLYPHS[appDef.id] + '</span><span class="tileLabel">' + appDef.label + "</span>";
+    tile.addEventListener("click", function () { basaltLaunchApp(appDef.id); });
+    dock.appendChild(tile);
+  });
+}
+function basaltMarkTileRunning(appId, isRunning) {
+  var tile = document.getElementById("dockTile-" + appId);
+  if (tile) { tile.classList.toggle("isRunning", !!isRunning); }
+}
+
+/* ---------- Window manager ---------- */
+function basaltAppById(appId) {
+  for (var i = 0; i < BASALT_APPS.length; i++) { if (BASALT_APPS[i].id === appId) { return BASALT_APPS[i]; } }
+  return null;
+}
+function basaltFocusWindow(winEl) {
+  basaltZTop += 1;
+  winEl.style.zIndex = basaltZTop;
+}
+function basaltLaunchApp(appId) {
+  var appDef = basaltAppById(appId);
+  if (!appDef) { return; }
+  var existing = basaltOpenWins[appId];
+  if (existing) {
+    existing.style.display = "flex";
+    basaltFocusWindow(existing);
+    return;
+  }
+  var desktop = document.getElementById("basaltDesktop");
+  var winEl = document.createElement("div");
+  winEl.className = "basaltWindow";
+  winEl.id = "win-" + appId;
+  var offset = (basaltCascade % 6) * 28;
+  basaltCascade += 1;
+  winEl.style.width = "720px";
+  winEl.style.height = "480px";
+  winEl.style.left = (36 + offset) + "px";
+  winEl.style.top = (26 + offset) + "px";
+
+  var titlebar = document.createElement("div");
+  titlebar.className = "winTitlebar";
+  titlebar.innerHTML =
+    '<div class="winBtns">' +
+      '<button type="button" class="winBtn winBtnClose" aria-label="Close window">&#10005;</button>' +
+      '<button type="button" class="winBtn winBtnMin" aria-label="Minimize window">&#8722;</button>' +
+      '<button type="button" class="winBtn winBtnMax" aria-label="Maximize window">&#43;</button>' +
+    "</div>" +
+    '<div class="winTitle">' + appDef.label + "</div>";
+  winEl.appendChild(titlebar);
+
+  var body = document.createElement("div");
+  body.className = "winBody";
+  if (appDef.kind === "iframe") {
+    var frame = document.createElement("iframe");
+    frame.src = appDef.src;
+    frame.title = appDef.label;
+    frame.setAttribute("loading", "lazy");
+    body.appendChild(frame);
+  } else if (appDef.kind === "files") {
+    body.appendChild(basaltBuildFilesBody());
+  } else {
+    body.appendChild(basaltBuildStubBody(appDef));
+  }
+  winEl.appendChild(body);
+  desktop.appendChild(winEl);
+  basaltOpenWins[appId] = winEl;
+  basaltMarkTileRunning(appId, true);
+  basaltFocusWindow(winEl);
+
+  titlebar.querySelector(".winBtnClose").addEventListener("click", function (ev) { ev.stopPropagation(); basaltCloseWindow(appId); });
+  titlebar.querySelector(".winBtnMin").addEventListener("click", function (ev) { ev.stopPropagation(); basaltMinimizeWindow(appId); });
+  titlebar.querySelector(".winBtnMax").addEventListener("click", function (ev) { ev.stopPropagation(); basaltToggleMaxWindow(appId); });
+  titlebar.addEventListener("mousedown", function (ev) { basaltStartDrag(ev, winEl); });
+  winEl.addEventListener("mousedown", function () { basaltFocusWindow(winEl); });
+
+  if (appDef.kind === "files") { basaltFilesRefresh(); }
+}
+function basaltCloseWindow(appId) {
+  var winEl = basaltOpenWins[appId];
+  if (!winEl) { return; }
+  if (winEl.parentNode) { winEl.parentNode.removeChild(winEl); }
+  delete basaltOpenWins[appId];
+  basaltMarkTileRunning(appId, false);
+}
+function basaltMinimizeWindow(appId) {
+  var winEl = basaltOpenWins[appId];
+  if (winEl) { winEl.style.display = "none"; }
+}
+function basaltToggleMaxWindow(appId) {
+  var winEl = basaltOpenWins[appId];
+  if (winEl) { winEl.classList.toggle("isMaximized"); basaltFocusWindow(winEl); }
+}
+function basaltStartDrag(ev, winEl) {
+  if (winEl.classList.contains("isMaximized")) { return; }
+  if (ev.target && ev.target.classList && ev.target.classList.contains("winBtn")) { return; }
+  basaltDragState = {
+    winEl: winEl,
+    dx: ev.clientX - winEl.offsetLeft,
+    dy: ev.clientY - winEl.offsetTop
+  };
+  ev.preventDefault();
+}
+function basaltInitDrag() {
+  document.addEventListener("mousemove", function (ev) {
+    if (!basaltDragState) { return; }
+    var winEl = basaltDragState.winEl;
+    var desk = document.getElementById("basaltDesktop");
+    var maxX = Math.max(0, desk.clientWidth - 80);
+    var maxY = Math.max(0, desk.clientHeight - 30);
+    var nx = ev.clientX - basaltDragState.dx;
+    var ny = ev.clientY - basaltDragState.dy;
+    nx = Math.min(Math.max(nx, -winEl.clientWidth + 120), maxX);
+    ny = Math.min(Math.max(ny, 0), maxY);
+    winEl.style.left = nx + "px";
+    winEl.style.top = ny + "px";
+  });
+  document.addEventListener("mouseup", function () { basaltDragState = null; });
+}
+
+/* ---------- Stub body (honest Stage 2 placeholder) ---------- */
+function basaltBuildStubBody(appDef) {
+  var panel = document.createElement("div");
+  panel.className = "stubPanel";
+  panel.innerHTML =
+    BASALT_GLYPHS[appDef.id] +
+    "<h2>" + appDef.label + "</h2>" +
+    '<span class="stubBadge">Stage 2</span>' +
+    "<p>" + appDef.label + " plugs into Basalt at Stage 2. The shell, windows and files are live now; this app arrives as its own single file and opens right here.</p>";
+  return panel;
+}
+/* ---------- Files: on-device store (IndexedDB, memory fallback) ---------- */
+var basaltFileCache = [];
+var basaltDbHandle = null;
+var basaltDbIsFallback = false;
+var basaltViewerUrl = null;
+
+function basaltFilesInit() {
+  if (typeof indexedDB === "undefined") {
+    basaltDbIsFallback = true;
+    basaltFilesRefresh();
+    return;
+  }
+  var req;
+  try { req = indexedDB.open("basalt", 1); } catch (err) { basaltDbIsFallback = true; basaltFilesRefresh(); return; }
+  req.onupgradeneeded = function () {
+    var db = req.result;
+    if (!db.objectStoreNames.contains("files")) { db.createObjectStore("files", { keyPath: "id" }); }
+  };
+  req.onsuccess = function () { basaltDbHandle = req.result; basaltFilesLoadAll(); };
+  req.onerror = function () { basaltDbIsFallback = true; basaltFilesRefresh(); };
+}
+function basaltFilesLoadAll() {
+  if (!basaltDbHandle) { basaltFilesRefresh(); return; }
+  var tx = basaltDbHandle.transaction("files", "readonly");
+  var getReq = tx.objectStore("files").getAll();
+  getReq.onsuccess = function () {
+    basaltFileCache = getReq.result || [];
+    basaltFilesRefresh();
+  };
+  getReq.onerror = function () { basaltFilesRefresh(); };
+}
+function basaltFilesStorePut(rec) {
+  if (basaltDbIsFallback || !basaltDbHandle) { basaltFilesRefresh(); return; }
+  var tx = basaltDbHandle.transaction("files", "readwrite");
+  tx.objectStore("files").put(rec);
+  tx.oncomplete = function () { basaltFilesRefresh(); };
+  tx.onerror = function () { basaltFilesRefresh(); };
+}
+function basaltFilesStoreDelete(recId) {
+  if (basaltDbIsFallback || !basaltDbHandle) { basaltFilesRefresh(); return; }
+  var tx = basaltDbHandle.transaction("files", "readwrite");
+  tx.objectStore("files").delete(recId);
+  tx.oncomplete = function () { basaltFilesRefresh(); };
+  tx.onerror = function () { basaltFilesRefresh(); };
+}
+function basaltFormatSize(byteCount) {
+  if (byteCount < 1024) { return byteCount + " B"; }
+  if (byteCount < 1024 * 1024) { return (byteCount / 1024).toFixed(1) + " KB"; }
+  return (byteCount / (1024 * 1024)).toFixed(2) + " MB";
+}
+function basaltBuildFilesBody() {
+  var wrap = document.createElement("div");
+  wrap.className = "filesWrap";
+  wrap.innerHTML =
+    '<div class="filesToolbar">' +
+      '<button type="button" class="filesImportBtn" id="basaltImportBtn">Import file</button>' +
+      '<input type="file" id="basaltImportInput" multiple accept="image/*,.pdf,.doc,.docx,.txt,.md,.csv,.xls,.xlsx,.odt,.rtf" style="display:none">' +
+      '<span class="filesNote" id="basaltFilesNote">Files live on this device, inside Basalt.</span>' +
+    "</div>" +
+    '<div class="filesList" id="basaltFilesList"><div class="filesEmpty">Loading&hellip;</div></div>' +
+    '<div class="filesViewer" id="basaltFilesViewer"></div>';
+  var btn = wrap.querySelector("#basaltImportBtn");
+  var input = wrap.querySelector("#basaltImportInput");
+  btn.addEventListener("click", function () { input.click(); });
+  input.addEventListener("change", function () { basaltFilesImport(input); });
+  return wrap;
+}
+function basaltFilesImport(inputEl) {
+  var picked = inputEl.files;
+  if (!picked || picked.length === 0) { return; }
+  for (var i = 0; i < picked.length; i++) {
+    var pickedFile = picked[i];
+    var rec = {
+      id: "f" + Date.now() + "-" + Math.floor(Math.random() * 100000) + "-" + i,
+      fName: pickedFile.name,
+      fType: pickedFile.type || "file",
+      fSize: pickedFile.size,
+      addedAt: Date.now(),
+      blob: pickedFile
+    };
+    basaltFileCache.push(rec);
+    basaltFilesStorePut(rec);
+  }
+  inputEl.value = "";
+  basaltFilesRefresh();
+}
+function basaltFilesRefresh() {
+  var listEl = document.getElementById("basaltFilesList");
+  if (!listEl) { return; }
+  var noteEl = document.getElementById("basaltFilesNote");
+  if (noteEl && basaltDbIsFallback) {
+    noteEl.textContent = "On-device database unavailable here; files are kept for this session only.";
+  }
+  if (basaltFileCache.length === 0) {
+    listEl.innerHTML = '<div class="filesEmpty">No files yet. Import a photo, a PDF, or a document and it will live here, on this device.</div>';
+    return;
+  }
+  listEl.innerHTML = "";
+  basaltFileCache.forEach(function (rec) {
+    var row = document.createElement("div");
+    row.className = "fileRow";
+    var meta = document.createElement("div");
+    meta.className = "fMeta";
+    var nameDiv = document.createElement("div");
+    nameDiv.className = "fName";
+    nameDiv.textContent = rec.fName;
+    var subDiv = document.createElement("div");
+    subDiv.className = "fSub";
+    subDiv.textContent = rec.fType + " \u00B7 " + basaltFormatSize(rec.fSize);
+    meta.appendChild(nameDiv);
+    meta.appendChild(subDiv);
+    row.appendChild(meta);
+    if (rec.fType.indexOf("image/") === 0) {
+      var viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.textContent = "View";
+      viewBtn.addEventListener("click", function () { basaltFilesView(rec.id); });
+      row.appendChild(viewBtn);
+    }
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", function () { basaltFilesDelete(rec.id); });
+    row.appendChild(delBtn);
+    listEl.appendChild(row);
+  });
+}
+function basaltFilesView(recId) {
+  var rec = null;
+  basaltFileCache.forEach(function (r) { if (r.id === recId) { rec = r; } });
+  var viewer = document.getElementById("basaltFilesViewer");
+  if (!rec || !viewer) { return; }
+  viewer.style.display = "block";
+  if (basaltViewerUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
+    try { URL.revokeObjectURL(basaltViewerUrl); } catch (err) { /* ignore */ }
+    basaltViewerUrl = null;
+  }
+  if (typeof URL !== "undefined" && URL.createObjectURL && rec.blob) {
+    basaltViewerUrl = URL.createObjectURL(rec.blob);
+    viewer.innerHTML = "";
+    var img = document.createElement("img");
+    img.src = basaltViewerUrl;
+    img.alt = rec.fName;
+    var cap = document.createElement("div");
+    cap.className = "viewerCaption";
+    cap.textContent = rec.fName;
+    viewer.appendChild(img);
+    viewer.appendChild(cap);
+  } else {
+    viewer.innerHTML = '<div class="viewerCaption">Preview is not available in this browser session.</div>';
+  }
+}
+function basaltFilesDelete(recId) {
+  basaltFileCache = basaltFileCache.filter(function (r) { return r.id !== recId; });
+  basaltFilesStoreDelete(recId);
+  basaltFilesRefresh();
+}
+
+/* ---------- Init ---------- */
+function basaltInit() {
+  basaltInitTheme();
+  basaltBuildDock();
+  basaltInitDrag();
+  basaltTickClock();
+  setInterval(basaltTickClock, 1000);
+  document.getElementById("basaltThemeBtn").addEventListener("click", basaltToggleTheme);
+  basaltFilesInit();
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", basaltInit);
+} else {
+  basaltInit();
+}
+</script>
+</body>
+</html>

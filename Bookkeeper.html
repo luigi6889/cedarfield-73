@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bookkeeper Personal</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background: #f4f1ea; color: #26221c; font-size: 17px; line-height: 1.45;
+  padding-bottom: 34px;
+}
+header.appBar {
+  position: sticky; top: 0; z-index: 40;
+  background: #2e4a2a; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+header.appBar .appTitle { font-size: 20px; font-weight: 700; flex: 1; }
+header.appBar .bizLine { font-size: 12.5px; opacity: .85; font-weight: 400; display: block; }
+.iconBtn {
+  background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.35);
+  border-radius: 10px; min-width: 48px; min-height: 48px; font-size: 20px; cursor: pointer;
+}
+main { max-width: 640px; margin: 0 auto; padding: 14px 12px 10px; }
+h2.secTitle { font-size: 19px; margin: 18px 0 8px; }
+.card {
+  background: #fff; border: 1px solid #ddd5c3; border-radius: 14px;
+  padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(60,50,20,.08);
+}
+button.bigBtn, .bigBtn {
+  display: block; width: 100%; min-height: 54px; padding: 13px 16px;
+  font-size: 17px; font-weight: 650; font-family: inherit;
+  background: #2e7d32; color: #fff; border: none; border-radius: 12px; cursor: pointer;
+  margin: 8px 0; text-align: center; text-decoration: none;
+}
+button.bigBtn:active { filter: brightness(1.12); }
+button.ghostBtn {
+  display: block; width: 100%; min-height: 50px; padding: 11px 14px;
+  font-size: 16px; font-weight: 600; font-family: inherit;
+  background: #fff; color: #2e4a2a; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer;
+  margin: 8px 0; text-align: center;
+}
+button.smallBtn {
+  min-height: 44px; padding: 8px 14px; font-size: 15px; font-weight: 600; font-family: inherit;
+  background: #efe9db; color: #33302a; border: 1px solid #cfc4ab; border-radius: 10px; cursor: pointer;
+}
+button.smallBtn.primary { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+button.smallBtn.danger { background: #fbeae8; color: #8f2b21; border-color: #d9a49e; }
+.btnRow { display: flex; gap: 8px; flex-wrap: wrap; }
+.btnRow > button { flex: 1 1 auto; }
+label.fLabel { display: block; font-size: 14.5px; font-weight: 600; margin: 12px 0 5px; color: #4a4438; }
+input.fInput, select.fInput, textarea.fInput {
+  width: 100%; min-height: 52px; padding: 11px 12px; font-size: 17px; font-family: inherit;
+  border: 1.5px solid #b9ae97; border-radius: 10px; background: #fff; color: #26221c;
+}
+textarea.fInput { min-height: 76px; }
+.pill {
+  display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .3px;
+  padding: 3px 10px; border-radius: 20px; background: #e8e2d2; color: #57503f;
+  text-transform: uppercase;
+}
+.pill.st-draft { background: #e8e2d2; }
+.pill.st-sent { background: #dbe7f7; color: #274b73; }
+.pill.st-accepted, .pill.st-done, .pill.st-paid { background: #d9ecd4; color: #24551f; }
+.pill.st-rejected, .pill.st-cancelled, .pill.st-unpaid { background: #f6dcd8; color: #7c271c; }
+.pill.st-scheduled { background: #fdf0cd; color: #6b5310; }
+.rowLine { display: flex; align-items: center; gap: 10px; }
+.rowLine .grow { flex: 1; min-width: 0; }
+.money { font-weight: 700; font-variant-numeric: tabular-nums; }
+.muted { color: #7a7261; font-size: 14.5px; }
+.emptyNote { text-align: center; color: #7a7261; padding: 22px 10px; font-size: 16px; }
+.toastMsg {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+  background: #26221c; color: #fff; padding: 12px 20px; border-radius: 24px;
+  font-size: 15.5px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  z-index: 200; max-width: 92vw; text-align: center;
+}
+.toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ---------- Assistant overlay ---------- */
+#assistantOverlay {
+  position: fixed; inset: 0; z-index: 100; background: #f4f1ea;
+  display: flex; flex-direction: column;
+}
+#assistantOverlay.hiddenOverlay { display: none; }
+.asstHead {
+  background: #2e4a2a; color: #fff; padding: 14px; font-size: 19px; font-weight: 700;
+  display: flex; align-items: center; gap: 10px; flex: none;
+}
+.asstBody { flex: 1; overflow-y: auto; padding: 14px 12px; max-width: 640px; width: 100%; margin: 0 auto; }
+.bubble {
+  background: #fff; border: 1px solid #ddd5c3; border-radius: 16px 16px 16px 4px;
+  padding: 13px 15px; margin-bottom: 10px; font-size: 16.5px; max-width: 94%;
+  box-shadow: 0 1px 2px rgba(60,50,20,.07);
+}
+.bubble.userBubble { background: #dcebd8; border-color: #b9d3b2; margin-left: auto; border-radius: 16px 16px 4px 16px; }
+.asstActions { padding: 10px 12px 16px; max-width: 640px; width: 100%; margin: 0 auto; flex: none; }
+.priceEditRow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee6d4; }
+.priceEditRow .svcName { flex: 1; font-size: 15.5px; }
+.priceEditRow input { width: 104px; min-height: 46px; padding: 8px; font-size: 16px; border: 1.5px solid #b9ae97; border-radius: 9px; }
+.toggleBtn {
+  display: block; width: 100%; min-height: 54px; margin: 8px 0; padding: 12px 14px;
+  font-size: 16.5px; font-weight: 600; font-family: inherit; text-align: left;
+  background: #fff; border: 2px solid #b9ae97; border-radius: 12px; cursor: pointer; color: #26221c;
+}
+.toggleBtn.isOn { border-color: #2e7d32; background: #e7f2e4; }
+/* ---------- Print (estimate) ---------- */
+#printArea { display: none; }
+@media print {
+  body { background: #fff; padding: 0; }
+  header.appBar, main, #assistantOverlay, .toastMsg { display: none !important; }
+  #printArea { display: block; font-size: 14px; color: #000; padding: 10px; }
+  #printArea h1 { font-size: 22px; margin-bottom: 2px; }
+  #printArea table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  #printArea td, #printArea th { border-bottom: 1px solid #bbb; padding: 6px 4px; text-align: left; }
+  #printArea .pTotal { font-size: 17px; font-weight: 700; text-align: right; margin-top: 10px; }
+}
+
+.entryRow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eee6d4; }
+.entryRow .grow { flex: 1; min-width: 0; }
+.entryRow img.receiptThumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid #cfc4ab; }
+.negMoney { color: #8f2b21; }
+.posMoney { color: #24551f; }
+
+</style>
+</head>
+<body>
+<header class="appBar"><div class="appTitle">Bookkeeper Personal<span class="bizLine" id="bizLine"></span></div><button type="button" class="iconBtn" id="guideBtn">❓ Pancho</button><button type="button" class="iconBtn" id="settingsBtn" aria-label="Settings">⚙</button></header>
+<main>
+<section id="settingsPanel" style="display:none"><div class="card"><div id="settingsBody"></div></div></section>
+<div class="card">
+  <label class="fLabel" for="bkMonthInput" id="bkMonthLabel"></label>
+  <input class="fInput" id="bkMonthInput" type="month">
+  <div class="rowLine" style="margin-top:10px">
+    <span class="grow" id="bkIncTotalLabel"></span><span class="money" id="bkIncTotal">$0.00</span>
+  </div>
+  <div class="rowLine">
+    <span class="grow" id="bkExpTotalLabel"></span><span class="money" id="bkExpTotal">$0.00</span>
+  </div>
+  <div class="rowLine">
+    <span class="grow" id="bkNetLabel"></span><span class="money" id="bkNet">$0.00</span>
+  </div>
+</div>
+<div class="btnRow">
+  <button type="button" class="bigBtn" id="bkAddIncBtn" style="flex:1"></button>
+  <button type="button" class="bigBtn" id="bkAddExpBtn" style="flex:1"></button>
+</div>
+<section id="bkIncForm" style="display:none">
+  <div class="card">
+    <label class="fLabel" for="bkIncDate" id="bkIncDateLabel"></label>
+    <input class="fInput" id="bkIncDate" type="date">
+    <label class="fLabel" for="bkIncClientSel" id="bkIncClientLabel"></label>
+    <select class="fInput" id="bkIncClientSel"></select>
+    <label class="fLabel" for="bkIncDesc" id="bkIncDescLabel"></label>
+    <input class="fInput" id="bkIncDesc" type="text">
+    <label class="fLabel" for="bkIncAmount" id="bkIncAmountLabel"></label>
+    <input class="fInput" id="bkIncAmount" type="number" min="0" step="0.01">
+    <label class="fLabel" for="bkIncMethod" id="bkIncMethodLabel"></label>
+    <select class="fInput" id="bkIncMethod"></select>
+    <button type="button" class="bigBtn" id="bkIncSaveBtn"></button>
+    <button type="button" class="ghostBtn" id="bkIncCancelBtn"></button>
+  </div>
+</section>
+<section id="bkExpForm" style="display:none">
+  <div class="card">
+    <label class="fLabel" for="bkExpDate" id="bkExpDateLabel"></label>
+    <input class="fInput" id="bkExpDate" type="date">
+    <label class="fLabel" for="bkExpCat" id="bkExpCatLabel"></label>
+    <select class="fInput" id="bkExpCat"></select>
+    <label class="fLabel" for="bkExpDesc" id="bkExpDescLabel"></label>
+    <input class="fInput" id="bkExpDesc" type="text">
+    <label class="fLabel" for="bkExpAmount" id="bkExpAmountLabel"></label>
+    <input class="fInput" id="bkExpAmount" type="number" min="0" step="0.01">
+    <label class="fLabel" for="bkExpPhoto" id="bkExpPhotoLabel"></label>
+    <input class="fInput" id="bkExpPhoto" type="file" accept="image/*">
+    <button type="button" class="bigBtn" id="bkExpSaveBtn"></button>
+    <button type="button" class="ghostBtn" id="bkExpCancelBtn"></button>
+  </div>
+</section>
+<h2 class="secTitle" id="bkOwesTitle"></h2>
+<div id="bkOwes"></div>
+<h2 class="secTitle" id="bkEntriesTitle"></h2>
+<div id="bkEntries"></div>
+<h2 class="secTitle" id="bkYearTitle"></h2>
+<div class="card">
+  <label class="fLabel" for="bkYearInput" id="bkYearLabel"></label>
+  <input class="fInput" id="bkYearInput" type="number" min="2000" max="2100" step="1">
+  <div id="bkYearSummary" style="margin-top:10px"></div>
+</div>
+
+</main>
+<div id="printArea"></div>
+<div id="assistantOverlay" class="hiddenOverlay"><div class="asstHead"><span>Pancho</span></div><div class="asstBody" id="asstBody"></div><div class="asstActions" id="asstActions"></div></div>
+<div class="toastMsg" id="suiteToast"></div>
+<script>
+"use strict";
+/* ============ Shared suite core: i18n, data store, assistant, backup ============
+   Same core is embedded in Estimador, Scheduler and Bookkeeper Personal.
+   All data lives in ONE localStorage key so the three apps share clients,
+   services, estimates, jobs, income and expenses. */
+var SUITE_LS_KEY = "suite_data_v1";
+
+var I18N = {
+en: {
+  guide: "Guide", settings: "Settings",
+  a_langQ: "Hello! \u00A1Hola! First things first: which language do you prefer? \u2014 Primero: \u00BFqu\u00E9 idioma prefieres?",
+  a_welcome: "Welcome! I'm Pancho, your guide. I'll ask you a few quick questions to set this up for your business. It takes about two minutes, and you can change anything later.",
+  a_bizQ: "What is your business name? (You can skip this if you want.)",
+  bizNamePh: "Business name",
+  skip: "Skip", continueBtn: "Continue", startWorking: "Start working",
+  a_tradesQ: "What kind of work do you do? Tap all that apply, then Continue.",
+  trade_lawn: "Lawn & garden care", trade_construction: "General construction",
+  a_servicesQ: "These are the usual lawn services around the Tri-Cities, with average local prices to start from. Check them: tap any price and change it to yours. Your prices are the ones that count.",
+  a_constrQ: "For construction there are no preset prices \u2014 every job is different. Add your most common services with your own prices here. You can add more later, any time.",
+  svcNamePh: "Service name", svcPricePh: "Price",
+  addService: "Add service",
+  a_payQ: "How do your clients usually pay you? Tap all that apply.",
+  pay_cash: "Cash", pay_check: "Check", pay_zelle: "Zelle", pay_venmo: "Venmo", pay_card: "Card",
+  a_catsQ: "Last question. These are the expense categories for your books \u2014 fuel, materials, paying helpers, and so on. They come ready to use, and you can add your own later.",
+  a_done: "All set! You're ready to work. Whenever you need me, tap the Pancho button and I'll walk you through it, step by step.",
+  a_help: "Hi again! What do you want to do?",
+  a_helpPrices: "See or change my services and prices",
+  a_helpClose: "Close",
+  language: "Language", myServices: "My services and prices",
+  backupExport: "Save a backup copy", backupImport: "Restore from a backup",
+  backupDone: "Backup copy saved.", backupRestored: "Backup restored. Everything is back.",
+  backupBad: "That file is not a valid backup copy.",
+  save: "Save", cancel: "Cancel", deleteBtn: "Delete", savedMsg: "Saved.",
+  clients: "Clients", newClient: "New client", clientName: "Client name",
+  phone: "Phone", address: "Address", notes: "Notes",
+  noClients: "No clients yet. Add your first one.",
+  pickClient: "Choose a client",
+  price: "Price", unit: "Unit",
+  u_visit: "per visit", u_job: "per job", u_hour: "per hour", u_sqft: "per sq ft",
+  u_tree: "per tree", u_application: "per application", u_service: "per service",
+  date: "Date", total: "Total", amount: "Amount", description: "Description", category: "Category",
+  newEstimate: "New estimate", estimates: "Estimates", noEstimates: "No estimates yet.",
+  tapServices: "Tap a service to add it:", customLine: "Custom line", descPh: "Description",
+  qty: "Qty", saveEstimate: "Save estimate", printEst: "Print / share",
+  est_draft: "Draft", est_sent: "Sent", est_accepted: "Accepted", est_rejected: "Rejected",
+  markSent: "Mark sent", markAccepted: "Accept \u2014 create the job", markRejected: "Mark rejected",
+  estimateFor: "Estimate for", jobCreated: "Job created. You will see it in the Scheduler.",
+  needClient: "Choose a client first.", needLines: "Add at least one line first.",
+  jobs: "Jobs", newJob: "New job", noJobs: "No jobs here yet.",
+  jobTitleQ: "What work is it?", jobTitlePh: "e.g. Weekly mowing",
+  markDone: "Mark done", markCancelled: "Cancel job",
+  job_scheduled: "Scheduled", job_done: "Done", job_cancelled: "Cancelled",
+  recur: "Repeats", recur_none: "One time only", recur_weekly: "Every week", recur_biweekly: "Every 2 weeks",
+  thisWeek: "This week", allUpcoming: "All upcoming", prevWeek: "\u2039 Week", nextWeek: "Week \u203A",
+  viewWeek: "Week", view3Weeks: "3 weeks", viewGantt: "Gantt",
+  prev3: "\u2039 3 weeks", next3: "3 weeks \u203A", weekOf: "Week of",
+  viewPrefLabel: "Scheduler view",
+  a_viewQ: "One more thing, for the Scheduler: how do you like to see your jobs \u2014 one week at a time, three weeks at a time, or on a Gantt timeline chart? You can change this any time in Settings.",
+  today: "Today", nextCreated: "Next visit created automatically.",
+  income: "Income", expenses: "Expenses", addIncome: "Add income", addExpense: "Add expense",
+  owesMe: "Who owes me", nobodyOwes: "Nobody owes you right now. Nice.",
+  markPaid: "Mark paid", paidVia: "Paid by",
+  monthView: "Month view", yearSummary: "Year-end summary \u2014 for your tax preparer",
+  net: "Net", receiptPhoto: "Receipt photo (optional)", noEntries: "No entries this month.",
+  year: "Year", incomeTotal: "Total income", expenseTotal: "Total expenses",
+  cat_fuel: "Fuel", cat_materials: "Materials", cat_equipment: "Equipment",
+  cat_repairs: "Repairs & maintenance", cat_helpers: "Paying helpers", cat_insurance: "Insurance",
+  cat_phone: "Phone", cat_supplies: "Supplies", cat_other: "Other",
+  monthNames: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+  dayNames: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
+},
+es: {
+  guide: "Gu\u00EDa", settings: "Ajustes",
+  a_langQ: "Hello! \u00A1Hola! First things first: which language do you prefer? \u2014 Primero: \u00BFqu\u00E9 idioma prefieres?",
+  a_welcome: "\u00A1Bienvenido! Soy Pancho, tu gu\u00EDa. Te har\u00E9 unas preguntas r\u00E1pidas para dejar esto listo para tu negocio. Toma como dos minutos, y todo se puede cambiar despu\u00E9s.",
+  a_bizQ: "\u00BFC\u00F3mo se llama tu negocio? (Puedes saltarlo si quieres.)",
+  bizNamePh: "Nombre del negocio",
+  skip: "Saltar", continueBtn: "Continuar", startWorking: "Empezar a trabajar",
+  a_tradesQ: "\u00BFQu\u00E9 tipo de trabajo haces? Toca todos los que apliquen y luego Continuar.",
+  trade_lawn: "Jardiner\u00EDa", trade_construction: "Construcci\u00F3n general",
+  a_servicesQ: "Estos son los servicios t\u00EDpicos de jardiner\u00EDa en el \u00E1rea de Tri-Cities, con precios promedio locales para empezar. Rev\u00EDsalos: toca cualquier precio y c\u00E1mbialo por el tuyo. Los precios que cuentan son los tuyos.",
+  a_constrQ: "Para construcci\u00F3n no hay precios precargados: cada trabajo es distinto. Agrega aqu\u00ED tus servicios m\u00E1s comunes con tus propios precios. Puedes agregar m\u00E1s despu\u00E9s, cuando quieras.",
+  svcNamePh: "Nombre del servicio", svcPricePh: "Precio",
+  addService: "Agregar servicio",
+  a_payQ: "\u00BFC\u00F3mo te paga la mayor\u00EDa de tus clientes? Toca todos los que apliquen.",
+  pay_cash: "Efectivo", pay_check: "Cheque", pay_zelle: "Zelle", pay_venmo: "Venmo", pay_card: "Tarjeta",
+  a_catsQ: "\u00DAltima pregunta. Estas son las categor\u00EDas de gastos para tus libros: gasolina, materiales, pago a ayudantes, y as\u00ED. Ya vienen listas para usar, y puedes agregar las tuyas despu\u00E9s.",
+  a_done: "\u00A1Listo! Ya puedes trabajar. Cuando me necesites, toca el bot\u00F3n de Pancho y te llevo paso a paso.",
+  a_help: "\u00A1Hola otra vez! \u00BFQu\u00E9 quieres hacer?",
+  a_helpPrices: "Ver o cambiar mis servicios y precios",
+  a_helpClose: "Cerrar",
+  language: "Idioma", myServices: "Mis servicios y precios",
+  backupExport: "Guardar una copia de respaldo", backupImport: "Restaurar una copia",
+  backupDone: "Copia de respaldo guardada.", backupRestored: "Copia restaurada. Todo volvi\u00F3.",
+  backupBad: "Ese archivo no es una copia v\u00E1lida.",
+  save: "Guardar", cancel: "Cancelar", deleteBtn: "Borrar", savedMsg: "Guardado.",
+  clients: "Clientes", newClient: "Cliente nuevo", clientName: "Nombre del cliente",
+  phone: "Tel\u00E9fono", address: "Direcci\u00F3n", notes: "Notas",
+  noClients: "Todav\u00EDa no hay clientes. Agrega el primero.",
+  pickClient: "Elige un cliente",
+  price: "Precio", unit: "Unidad",
+  u_visit: "por visita", u_job: "por trabajo", u_hour: "por hora", u_sqft: "por pie cuadrado",
+  u_tree: "por \u00E1rbol", u_application: "por aplicaci\u00F3n", u_service: "por servicio",
+  date: "Fecha", total: "Total", amount: "Cantidad", description: "Descripci\u00F3n", category: "Categor\u00EDa",
+  newEstimate: "Nuevo estimado", estimates: "Estimados", noEstimates: "Todav\u00EDa no hay estimados.",
+  tapServices: "Toca un servicio para agregarlo:", customLine: "L\u00EDnea propia", descPh: "Descripci\u00F3n",
+  qty: "Cant.", saveEstimate: "Guardar estimado", printEst: "Imprimir / compartir",
+  est_draft: "Borrador", est_sent: "Enviado", est_accepted: "Aceptado", est_rejected: "Rechazado",
+  markSent: "Marcar enviado", markAccepted: "Aceptar: crear el trabajo", markRejected: "Marcar rechazado",
+  estimateFor: "Estimado para", jobCreated: "Trabajo creado. Lo ver\u00E1s en el Scheduler.",
+  needClient: "Primero elige un cliente.", needLines: "Primero agrega al menos una l\u00EDnea.",
+  jobs: "Trabajos", newJob: "Trabajo nuevo", noJobs: "Todav\u00EDa no hay trabajos aqu\u00ED.",
+  jobTitleQ: "\u00BFQu\u00E9 trabajo es?", jobTitlePh: "ej. Corte semanal",
+  markDone: "Marcar terminado", markCancelled: "Cancelar trabajo",
+  job_scheduled: "Agendado", job_done: "Terminado", job_cancelled: "Cancelado",
+  recur: "Se repite", recur_none: "Una sola vez", recur_weekly: "Cada semana", recur_biweekly: "Cada 2 semanas",
+  thisWeek: "Esta semana", allUpcoming: "Todos los pr\u00F3ximos", prevWeek: "\u2039 Semana", nextWeek: "Semana \u203A",
+  viewWeek: "Semana", view3Weeks: "3 semanas", viewGantt: "Gantt",
+  prev3: "\u2039 3 semanas", next3: "3 semanas \u203A", weekOf: "Semana del",
+  viewPrefLabel: "Vista del Scheduler",
+  a_viewQ: "Una cosa m\u00E1s, para el Scheduler: \u00BFc\u00F3mo te gusta ver tus trabajos: una semana a la vez, tres semanas a la vez, o en una l\u00EDnea de tiempo tipo Gantt? Lo puedes cambiar cuando quieras en Ajustes.",
+  today: "Hoy", nextCreated: "La siguiente visita se cre\u00F3 sola.",
+  income: "Ingresos", expenses: "Gastos", addIncome: "Agregar ingreso", addExpense: "Agregar gasto",
+  owesMe: "Qui\u00E9n me debe", nobodyOwes: "Nadie te debe ahorita. Qu\u00E9 bueno.",
+  markPaid: "Marcar pagado", paidVia: "Pag\u00F3 con",
+  monthView: "Vista del mes", yearSummary: "Resumen de fin de a\u00F1o \u2014 para quien te hace los impuestos",
+  net: "Neto", receiptPhoto: "Foto del recibo (opcional)", noEntries: "Sin movimientos este mes.",
+  year: "A\u00F1o", incomeTotal: "Ingresos totales", expenseTotal: "Gastos totales",
+  cat_fuel: "Gasolina", cat_materials: "Materiales", cat_equipment: "Equipo",
+  cat_repairs: "Reparaciones y mantenimiento", cat_helpers: "Pago a ayudantes", cat_insurance: "Seguro",
+  cat_phone: "Tel\u00E9fono", cat_supplies: "Suministros", cat_other: "Otro",
+  monthNames: ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
+  dayNames: ["dom","lun","mar","mi\u00E9","jue","vie","s\u00E1b"]
+}};
+
+var LAWN_PACK = [
+  { nameEn: "Lawn mowing, weekly (typical yard)", nameEs: "Corte de c\u00E9sped semanal (patio t\u00EDpico)", unit: "visit", price: 55 },
+  { nameEn: "Lawn mowing, biweekly", nameEs: "Corte de c\u00E9sped quincenal", unit: "visit", price: 65 },
+  { nameEn: "Lawn mowing, small lawn", nameEs: "Corte de c\u00E9sped, patio chico", unit: "visit", price: 65 },
+  { nameEn: "Lawn mowing, medium lawn", nameEs: "Corte de c\u00E9sped, patio mediano", unit: "visit", price: 75 },
+  { nameEn: "Lawn mowing, large lawn", nameEs: "Corte de c\u00E9sped, patio grande", unit: "visit", price: 85 },
+  { nameEn: "Lawn mowing, extra-large lawn", nameEs: "Corte de c\u00E9sped, patio extragrande", unit: "visit", price: 100 },
+  { nameEn: "One-time yard cleanup", nameEs: "Limpieza de jard\u00EDn (una vez)", unit: "job", price: 300 },
+  { nameEn: "Spring / fall cleanup", nameEs: "Limpieza de primavera / oto\u00F1o", unit: "job", price: 300 },
+  { nameEn: "Hedge & shrub trimming", nameEs: "Recorte de setos y arbustos", unit: "visit", price: 75 },
+  { nameEn: "Leaf removal", nameEs: "Remoci\u00F3n de hojas", unit: "service", price: 175 },
+  { nameEn: "Leaf removal, hourly", nameEs: "Remoci\u00F3n de hojas por hora", unit: "hour", price: 40 },
+  { nameEn: "Sprinkler blowout (winterization)", nameEs: "Soplado de aspersores (invierno)", unit: "service", price: 75 },
+  { nameEn: "Spring sprinkler startup", nameEs: "Arranque de aspersores (primavera)", unit: "service", price: 95 },
+  { nameEn: "Lawn aeration", nameEs: "Aireaci\u00F3n del c\u00E9sped", unit: "service", price: 120 },
+  { nameEn: "Fertilization", nameEs: "Fertilizaci\u00F3n", unit: "application", price: 75 },
+  { nameEn: "Weed control", nameEs: "Control de malezas", unit: "application", price: 75 },
+  { nameEn: "Overseeding", nameEs: "Sobresiembra (resiembra)", unit: "service", price: 150 },
+  { nameEn: "Sod installation", nameEs: "Instalaci\u00F3n de c\u00E9sped en rollo", unit: "sqft", price: 1.75 },
+  { nameEn: "Small tree pruning", nameEs: "Poda de \u00E1rboles peque\u00F1os", unit: "tree", price: 200 },
+  { nameEn: "General yard labor", nameEs: "Mano de obra general de jard\u00EDn", unit: "hour", price: 60 }
+];
+var EXPENSE_CATS = ["fuel","materials","equipment","repairs","helpers","insurance","phone","supplies","other"];
+var PAY_METHODS = ["cash","check","zelle","venmo","card"];
+var UNIT_KEYS = ["visit","job","hour","sqft","tree","application","service"];
+
+function suiteDefaultData() {
+  return {
+    settings: { lang: null, bizName: "", trades: [], payMethods: [], setupDone: false, lawnSeeded: false },
+    clients: [], services: [], estimates: [], jobs: [], income: [], expenses: []
+  };
+}
+var suiteData = suiteDefaultData();
+function suiteLoad() {
+  try {
+    var raw = localStorage.getItem(SUITE_LS_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      var fresh = suiteDefaultData();
+      for (var k in fresh) { if (parsed[k] !== undefined) { fresh[k] = parsed[k]; } }
+      suiteData = fresh;
+      return;
+    }
+  } catch (err) { /* corrupted storage: start fresh */ }
+  suiteData = suiteDefaultData();
+}
+function suiteSave() {
+  try { localStorage.setItem(SUITE_LS_KEY, JSON.stringify(suiteData)); } catch (err) { /* storage full/blocked */ }
+}
+function suiteLang() { return suiteData.settings.lang === "es" ? "es" : "en"; }
+function tr(key) { var d = I18N[suiteLang()]; return d[key] !== undefined ? d[key] : (I18N.en[key] || key); }
+function suiteUid(prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 100000).toString(36); }
+function suiteMoney(n) { return "$" + (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function suiteTodayStr() { var d = new Date(); return suiteDateStr(d); }
+function suiteDateStr(d) {
+  var m = "" + (d.getMonth() + 1), day = "" + d.getDate();
+  if (m.length < 2) { m = "0" + m; } if (day.length < 2) { day = "0" + day; }
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function suiteAddDays(dateStr, n) {
+  var parts = dateStr.split("-");
+  var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+  d.setDate(d.getDate() + n);
+  return suiteDateStr(d);
+}
+function suiteFmtDate(dateStr) {
+  if (!dateStr) { return ""; }
+  var parts = dateStr.split("-");
+  var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+  var names = tr("dayNames"), months = tr("monthNames");
+  return names[d.getDay()] + " " + months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+function suiteEsc(text) {
+  return String(text == null ? "" : text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function suiteToast(msg) {
+  var el = document.getElementById("suiteToast");
+  if (!el) { return; }
+  el.textContent = msg;
+  el.classList.add("showToast");
+  setTimeout(function () { el.classList.remove("showToast"); }, 2400);
+}
+function suiteSeedLawn() {
+  if (suiteData.settings.lawnSeeded) { return; }
+  LAWN_PACK.forEach(function (svc) {
+    suiteData.services.push({ id: suiteUid("svc"), trade: "lawn", nameEn: svc.nameEn, nameEs: svc.nameEs, unit: svc.unit, price: svc.price });
+  });
+  suiteData.settings.lawnSeeded = true;
+  suiteSave();
+}
+function suiteClientById(cid) {
+  for (var i = 0; i < suiteData.clients.length; i++) { if (suiteData.clients[i].id === cid) { return suiteData.clients[i]; } }
+  return null;
+}
+function suiteSvcName(svc) { return suiteLang() === "es" ? (svc.nameEs || svc.nameEn) : (svc.nameEn || svc.nameEs); }
+function suiteCompleteJob(jobId) {
+  var job = null;
+  suiteData.jobs.forEach(function (j) { if (j.id === jobId) { job = j; } });
+  if (!job || job.jobStatus === "done") { return null; }
+  job.jobStatus = "done";
+  var nextJob = null;
+  if (job.recur === "weekly" || job.recur === "biweekly") {
+    nextJob = {
+      id: suiteUid("job"), clientId: job.clientId, estimateId: null,
+      title: job.title, jobDate: suiteAddDays(job.jobDate, job.recur === "weekly" ? 7 : 14),
+      jobTime: job.jobTime || "", recur: job.recur, jobStatus: "scheduled",
+      paid: false, amount: job.amount, payMethod: ""
+    };
+    suiteData.jobs.push(nextJob);
+  }
+  suiteSave();
+  return nextJob;
+}
+function suiteMarkJobPaid(jobId, method) {
+  var job = null;
+  suiteData.jobs.forEach(function (j) { if (j.id === jobId) { job = j; } });
+  if (!job || job.paid) { return; }
+  job.paid = true;
+  job.payMethod = method || "";
+  var client = suiteClientById(job.clientId);
+  suiteData.income.push({
+    id: suiteUid("inc"), incDate: suiteTodayStr(), clientId: job.clientId, jobId: job.id,
+    desc: job.title + (client ? " \u2014 " + client.name : ""), amount: job.amount, method: method || ""
+  });
+  suiteSave();
+}
+
+/* ============ Assistant (scripted guide) ============ */
+var asstCurrentStep = null;
+var suiteRenderMain = function () {};
+/* Only the Scheduler turns this on (in its own script, before suiteInit):
+   it adds Pancho's first-run view-preference question and the matching
+   Settings control. Inert in Estimador and Bookkeeper. */
+var suiteViewPrefEnabled = false;
+function suiteSchedView() {
+  var v = suiteData.settings.schedView;
+  return (v === "3weeks" || v === "gantt") ? v : "week";
+}
+
+function asstBuildSteps() {
+  var steps = [];
+  if (!suiteData.settings.lang) { steps.push("lang"); }
+  if (!suiteData.settings.setupDone) {
+    steps.push("biz", "trades");
+    if (suiteData.settings.trades.indexOf("lawn") >= 0) { steps.push("lawnPrices"); }
+    if (suiteData.settings.trades.indexOf("construction") >= 0) { steps.push("constrServices"); }
+    steps.push("pay");
+    if (suiteViewPrefEnabled) { steps.push("viewPref"); }
+    steps.push("cats", "done");
+  }
+  return steps;
+}
+function asstShow() {
+  var ov = document.getElementById("assistantOverlay");
+  if (!ov) { return; }
+  ov.classList.remove("hiddenOverlay");
+  if (suiteData.settings.setupDone) { asstRenderHelp(); return; }
+  var steps = asstBuildSteps();
+  asstCurrentStep = steps.length ? steps[0] : null;
+  document.getElementById("asstBody").innerHTML = "";
+  asstRenderStep();
+}
+function asstHide() {
+  var ov = document.getElementById("assistantOverlay");
+  if (ov) { ov.classList.add("hiddenOverlay"); }
+}
+function asstBubble(text, isUser) {
+  var body = document.getElementById("asstBody");
+  var b = document.createElement("div");
+  b.className = "bubble" + (isUser ? " userBubble" : "");
+  b.textContent = text;
+  body.appendChild(b);
+  body.scrollTop = body.scrollHeight;
+  return b;
+}
+function asstSetActions(html) {
+  document.getElementById("asstActions").innerHTML = html;
+}
+function asstAdvance() {
+  /* Rebuild the step list every time: picking trades on the trades step
+     unlocks the lawn-prices / construction steps that follow it. */
+  var steps = asstBuildSteps();
+  var i = steps.indexOf(asstCurrentStep);
+  var nextStep = i < 0 ? steps[0] : steps[i + 1];
+  if (!nextStep) { asstFinishSetup(); return; }
+  asstCurrentStep = nextStep;
+  asstRenderStep();
+}
+function asstFinishSetup() {
+  suiteData.settings.setupDone = true;
+  suiteSave();
+  asstHide();
+  suiteRenderMain();
+}
+function asstRenderStep() {
+  var step = asstCurrentStep;
+  var acts = document.getElementById("asstActions");
+  if (step === "lang") {
+    asstBubble(I18N.en.a_langQ);
+    asstSetActions(
+      '<button type="button" class="bigBtn" id="asstLangEs">Espa\u00F1ol</button>' +
+      '<button type="button" class="ghostBtn" id="asstLangEn">English</button>');
+    document.getElementById("asstLangEs").addEventListener("click", function () { asstPickLang("es"); });
+    document.getElementById("asstLangEn").addEventListener("click", function () { asstPickLang("en"); });
+  } else if (step === "biz") {
+    asstBubble(tr("a_welcome"));
+    asstBubble(tr("a_bizQ"));
+    asstSetActions(
+      '<input class="fInput" id="asstBizName" type="text" placeholder="' + suiteEsc(tr("bizNamePh")) + '">' +
+      '<button type="button" class="bigBtn" id="asstBizGo">' + suiteEsc(tr("continueBtn")) + '</button>' +
+      '<button type="button" class="ghostBtn" id="asstBizSkip">' + suiteEsc(tr("skip")) + '</button>');
+    document.getElementById("asstBizGo").addEventListener("click", function () {
+      suiteData.settings.bizName = document.getElementById("asstBizName").value.trim();
+      suiteSave(); asstAdvance();
+    });
+    document.getElementById("asstBizSkip").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "trades") {
+    asstBubble(tr("a_tradesQ"));
+    asstSetActions(
+      '<button type="button" class="toggleBtn" id="asstTradeLawn">' + suiteEsc(tr("trade_lawn")) + '</button>' +
+      '<button type="button" class="toggleBtn" id="asstTradeConstr">' + suiteEsc(tr("trade_construction")) + '</button>' +
+      '<button type="button" class="bigBtn" id="asstTradesGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    var paint = function () {
+      document.getElementById("asstTradeLawn").classList.toggle("isOn", suiteData.settings.trades.indexOf("lawn") >= 0);
+      document.getElementById("asstTradeConstr").classList.toggle("isOn", suiteData.settings.trades.indexOf("construction") >= 0);
+    };
+    var toggleTrade = function (t) {
+      var arr = suiteData.settings.trades, i = arr.indexOf(t);
+      if (i >= 0) { arr.splice(i, 1); } else { arr.push(t); }
+      suiteSave(); paint();
+    };
+    document.getElementById("asstTradeLawn").addEventListener("click", function () { toggleTrade("lawn"); });
+    document.getElementById("asstTradeConstr").addEventListener("click", function () { toggleTrade("construction"); });
+    document.getElementById("asstTradesGo").addEventListener("click", function () {
+      if (suiteData.settings.trades.indexOf("lawn") >= 0) { suiteSeedLawn(); }
+      asstAdvance();
+    });
+    paint();
+  } else if (step === "lawnPrices") {
+    suiteSeedLawn();
+    asstBubble(tr("a_servicesQ"));
+    var wrap = document.createElement("div");
+    wrap.className = "card";
+    suiteData.services.forEach(function (svc) {
+      if (svc.trade !== "lawn") { return; }
+      var row = document.createElement("div");
+      row.className = "priceEditRow";
+      var nm = document.createElement("span");
+      nm.className = "svcName";
+      nm.textContent = suiteSvcName(svc) + " (" + tr("u_" + svc.unit) + ")";
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.step = "0.01"; inp.min = "0";
+      inp.value = svc.price;
+      inp.setAttribute("data-svc-price", svc.id);
+      inp.setAttribute("aria-label", suiteSvcName(svc));
+      inp.addEventListener("change", function () {
+        var v = parseFloat(inp.value);
+        if (!isNaN(v) && v >= 0) { svc.price = v; suiteSave(); }
+      });
+      row.appendChild(nm); row.appendChild(inp);
+      wrap.appendChild(row);
+    });
+    document.getElementById("asstBody").appendChild(wrap);
+    document.getElementById("asstBody").scrollTop = document.getElementById("asstBody").scrollHeight;
+    asstSetActions('<button type="button" class="bigBtn" id="asstPricesGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    document.getElementById("asstPricesGo").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "constrServices") {
+    asstBubble(tr("a_constrQ"));
+    asstSetActions(
+      '<input class="fInput" id="asstConstrName" type="text" placeholder="' + suiteEsc(tr("svcNamePh")) + '">' +
+      '<input class="fInput" id="asstConstrPrice" type="number" step="0.01" min="0" placeholder="' + suiteEsc(tr("svcPricePh")) + '" style="margin-top:8px">' +
+      '<button type="button" class="ghostBtn" id="asstConstrAdd">' + suiteEsc(tr("addService")) + '</button>' +
+      '<button type="button" class="bigBtn" id="asstConstrGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    document.getElementById("asstConstrAdd").addEventListener("click", function () {
+      var nm = document.getElementById("asstConstrName").value.trim();
+      var pr = parseFloat(document.getElementById("asstConstrPrice").value);
+      if (!nm || isNaN(pr)) { return; }
+      suiteData.services.push({ id: suiteUid("svc"), trade: "construction", nameEn: nm, nameEs: nm, unit: "job", price: pr });
+      suiteSave();
+      asstBubble(nm + " \u2014 " + suiteMoney(pr), true);
+      document.getElementById("asstConstrName").value = "";
+      document.getElementById("asstConstrPrice").value = "";
+    });
+    document.getElementById("asstConstrGo").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "pay") {
+    asstBubble(tr("a_payQ"));
+    var html = "";
+    PAY_METHODS.forEach(function (m) {
+      html += '<button type="button" class="toggleBtn" data-pay="' + m + '">' + suiteEsc(tr("pay_" + m)) + '</button>';
+    });
+    html += '<button type="button" class="bigBtn" id="asstPayGo">' + suiteEsc(tr("continueBtn")) + '</button>';
+    asstSetActions(html);
+    var paintPay = function () {
+      var btns = acts.querySelectorAll("[data-pay]");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("isOn", suiteData.settings.payMethods.indexOf(btns[i].getAttribute("data-pay")) >= 0);
+      }
+    };
+    var pbtns = acts.querySelectorAll("[data-pay]");
+    for (var pi = 0; pi < pbtns.length; pi++) {
+      pbtns[pi].addEventListener("click", function () {
+        var m = this.getAttribute("data-pay");
+        var arr = suiteData.settings.payMethods, i = arr.indexOf(m);
+        if (i >= 0) { arr.splice(i, 1); } else { arr.push(m); }
+        suiteSave(); paintPay();
+      });
+    }
+    document.getElementById("asstPayGo").addEventListener("click", function () { asstAdvance(); });
+    paintPay();
+  } else if (step === "viewPref") {
+    asstBubble(tr("a_viewQ"));
+    asstSetActions(
+      '<button type="button" class="ghostBtn" id="asstViewWeek">' + suiteEsc(tr("viewWeek")) + '</button>' +
+      '<button type="button" class="ghostBtn" id="asstView3">' + suiteEsc(tr("view3Weeks")) + '</button>' +
+      '<button type="button" class="ghostBtn" id="asstViewGantt">' + suiteEsc(tr("viewGantt")) + '</button>');
+    var pickView = function (v) {
+      suiteData.settings.schedView = v;
+      suiteSave();
+      asstAdvance();
+    };
+    document.getElementById("asstViewWeek").addEventListener("click", function () { pickView("week"); });
+    document.getElementById("asstView3").addEventListener("click", function () { pickView("3weeks"); });
+    document.getElementById("asstViewGantt").addEventListener("click", function () { pickView("gantt"); });
+  } else if (step === "cats") {
+    asstBubble(tr("a_catsQ"));
+    var list = document.createElement("div");
+    list.className = "bubble";
+    list.textContent = EXPENSE_CATS.map(function (c) { return tr("cat_" + c); }).join(" \u00B7 ");
+    document.getElementById("asstBody").appendChild(list);
+    asstSetActions('<button type="button" class="bigBtn" id="asstCatsGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    document.getElementById("asstCatsGo").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "done") {
+    asstBubble(tr("a_done"));
+    asstSetActions('<button type="button" class="bigBtn" id="asstDoneGo">' + suiteEsc(tr("startWorking")) + '</button>');
+    document.getElementById("asstDoneGo").addEventListener("click", function () { asstAdvance(); });
+  }
+}
+function asstPickLang(langCode) {
+  suiteData.settings.lang = langCode;
+  suiteSave();
+  suiteApplyLang();
+  asstAdvance();
+}
+function asstRenderHelp() {
+  document.getElementById("asstBody").innerHTML = "";
+  asstBubble(tr("a_help"));
+  asstSetActions(
+    '<button type="button" class="bigBtn" id="asstHelpPrices">' + suiteEsc(tr("a_helpPrices")) + '</button>' +
+    '<button type="button" class="ghostBtn" id="asstHelpClose">' + suiteEsc(tr("a_helpClose")) + '</button>');
+  document.getElementById("asstHelpPrices").addEventListener("click", function () {
+    asstHide();
+    var p = document.getElementById("settingsPanel");
+    if (p) { p.style.display = "block"; }
+    suiteRenderSettings();
+  });
+  document.getElementById("asstHelpClose").addEventListener("click", function () { asstHide(); });
+}
+
+/* ============ Settings panel + backup ============ */
+function suiteApplyLang() {
+  document.documentElement.setAttribute("lang", suiteLang());
+  var g = document.getElementById("guideBtn");
+  if (g) { g.textContent = "\u2753 Pancho"; }
+  var bizEl = document.getElementById("bizLine");
+  if (bizEl) { bizEl.textContent = suiteData.settings.bizName || ""; }
+}
+function suiteToggleSettings() {
+  var p = document.getElementById("settingsPanel");
+  if (!p) { return; }
+  var showing = p.style.display === "block";
+  p.style.display = showing ? "none" : "block";
+  if (!showing) { suiteRenderSettings(); }
+}
+function suiteRenderSettings() {
+  var host = document.getElementById("settingsBody");
+  if (!host) { return; }
+  var html = "";
+  html += '<label class="fLabel" for="setLangSel">' + suiteEsc(tr("language")) + '</label>';
+  html += '<select class="fInput" id="setLangSel"><option value="en"' + (suiteLang() === "en" ? " selected" : "") + '>English</option><option value="es"' + (suiteLang() === "es" ? " selected" : "") + '>Espa\u00F1ol</option></select>';
+  html += '<label class="fLabel" for="setBizName">' + suiteEsc(tr("bizNamePh")) + '</label>';
+  html += '<input class="fInput" id="setBizName" type="text" value="' + suiteEsc(suiteData.settings.bizName) + '">';
+  if (suiteViewPrefEnabled) {
+    var curView = suiteSchedView();
+    html += '<label class="fLabel" for="setViewSel">' + suiteEsc(tr("viewPrefLabel")) + '</label>';
+    html += '<select class="fInput" id="setViewSel">' +
+      '<option value="week"' + (curView === "week" ? " selected" : "") + '>' + suiteEsc(tr("viewWeek")) + '</option>' +
+      '<option value="3weeks"' + (curView === "3weeks" ? " selected" : "") + '>' + suiteEsc(tr("view3Weeks")) + '</option>' +
+      '<option value="gantt"' + (curView === "gantt" ? " selected" : "") + '>' + suiteEsc(tr("viewGantt")) + '</option></select>';
+  }
+  html += '<h2 class="secTitle">' + suiteEsc(tr("myServices")) + '</h2><div id="setSvcList"></div>';
+  html += '<input class="fInput" id="setSvcName" type="text" placeholder="' + suiteEsc(tr("svcNamePh")) + '" style="margin-top:8px">';
+  html += '<div class="btnRow"><input class="fInput" id="setSvcPrice" type="number" step="0.01" min="0" placeholder="' + suiteEsc(tr("svcPricePh")) + '" style="flex:1">' +
+          '<select class="fInput" id="setSvcUnit" style="flex:1">' + UNIT_KEYS.map(function (u) { return '<option value="' + u + '">' + suiteEsc(tr("u_" + u)) + '</option>'; }).join("") + '</select></div>';
+  html += '<button type="button" class="ghostBtn" id="setSvcAdd">' + suiteEsc(tr("addService")) + '</button>';
+  html += '<h2 class="secTitle">' + suiteEsc(tr("backupExport")) + ' / ' + suiteEsc(tr("backupImport")) + '</h2>';
+  html += '<button type="button" class="bigBtn" id="setExportBtn">' + suiteEsc(tr("backupExport")) + '</button>';
+  html += '<button type="button" class="ghostBtn" id="setImportBtn">' + suiteEsc(tr("backupImport")) + '</button>';
+  html += '<input type="file" id="setImportFile" accept=".json,application/json" style="display:none">';
+  host.innerHTML = html;
+  suiteRenderSettingsServices();
+  document.getElementById("setLangSel").addEventListener("change", function () {
+    suiteData.settings.lang = this.value;
+    suiteSave(); suiteApplyLang(); suiteRenderSettings(); suiteRenderMain();
+  });
+  document.getElementById("setBizName").addEventListener("change", function () {
+    suiteData.settings.bizName = this.value.trim();
+    suiteSave(); suiteApplyLang();
+  });
+  var viewSel = document.getElementById("setViewSel");
+  if (viewSel) {
+    viewSel.addEventListener("change", function () {
+      suiteData.settings.schedView = this.value;
+      suiteSave(); suiteRenderMain();
+    });
+  }
+  document.getElementById("setSvcAdd").addEventListener("click", function () {
+    var nm = document.getElementById("setSvcName").value.trim();
+    var pr = parseFloat(document.getElementById("setSvcPrice").value);
+    var un = document.getElementById("setSvcUnit").value;
+    if (!nm || isNaN(pr)) { return; }
+    suiteData.services.push({ id: suiteUid("svc"), trade: suiteData.settings.trades[0] || "lawn", nameEn: nm, nameEs: nm, unit: un, price: pr });
+    suiteSave(); suiteRenderSettingsServices(); suiteRenderMain();
+    document.getElementById("setSvcName").value = "";
+    document.getElementById("setSvcPrice").value = "";
+  });
+  document.getElementById("setExportBtn").addEventListener("click", function () { suiteExportBackup(); });
+  document.getElementById("setImportBtn").addEventListener("click", function () { document.getElementById("setImportFile").click(); });
+  document.getElementById("setImportFile").addEventListener("change", function () {
+    if (this.files && this.files[0]) { suiteImportBackup(this.files[0]); }
+    this.value = "";
+  });
+}
+function suiteRenderSettingsServices() {
+  var host = document.getElementById("setSvcList");
+  if (!host) { return; }
+  host.innerHTML = "";
+  suiteData.services.forEach(function (svc) {
+    var row = document.createElement("div");
+    row.className = "priceEditRow";
+    var nm = document.createElement("span");
+    nm.className = "svcName";
+    nm.textContent = suiteSvcName(svc) + " (" + tr("u_" + svc.unit) + ")";
+    var inp = document.createElement("input");
+    inp.type = "number"; inp.step = "0.01"; inp.min = "0"; inp.value = svc.price;
+    inp.setAttribute("data-set-svc-price", svc.id);
+    inp.addEventListener("change", function () {
+      var v = parseFloat(inp.value);
+      if (!isNaN(v) && v >= 0) { svc.price = v; suiteSave(); suiteRenderMain(); }
+    });
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "smallBtn danger"; del.textContent = tr("deleteBtn");
+    del.addEventListener("click", function () {
+      suiteData.services = suiteData.services.filter(function (s) { return s.id !== svc.id; });
+      suiteSave(); suiteRenderSettingsServices(); suiteRenderMain();
+    });
+    row.appendChild(nm); row.appendChild(inp); row.appendChild(del);
+    host.appendChild(row);
+  });
+}
+function suiteExportBackup() {
+  var payload = JSON.stringify({ suiteBackup: 1, exportedAt: new Date().toISOString(), data: suiteData }, null, 2);
+  try {
+    var blob = new Blob([payload], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "suite-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 500);
+  } catch (err) { /* download unavailable in this browser */ }
+  suiteToast(tr("backupDone"));
+}
+function suiteImportBackup(fileObj) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result || ""));
+      var incoming = parsed && parsed.suiteBackup === 1 ? parsed.data : parsed;
+      if (!incoming || !incoming.settings || !Array.isArray(incoming.clients) || !Array.isArray(incoming.services)) {
+        suiteToast(tr("backupBad"));
+        return;
+      }
+      var fresh = suiteDefaultData();
+      for (var k in fresh) { if (incoming[k] !== undefined) { fresh[k] = incoming[k]; } }
+      suiteData = fresh;
+      suiteSave();
+      suiteApplyLang();
+      suiteRenderSettings();
+      suiteRenderMain();
+      suiteToast(tr("backupRestored"));
+    } catch (err) {
+      suiteToast(tr("backupBad"));
+    }
+  };
+  reader.readAsText(fileObj);
+}
+
+/* ============ Init glue (called by each app) ============ */
+function suiteInit(renderMainFn) {
+  suiteRenderMain = renderMainFn;
+  suiteLoad();
+  suiteApplyLang();
+  var gear = document.getElementById("settingsBtn");
+  if (gear) { gear.addEventListener("click", function () { suiteToggleSettings(); }); }
+  var guide = document.getElementById("guideBtn");
+  if (guide) { guide.addEventListener("click", function () { asstShow(); }); }
+  suiteRenderMain();
+  if (!suiteData.settings.setupDone) { asstShow(); }
+}
+
+</script>
+<script>var SUITE_APP_NAME = "LawnKeepr";</script>
+<script>
+"use strict";
+/* ============ Bookkeeper Personal ============ */
+var bkPhotoData = null;
+
+function bkMonthPrefix() {
+  var v = document.getElementById("bkMonthInput").value;
+  return v || suiteTodayStr().slice(0, 7);
+}
+function bkRender() {
+  document.getElementById("bkMonthLabel").textContent = tr("monthView");
+  document.getElementById("bkIncTotalLabel").textContent = tr("income");
+  document.getElementById("bkExpTotalLabel").textContent = tr("expenses");
+  document.getElementById("bkNetLabel").textContent = tr("net");
+  document.getElementById("bkAddIncBtn").textContent = "+ " + tr("addIncome");
+  document.getElementById("bkAddExpBtn").textContent = "+ " + tr("addExpense");
+  document.getElementById("bkIncDateLabel").textContent = tr("date");
+  document.getElementById("bkIncClientLabel").textContent = tr("clients");
+  document.getElementById("bkIncDescLabel").textContent = tr("description");
+  document.getElementById("bkIncAmountLabel").textContent = tr("amount");
+  document.getElementById("bkIncMethodLabel").textContent = tr("paidVia");
+  document.getElementById("bkIncSaveBtn").textContent = tr("save");
+  document.getElementById("bkIncCancelBtn").textContent = tr("cancel");
+  document.getElementById("bkExpDateLabel").textContent = tr("date");
+  document.getElementById("bkExpCatLabel").textContent = tr("category");
+  document.getElementById("bkExpDescLabel").textContent = tr("description");
+  document.getElementById("bkExpAmountLabel").textContent = tr("amount");
+  document.getElementById("bkExpPhotoLabel").textContent = tr("receiptPhoto");
+  document.getElementById("bkExpSaveBtn").textContent = tr("save");
+  document.getElementById("bkExpCancelBtn").textContent = tr("cancel");
+  document.getElementById("bkOwesTitle").textContent = tr("owesMe");
+  document.getElementById("bkEntriesTitle").textContent = tr("monthView");
+  document.getElementById("bkYearTitle").textContent = tr("yearSummary");
+  document.getElementById("bkYearLabel").textContent = tr("year");
+  bkFillSelects();
+  bkRenderTotals();
+  bkRenderOwes();
+  bkRenderEntries();
+  bkRenderYear();
+}
+function bkFillSelects() {
+  var cs = document.getElementById("bkIncClientSel");
+  var prevC = cs.value;
+  cs.innerHTML = "";
+  var o0 = document.createElement("option");
+  o0.value = ""; o0.textContent = "\u2014";
+  cs.appendChild(o0);
+  suiteData.clients.forEach(function (c) {
+    var o = document.createElement("option");
+    o.value = c.id; o.textContent = c.name;
+    cs.appendChild(o);
+  });
+  if (prevC) { cs.value = prevC; }
+  var ms = document.getElementById("bkIncMethod");
+  if (ms.options.length === 0) {
+    PAY_METHODS.forEach(function (m) {
+      var o = document.createElement("option");
+      o.value = m; o.textContent = tr("pay_" + m);
+      ms.appendChild(o);
+    });
+  } else {
+    for (var i = 0; i < ms.options.length; i++) { ms.options[i].textContent = tr("pay_" + ms.options[i].value); }
+  }
+  var cat = document.getElementById("bkExpCat");
+  cat.innerHTML = "";
+  EXPENSE_CATS.forEach(function (c) {
+    var o = document.createElement("option");
+    o.value = c; o.textContent = tr("cat_" + c);
+    cat.appendChild(o);
+  });
+}
+function bkRenderTotals() {
+  var prefix = bkMonthPrefix();
+  var inc = 0, exp = 0;
+  suiteData.income.forEach(function (e) { if (e.incDate.indexOf(prefix) === 0) { inc += +e.amount || 0; } });
+  suiteData.expenses.forEach(function (e) { if (e.expDate.indexOf(prefix) === 0) { exp += +e.amount || 0; } });
+  document.getElementById("bkIncTotal").textContent = suiteMoney(inc);
+  document.getElementById("bkExpTotal").textContent = suiteMoney(exp);
+  document.getElementById("bkNet").textContent = suiteMoney(inc - exp);
+}
+function bkRenderOwes() {
+  var host = document.getElementById("bkOwes");
+  host.innerHTML = "";
+  var owed = suiteData.jobs.filter(function (j) { return j.jobStatus === "done" && !j.paid; });
+  if (owed.length === 0) {
+    host.innerHTML = '<div class="emptyNote">' + suiteEsc(tr("nobodyOwes")) + "</div>";
+    return;
+  }
+  owed.forEach(function (job) {
+    var client = suiteClientById(job.clientId);
+    var card = document.createElement("div");
+    card.className = "card";
+    var head = document.createElement("div");
+    head.className = "rowLine";
+    head.innerHTML = '<span class="grow"><b>' + suiteEsc(job.title) + '</b><br><span class="muted">' +
+      suiteEsc(client ? client.name : "") + " \u00B7 " + suiteEsc(suiteFmtDate(job.jobDate)) +
+      '</span></span><span class="money">' + suiteMoney(job.amount) + '</span><span class="pill st-unpaid">' + suiteEsc(tr("owesMe")) + "</span>";
+    card.appendChild(head);
+    var row = document.createElement("div");
+    row.className = "btnRow";
+    row.style.marginTop = "8px";
+    var methods = suiteData.settings.payMethods.length ? suiteData.settings.payMethods : PAY_METHODS;
+    var sel = document.createElement("select");
+    sel.className = "fInput"; sel.style.flex = "1";
+    sel.setAttribute("data-bk-paymethod", job.id);
+    methods.forEach(function (m) {
+      var o = document.createElement("option");
+      o.value = m; o.textContent = tr("pay_" + m);
+      sel.appendChild(o);
+    });
+    row.appendChild(sel);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "smallBtn primary"; b.textContent = tr("markPaid");
+    b.setAttribute("data-bk-paid", job.id);
+    b.addEventListener("click", function () {
+      suiteMarkJobPaid(job.id, sel.value);
+      bkRender();
+      suiteToast(tr("savedMsg"));
+    });
+    row.appendChild(b);
+    card.appendChild(row);
+    host.appendChild(card);
+  });
+}
+function bkRenderEntries() {
+  var host = document.getElementById("bkEntries");
+  host.innerHTML = "";
+  var prefix = bkMonthPrefix();
+  var rows = [];
+  suiteData.income.forEach(function (e) {
+    if (e.incDate.indexOf(prefix) === 0) { rows.push({ d: e.incDate, desc: e.desc, amt: +e.amount || 0, kind: "inc", receipt: null }); }
+  });
+  suiteData.expenses.forEach(function (e) {
+    if (e.expDate.indexOf(prefix) === 0) {
+      rows.push({ d: e.expDate, desc: (e.desc || tr("cat_" + e.category)) + " \u00B7 " + tr("cat_" + e.category), amt: -(+e.amount || 0), kind: "exp", receipt: e.receipt || null });
+    }
+  });
+  rows.sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+  if (rows.length === 0) {
+    host.innerHTML = '<div class="emptyNote">' + suiteEsc(tr("noEntries")) + "</div>";
+    return;
+  }
+  var card = document.createElement("div");
+  card.className = "card";
+  rows.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "entryRow";
+    var main = document.createElement("span");
+    main.className = "grow";
+    main.innerHTML = "<b>" + suiteEsc(r.desc) + '</b><br><span class="muted">' + suiteEsc(suiteFmtDate(r.d)) + "</span>";
+    row.appendChild(main);
+    if (r.receipt) {
+      var img = document.createElement("img");
+      img.className = "receiptThumb";
+      img.src = r.receipt;
+      img.alt = tr("receiptPhoto");
+      row.appendChild(img);
+    }
+    var amt = document.createElement("span");
+    amt.className = "money " + (r.amt < 0 ? "negMoney" : "posMoney");
+    amt.textContent = (r.amt < 0 ? "\u2212" : "+") + suiteMoney(Math.abs(r.amt));
+    row.appendChild(amt);
+    card.appendChild(row);
+  });
+  host.appendChild(card);
+}
+function bkRenderYear() {
+  var host = document.getElementById("bkYearSummary");
+  if (!host) { return; }
+  var yr = document.getElementById("bkYearInput").value || "" + new Date().getFullYear();
+  var prefix = "" + yr;
+  var incTotal = 0;
+  var byCat = {};
+  var expTotal = 0;
+  suiteData.income.forEach(function (e) { if (e.incDate.indexOf(prefix) === 0) { incTotal += +e.amount || 0; } });
+  suiteData.expenses.forEach(function (e) {
+    if (e.expDate.indexOf(prefix) === 0) {
+      byCat[e.category] = (byCat[e.category] || 0) + (+e.amount || 0);
+      expTotal += +e.amount || 0;
+    }
+  });
+  var html = '<div class="rowLine"><span class="grow">' + suiteEsc(tr("incomeTotal")) + '</span><span class="money">' + suiteMoney(incTotal) + "</span></div>";
+  EXPENSE_CATS.forEach(function (c) {
+    if (byCat[c]) {
+      html += '<div class="rowLine"><span class="grow">' + suiteEsc(tr("cat_" + c)) + '</span><span class="money">' + suiteMoney(byCat[c]) + "</span></div>";
+    }
+  });
+  html += '<div class="rowLine"><span class="grow">' + suiteEsc(tr("expenseTotal")) + '</span><span class="money">' + suiteMoney(expTotal) + "</span></div>";
+  html += '<div class="rowLine"><span class="grow"><b>' + suiteEsc(tr("net")) + '</b></span><span class="money">' + suiteMoney(incTotal - expTotal) + "</span></div>";
+  host.innerHTML = html;
+}
+function bkInit() {
+  var monthInput = document.getElementById("bkMonthInput");
+  monthInput.value = suiteTodayStr().slice(0, 7);
+  monthInput.addEventListener("change", function () { bkRenderTotals(); bkRenderEntries(); });
+  document.getElementById("bkYearInput").value = new Date().getFullYear();
+  document.getElementById("bkYearInput").addEventListener("change", function () { bkRenderYear(); });
+  document.getElementById("bkAddIncBtn").addEventListener("click", function () {
+    document.getElementById("bkIncForm").style.display = "block";
+    document.getElementById("bkIncDate").value = suiteTodayStr();
+    bkFillSelects();
+  });
+  document.getElementById("bkIncCancelBtn").addEventListener("click", function () {
+    document.getElementById("bkIncForm").style.display = "none";
+  });
+  document.getElementById("bkIncSaveBtn").addEventListener("click", function () {
+    var amt = parseFloat(document.getElementById("bkIncAmount").value);
+    if (isNaN(amt)) { return; }
+    suiteData.income.push({
+      id: suiteUid("inc"), incDate: document.getElementById("bkIncDate").value || suiteTodayStr(),
+      clientId: document.getElementById("bkIncClientSel").value || null, jobId: null,
+      desc: document.getElementById("bkIncDesc").value.trim() || tr("income"),
+      amount: amt, method: document.getElementById("bkIncMethod").value
+    });
+    suiteSave();
+    document.getElementById("bkIncDesc").value = "";
+    document.getElementById("bkIncAmount").value = "";
+    document.getElementById("bkIncForm").style.display = "none";
+    bkRender();
+    suiteToast(tr("savedMsg"));
+  });
+  document.getElementById("bkAddExpBtn").addEventListener("click", function () {
+    document.getElementById("bkExpForm").style.display = "block";
+    document.getElementById("bkExpDate").value = suiteTodayStr();
+    bkPhotoData = null;
+    document.getElementById("bkExpPhoto").value = "";
+  });
+  document.getElementById("bkExpCancelBtn").addEventListener("click", function () {
+    document.getElementById("bkExpForm").style.display = "none";
+  });
+  document.getElementById("bkExpPhoto").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) { bkPhotoData = null; return; }
+    var reader = new FileReader();
+    reader.onload = function () { bkPhotoData = String(reader.result || ""); };
+    reader.readAsDataURL(f);
+  });
+  document.getElementById("bkExpSaveBtn").addEventListener("click", function () {
+    var amt = parseFloat(document.getElementById("bkExpAmount").value);
+    if (isNaN(amt)) { return; }
+    suiteData.expenses.push({
+      id: suiteUid("exp"), expDate: document.getElementById("bkExpDate").value || suiteTodayStr(),
+      category: document.getElementById("bkExpCat").value,
+      desc: document.getElementById("bkExpDesc").value.trim(),
+      amount: amt, receipt: bkPhotoData
+    });
+    suiteSave();
+    document.getElementById("bkExpDesc").value = "";
+    document.getElementById("bkExpAmount").value = "";
+    bkPhotoData = null;
+    document.getElementById("bkExpForm").style.display = "none";
+    bkRender();
+    suiteToast(tr("savedMsg"));
+  });
+  suiteInit(bkRender);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bkInit);
+} else { bkInit(); }
+
+</script>
+</body>
+</html>

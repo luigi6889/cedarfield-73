@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scheduler</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background: #f4f1ea; color: #26221c; font-size: 17px; line-height: 1.45;
+  padding-bottom: 34px;
+}
+header.appBar {
+  position: sticky; top: 0; z-index: 40;
+  background: #2e4a2a; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+header.appBar .appTitle { font-size: 20px; font-weight: 700; flex: 1; }
+header.appBar .bizLine { font-size: 12.5px; opacity: .85; font-weight: 400; display: block; }
+.iconBtn {
+  background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.35);
+  border-radius: 10px; min-width: 48px; min-height: 48px; font-size: 20px; cursor: pointer;
+}
+main { max-width: 640px; margin: 0 auto; padding: 14px 12px 10px; }
+h2.secTitle { font-size: 19px; margin: 18px 0 8px; }
+.card {
+  background: #fff; border: 1px solid #ddd5c3; border-radius: 14px;
+  padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(60,50,20,.08);
+}
+button.bigBtn, .bigBtn {
+  display: block; width: 100%; min-height: 54px; padding: 13px 16px;
+  font-size: 17px; font-weight: 650; font-family: inherit;
+  background: #2e7d32; color: #fff; border: none; border-radius: 12px; cursor: pointer;
+  margin: 8px 0; text-align: center; text-decoration: none;
+}
+button.bigBtn:active { filter: brightness(1.12); }
+button.ghostBtn {
+  display: block; width: 100%; min-height: 50px; padding: 11px 14px;
+  font-size: 16px; font-weight: 600; font-family: inherit;
+  background: #fff; color: #2e4a2a; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer;
+  margin: 8px 0; text-align: center;
+}
+button.smallBtn {
+  min-height: 44px; padding: 8px 14px; font-size: 15px; font-weight: 600; font-family: inherit;
+  background: #efe9db; color: #33302a; border: 1px solid #cfc4ab; border-radius: 10px; cursor: pointer;
+}
+button.smallBtn.primary { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+button.smallBtn.danger { background: #fbeae8; color: #8f2b21; border-color: #d9a49e; }
+.btnRow { display: flex; gap: 8px; flex-wrap: wrap; }
+.btnRow > button { flex: 1 1 auto; }
+label.fLabel { display: block; font-size: 14.5px; font-weight: 600; margin: 12px 0 5px; color: #4a4438; }
+input.fInput, select.fInput, textarea.fInput {
+  width: 100%; min-height: 52px; padding: 11px 12px; font-size: 17px; font-family: inherit;
+  border: 1.5px solid #b9ae97; border-radius: 10px; background: #fff; color: #26221c;
+}
+textarea.fInput { min-height: 76px; }
+.pill {
+  display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .3px;
+  padding: 3px 10px; border-radius: 20px; background: #e8e2d2; color: #57503f;
+  text-transform: uppercase;
+}
+.pill.st-draft { background: #e8e2d2; }
+.pill.st-sent { background: #dbe7f7; color: #274b73; }
+.pill.st-accepted, .pill.st-done, .pill.st-paid { background: #d9ecd4; color: #24551f; }
+.pill.st-rejected, .pill.st-cancelled, .pill.st-unpaid { background: #f6dcd8; color: #7c271c; }
+.pill.st-scheduled { background: #fdf0cd; color: #6b5310; }
+.rowLine { display: flex; align-items: center; gap: 10px; }
+.rowLine .grow { flex: 1; min-width: 0; }
+.money { font-weight: 700; font-variant-numeric: tabular-nums; }
+.muted { color: #7a7261; font-size: 14.5px; }
+.emptyNote { text-align: center; color: #7a7261; padding: 22px 10px; font-size: 16px; }
+.toastMsg {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+  background: #26221c; color: #fff; padding: 12px 20px; border-radius: 24px;
+  font-size: 15.5px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  z-index: 200; max-width: 92vw; text-align: center;
+}
+.toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ---------- Assistant overlay ---------- */
+#assistantOverlay {
+  position: fixed; inset: 0; z-index: 100; background: #f4f1ea;
+  display: flex; flex-direction: column;
+}
+#assistantOverlay.hiddenOverlay { display: none; }
+.asstHead {
+  background: #2e4a2a; color: #fff; padding: 14px; font-size: 19px; font-weight: 700;
+  display: flex; align-items: center; gap: 10px; flex: none;
+}
+.asstBody { flex: 1; overflow-y: auto; padding: 14px 12px; max-width: 640px; width: 100%; margin: 0 auto; }
+.bubble {
+  background: #fff; border: 1px solid #ddd5c3; border-radius: 16px 16px 16px 4px;
+  padding: 13px 15px; margin-bottom: 10px; font-size: 16.5px; max-width: 94%;
+  box-shadow: 0 1px 2px rgba(60,50,20,.07);
+}
+.bubble.userBubble { background: #dcebd8; border-color: #b9d3b2; margin-left: auto; border-radius: 16px 16px 4px 16px; }
+.asstActions { padding: 10px 12px 16px; max-width: 640px; width: 100%; margin: 0 auto; flex: none; }
+.priceEditRow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee6d4; }
+.priceEditRow .svcName { flex: 1; font-size: 15.5px; }
+.priceEditRow input { width: 104px; min-height: 46px; padding: 8px; font-size: 16px; border: 1.5px solid #b9ae97; border-radius: 9px; }
+.toggleBtn {
+  display: block; width: 100%; min-height: 54px; margin: 8px 0; padding: 12px 14px;
+  font-size: 16.5px; font-weight: 600; font-family: inherit; text-align: left;
+  background: #fff; border: 2px solid #b9ae97; border-radius: 12px; cursor: pointer; color: #26221c;
+}
+.toggleBtn.isOn { border-color: #2e7d32; background: #e7f2e4; }
+/* ---------- Print (estimate) ---------- */
+#printArea { display: none; }
+@media print {
+  body { background: #fff; padding: 0; }
+  header.appBar, main, #assistantOverlay, .toastMsg { display: none !important; }
+  #printArea { display: block; font-size: 14px; color: #000; padding: 10px; }
+  #printArea h1 { font-size: 22px; margin-bottom: 2px; }
+  #printArea table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  #printArea td, #printArea th { border-bottom: 1px solid #bbb; padding: 6px 4px; text-align: left; }
+  #printArea .pTotal { font-size: 17px; font-weight: 700; text-align: right; margin-top: 10px; }
+}
+
+.dayBlock { margin-bottom: 14px; }
+.dayHead { font-weight: 700; font-size: 16.5px; margin: 10px 0 6px; }
+.dayHead.isToday { color: #2e7d32; }
+.jobCard { margin-bottom: 8px; }
+#schedViewRow { margin-bottom: 10px; }
+.weekHead { font-weight: 700; font-size: 17px; color: #2e4a2a; margin: 20px 0 2px; }
+/* ---------- Gantt view ---------- */
+.ganttScroll { overflow-x: auto; padding-bottom: 6px; }
+.ganttInner { min-width: 600px; }
+.ganttRow { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+.ganttLabel { flex: 0 0 128px; font-size: 13.5px; line-height: 1.3; padding-top: 3px; overflow: hidden; }
+.ganttLabel .muted { font-size: 12.5px; }
+.ganttTrack {
+  position: relative; flex: 1; display: flex; min-height: 36px;
+  background: #fff; border: 1px solid #ddd5c3; border-radius: 8px; overflow: hidden;
+}
+.ganttCell { flex: 1; border-right: 1px solid #f0ead9; }
+.ganttCell:last-child { border-right: none; }
+.ganttHeadTrack { background: transparent; border: none; min-height: 20px; }
+.ganttDayNum { text-align: center; font-size: 11px; color: #7a7261; padding-top: 2px; }
+.ganttDayNum.isToday { color: #c0392b; font-weight: 700; }
+.ganttBar {
+  position: absolute; top: 4px; height: 28px; box-sizing: border-box;
+  background: #2e7d32; color: #fff; font-size: 11px; font-weight: 600;
+  border-radius: 6px; padding: 6px 3px 0; overflow: hidden; white-space: nowrap; text-align: center;
+}
+.ganttBar.isDone { background: #93b18c; }
+.ganttToday { position: absolute; top: 0; bottom: 0; width: 2px; background: #c0392b; opacity: .65; }
+
+</style>
+</head>
+<body>
+<header class="appBar"><div class="appTitle">Scheduler<span class="bizLine" id="bizLine"></span></div><button type="button" class="iconBtn" id="guideBtn">❓ Pancho</button><button type="button" class="iconBtn" id="settingsBtn" aria-label="Settings">⚙</button></header>
+<main>
+<section id="settingsPanel" style="display:none"><div class="card"><div id="settingsBody"></div></div></section>
+<div class="btnRow" id="schedViewRow">
+  <button type="button" class="smallBtn" id="schedViewWeekBtn"></button>
+  <button type="button" class="smallBtn" id="schedView3Btn"></button>
+  <button type="button" class="smallBtn" id="schedViewGanttBtn"></button>
+</div>
+<div class="btnRow" style="align-items:center">
+  <button type="button" class="smallBtn" id="schedPrevBtn"></button>
+  <span class="grow" id="schedWeekLabel" style="text-align:center;font-weight:700"></span>
+  <button type="button" class="smallBtn" id="schedNextBtn"></button>
+</div>
+<h2 class="secTitle" id="schedWeekTitle"></h2>
+<div id="schedWeek"></div>
+<button type="button" class="bigBtn" id="jobNewBtn"></button>
+<section id="jobForm" style="display:none">
+  <div class="card">
+    <label class="fLabel" for="jobClientSel" id="jobClientLabel"></label>
+    <select class="fInput" id="jobClientSel"></select>
+    <button type="button" class="ghostBtn" id="jobAddClientBtn"></button>
+    <div id="jobClientForm" style="display:none">
+      <label class="fLabel" for="jobClientName" id="jobClientNameLabel"></label>
+      <input class="fInput" id="jobClientName" type="text">
+      <label class="fLabel" for="jobClientPhone" id="jobClientPhoneLabel"></label>
+      <input class="fInput" id="jobClientPhone" type="tel">
+      <button type="button" class="bigBtn" id="jobClientSaveBtn"></button>
+    </div>
+    <label class="fLabel" for="jobTitleInput" id="jobTitleLabel"></label>
+    <input class="fInput" id="jobTitleInput" type="text">
+    <label class="fLabel" for="jobDateInput" id="jobDateLabel"></label>
+    <input class="fInput" id="jobDateInput" type="date">
+    <label class="fLabel" for="jobAmountInput" id="jobAmountLabel"></label>
+    <input class="fInput" id="jobAmountInput" type="number" min="0" step="0.01">
+    <label class="fLabel" for="jobRecurSel" id="jobRecurLabel"></label>
+    <select class="fInput" id="jobRecurSel">
+      <option value="none"></option>
+      <option value="weekly"></option>
+      <option value="biweekly"></option>
+    </select>
+    <button type="button" class="bigBtn" id="jobSaveBtn"></button>
+    <button type="button" class="ghostBtn" id="jobCancelBtn"></button>
+  </div>
+</section>
+<h2 class="secTitle" id="schedUpcomingTitle"></h2>
+<div id="schedUpcoming"></div>
+
+</main>
+<div id="printArea"></div>
+<div id="assistantOverlay" class="hiddenOverlay"><div class="asstHead"><span>Pancho</span></div><div class="asstBody" id="asstBody"></div><div class="asstActions" id="asstActions"></div></div>
+<div class="toastMsg" id="suiteToast"></div>
+<script>
+"use strict";
+/* ============ Shared suite core: i18n, data store, assistant, backup ============
+   Same core is embedded in Estimador, Scheduler and Bookkeeper Personal.
+   All data lives in ONE localStorage key so the three apps share clients,
+   services, estimates, jobs, income and expenses. */
+var SUITE_LS_KEY = "suite_data_v1";
+
+var I18N = {
+en: {
+  guide: "Guide", settings: "Settings",
+  a_langQ: "Hello! \u00A1Hola! First things first: which language do you prefer? \u2014 Primero: \u00BFqu\u00E9 idioma prefieres?",
+  a_welcome: "Welcome! I'm Pancho, your guide. I'll ask you a few quick questions to set this up for your business. It takes about two minutes, and you can change anything later.",
+  a_bizQ: "What is your business name? (You can skip this if you want.)",
+  bizNamePh: "Business name",
+  skip: "Skip", continueBtn: "Continue", startWorking: "Start working",
+  a_tradesQ: "What kind of work do you do? Tap all that apply, then Continue.",
+  trade_lawn: "Lawn & garden care", trade_construction: "General construction",
+  a_servicesQ: "These are the usual lawn services around the Tri-Cities, with average local prices to start from. Check them: tap any price and change it to yours. Your prices are the ones that count.",
+  a_constrQ: "For construction there are no preset prices \u2014 every job is different. Add your most common services with your own prices here. You can add more later, any time.",
+  svcNamePh: "Service name", svcPricePh: "Price",
+  addService: "Add service",
+  a_payQ: "How do your clients usually pay you? Tap all that apply.",
+  pay_cash: "Cash", pay_check: "Check", pay_zelle: "Zelle", pay_venmo: "Venmo", pay_card: "Card",
+  a_catsQ: "Last question. These are the expense categories for your books \u2014 fuel, materials, paying helpers, and so on. They come ready to use, and you can add your own later.",
+  a_done: "All set! You're ready to work. Whenever you need me, tap the Pancho button and I'll walk you through it, step by step.",
+  a_help: "Hi again! What do you want to do?",
+  a_helpPrices: "See or change my services and prices",
+  a_helpClose: "Close",
+  language: "Language", myServices: "My services and prices",
+  backupExport: "Save a backup copy", backupImport: "Restore from a backup",
+  backupDone: "Backup copy saved.", backupRestored: "Backup restored. Everything is back.",
+  backupBad: "That file is not a valid backup copy.",
+  save: "Save", cancel: "Cancel", deleteBtn: "Delete", savedMsg: "Saved.",
+  clients: "Clients", newClient: "New client", clientName: "Client name",
+  phone: "Phone", address: "Address", notes: "Notes",
+  noClients: "No clients yet. Add your first one.",
+  pickClient: "Choose a client",
+  price: "Price", unit: "Unit",
+  u_visit: "per visit", u_job: "per job", u_hour: "per hour", u_sqft: "per sq ft",
+  u_tree: "per tree", u_application: "per application", u_service: "per service",
+  date: "Date", total: "Total", amount: "Amount", description: "Description", category: "Category",
+  newEstimate: "New estimate", estimates: "Estimates", noEstimates: "No estimates yet.",
+  tapServices: "Tap a service to add it:", customLine: "Custom line", descPh: "Description",
+  qty: "Qty", saveEstimate: "Save estimate", printEst: "Print / share",
+  est_draft: "Draft", est_sent: "Sent", est_accepted: "Accepted", est_rejected: "Rejected",
+  markSent: "Mark sent", markAccepted: "Accept \u2014 create the job", markRejected: "Mark rejected",
+  estimateFor: "Estimate for", jobCreated: "Job created. You will see it in the Scheduler.",
+  needClient: "Choose a client first.", needLines: "Add at least one line first.",
+  jobs: "Jobs", newJob: "New job", noJobs: "No jobs here yet.",
+  jobTitleQ: "What work is it?", jobTitlePh: "e.g. Weekly mowing",
+  markDone: "Mark done", markCancelled: "Cancel job",
+  job_scheduled: "Scheduled", job_done: "Done", job_cancelled: "Cancelled",
+  recur: "Repeats", recur_none: "One time only", recur_weekly: "Every week", recur_biweekly: "Every 2 weeks",
+  thisWeek: "This week", allUpcoming: "All upcoming", prevWeek: "\u2039 Week", nextWeek: "Week \u203A",
+  viewWeek: "Week", view3Weeks: "3 weeks", viewGantt: "Gantt",
+  prev3: "\u2039 3 weeks", next3: "3 weeks \u203A", weekOf: "Week of",
+  viewPrefLabel: "Scheduler view",
+  a_viewQ: "One more thing, for the Scheduler: how do you like to see your jobs \u2014 one week at a time, three weeks at a time, or on a Gantt timeline chart? You can change this any time in Settings.",
+  today: "Today", nextCreated: "Next visit created automatically.",
+  income: "Income", expenses: "Expenses", addIncome: "Add income", addExpense: "Add expense",
+  owesMe: "Who owes me", nobodyOwes: "Nobody owes you right now. Nice.",
+  markPaid: "Mark paid", paidVia: "Paid by",
+  monthView: "Month view", yearSummary: "Year-end summary \u2014 for your tax preparer",
+  net: "Net", receiptPhoto: "Receipt photo (optional)", noEntries: "No entries this month.",
+  year: "Year", incomeTotal: "Total income", expenseTotal: "Total expenses",
+  cat_fuel: "Fuel", cat_materials: "Materials", cat_equipment: "Equipment",
+  cat_repairs: "Repairs & maintenance", cat_helpers: "Paying helpers", cat_insurance: "Insurance",
+  cat_phone: "Phone", cat_supplies: "Supplies", cat_other: "Other",
+  monthNames: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+  dayNames: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
+},
+es: {
+  guide: "Gu\u00EDa", settings: "Ajustes",
+  a_langQ: "Hello! \u00A1Hola! First things first: which language do you prefer? \u2014 Primero: \u00BFqu\u00E9 idioma prefieres?",
+  a_welcome: "\u00A1Bienvenido! Soy Pancho, tu gu\u00EDa. Te har\u00E9 unas preguntas r\u00E1pidas para dejar esto listo para tu negocio. Toma como dos minutos, y todo se puede cambiar despu\u00E9s.",
+  a_bizQ: "\u00BFC\u00F3mo se llama tu negocio? (Puedes saltarlo si quieres.)",
+  bizNamePh: "Nombre del negocio",
+  skip: "Saltar", continueBtn: "Continuar", startWorking: "Empezar a trabajar",
+  a_tradesQ: "\u00BFQu\u00E9 tipo de trabajo haces? Toca todos los que apliquen y luego Continuar.",
+  trade_lawn: "Jardiner\u00EDa", trade_construction: "Construcci\u00F3n general",
+  a_servicesQ: "Estos son los servicios t\u00EDpicos de jardiner\u00EDa en el \u00E1rea de Tri-Cities, con precios promedio locales para empezar. Rev\u00EDsalos: toca cualquier precio y c\u00E1mbialo por el tuyo. Los precios que cuentan son los tuyos.",
+  a_constrQ: "Para construcci\u00F3n no hay precios precargados: cada trabajo es distinto. Agrega aqu\u00ED tus servicios m\u00E1s comunes con tus propios precios. Puedes agregar m\u00E1s despu\u00E9s, cuando quieras.",
+  svcNamePh: "Nombre del servicio", svcPricePh: "Precio",
+  addService: "Agregar servicio",
+  a_payQ: "\u00BFC\u00F3mo te paga la mayor\u00EDa de tus clientes? Toca todos los que apliquen.",
+  pay_cash: "Efectivo", pay_check: "Cheque", pay_zelle: "Zelle", pay_venmo: "Venmo", pay_card: "Tarjeta",
+  a_catsQ: "\u00DAltima pregunta. Estas son las categor\u00EDas de gastos para tus libros: gasolina, materiales, pago a ayudantes, y as\u00ED. Ya vienen listas para usar, y puedes agregar las tuyas despu\u00E9s.",
+  a_done: "\u00A1Listo! Ya puedes trabajar. Cuando me necesites, toca el bot\u00F3n de Pancho y te llevo paso a paso.",
+  a_help: "\u00A1Hola otra vez! \u00BFQu\u00E9 quieres hacer?",
+  a_helpPrices: "Ver o cambiar mis servicios y precios",
+  a_helpClose: "Cerrar",
+  language: "Idioma", myServices: "Mis servicios y precios",
+  backupExport: "Guardar una copia de respaldo", backupImport: "Restaurar una copia",
+  backupDone: "Copia de respaldo guardada.", backupRestored: "Copia restaurada. Todo volvi\u00F3.",
+  backupBad: "Ese archivo no es una copia v\u00E1lida.",
+  save: "Guardar", cancel: "Cancelar", deleteBtn: "Borrar", savedMsg: "Guardado.",
+  clients: "Clientes", newClient: "Cliente nuevo", clientName: "Nombre del cliente",
+  phone: "Tel\u00E9fono", address: "Direcci\u00F3n", notes: "Notas",
+  noClients: "Todav\u00EDa no hay clientes. Agrega el primero.",
+  pickClient: "Elige un cliente",
+  price: "Precio", unit: "Unidad",
+  u_visit: "por visita", u_job: "por trabajo", u_hour: "por hora", u_sqft: "por pie cuadrado",
+  u_tree: "por \u00E1rbol", u_application: "por aplicaci\u00F3n", u_service: "por servicio",
+  date: "Fecha", total: "Total", amount: "Cantidad", description: "Descripci\u00F3n", category: "Categor\u00EDa",
+  newEstimate: "Nuevo estimado", estimates: "Estimados", noEstimates: "Todav\u00EDa no hay estimados.",
+  tapServices: "Toca un servicio para agregarlo:", customLine: "L\u00EDnea propia", descPh: "Descripci\u00F3n",
+  qty: "Cant.", saveEstimate: "Guardar estimado", printEst: "Imprimir / compartir",
+  est_draft: "Borrador", est_sent: "Enviado", est_accepted: "Aceptado", est_rejected: "Rechazado",
+  markSent: "Marcar enviado", markAccepted: "Aceptar: crear el trabajo", markRejected: "Marcar rechazado",
+  estimateFor: "Estimado para", jobCreated: "Trabajo creado. Lo ver\u00E1s en el Scheduler.",
+  needClient: "Primero elige un cliente.", needLines: "Primero agrega al menos una l\u00EDnea.",
+  jobs: "Trabajos", newJob: "Trabajo nuevo", noJobs: "Todav\u00EDa no hay trabajos aqu\u00ED.",
+  jobTitleQ: "\u00BFQu\u00E9 trabajo es?", jobTitlePh: "ej. Corte semanal",
+  markDone: "Marcar terminado", markCancelled: "Cancelar trabajo",
+  job_scheduled: "Agendado", job_done: "Terminado", job_cancelled: "Cancelado",
+  recur: "Se repite", recur_none: "Una sola vez", recur_weekly: "Cada semana", recur_biweekly: "Cada 2 semanas",
+  thisWeek: "Esta semana", allUpcoming: "Todos los pr\u00F3ximos", prevWeek: "\u2039 Semana", nextWeek: "Semana \u203A",
+  viewWeek: "Semana", view3Weeks: "3 semanas", viewGantt: "Gantt",
+  prev3: "\u2039 3 semanas", next3: "3 semanas \u203A", weekOf: "Semana del",
+  viewPrefLabel: "Vista del Scheduler",
+  a_viewQ: "Una cosa m\u00E1s, para el Scheduler: \u00BFc\u00F3mo te gusta ver tus trabajos: una semana a la vez, tres semanas a la vez, o en una l\u00EDnea de tiempo tipo Gantt? Lo puedes cambiar cuando quieras en Ajustes.",
+  today: "Hoy", nextCreated: "La siguiente visita se cre\u00F3 sola.",
+  income: "Ingresos", expenses: "Gastos", addIncome: "Agregar ingreso", addExpense: "Agregar gasto",
+  owesMe: "Qui\u00E9n me debe", nobodyOwes: "Nadie te debe ahorita. Qu\u00E9 bueno.",
+  markPaid: "Marcar pagado", paidVia: "Pag\u00F3 con",
+  monthView: "Vista del mes", yearSummary: "Resumen de fin de a\u00F1o \u2014 para quien te hace los impuestos",
+  net: "Neto", receiptPhoto: "Foto del recibo (opcional)", noEntries: "Sin movimientos este mes.",
+  year: "A\u00F1o", incomeTotal: "Ingresos totales", expenseTotal: "Gastos totales",
+  cat_fuel: "Gasolina", cat_materials: "Materiales", cat_equipment: "Equipo",
+  cat_repairs: "Reparaciones y mantenimiento", cat_helpers: "Pago a ayudantes", cat_insurance: "Seguro",
+  cat_phone: "Tel\u00E9fono", cat_supplies: "Suministros", cat_other: "Otro",
+  monthNames: ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
+  dayNames: ["dom","lun","mar","mi\u00E9","jue","vie","s\u00E1b"]
+}};
+
+var LAWN_PACK = [
+  { nameEn: "Lawn mowing, weekly (typical yard)", nameEs: "Corte de c\u00E9sped semanal (patio t\u00EDpico)", unit: "visit", price: 55 },
+  { nameEn: "Lawn mowing, biweekly", nameEs: "Corte de c\u00E9sped quincenal", unit: "visit", price: 65 },
+  { nameEn: "Lawn mowing, small lawn", nameEs: "Corte de c\u00E9sped, patio chico", unit: "visit", price: 65 },
+  { nameEn: "Lawn mowing, medium lawn", nameEs: "Corte de c\u00E9sped, patio mediano", unit: "visit", price: 75 },
+  { nameEn: "Lawn mowing, large lawn", nameEs: "Corte de c\u00E9sped, patio grande", unit: "visit", price: 85 },
+  { nameEn: "Lawn mowing, extra-large lawn", nameEs: "Corte de c\u00E9sped, patio extragrande", unit: "visit", price: 100 },
+  { nameEn: "One-time yard cleanup", nameEs: "Limpieza de jard\u00EDn (una vez)", unit: "job", price: 300 },
+  { nameEn: "Spring / fall cleanup", nameEs: "Limpieza de primavera / oto\u00F1o", unit: "job", price: 300 },
+  { nameEn: "Hedge & shrub trimming", nameEs: "Recorte de setos y arbustos", unit: "visit", price: 75 },
+  { nameEn: "Leaf removal", nameEs: "Remoci\u00F3n de hojas", unit: "service", price: 175 },
+  { nameEn: "Leaf removal, hourly", nameEs: "Remoci\u00F3n de hojas por hora", unit: "hour", price: 40 },
+  { nameEn: "Sprinkler blowout (winterization)", nameEs: "Soplado de aspersores (invierno)", unit: "service", price: 75 },
+  { nameEn: "Spring sprinkler startup", nameEs: "Arranque de aspersores (primavera)", unit: "service", price: 95 },
+  { nameEn: "Lawn aeration", nameEs: "Aireaci\u00F3n del c\u00E9sped", unit: "service", price: 120 },
+  { nameEn: "Fertilization", nameEs: "Fertilizaci\u00F3n", unit: "application", price: 75 },
+  { nameEn: "Weed control", nameEs: "Control de malezas", unit: "application", price: 75 },
+  { nameEn: "Overseeding", nameEs: "Sobresiembra (resiembra)", unit: "service", price: 150 },
+  { nameEn: "Sod installation", nameEs: "Instalaci\u00F3n de c\u00E9sped en rollo", unit: "sqft", price: 1.75 },
+  { nameEn: "Small tree pruning", nameEs: "Poda de \u00E1rboles peque\u00F1os", unit: "tree", price: 200 },
+  { nameEn: "General yard labor", nameEs: "Mano de obra general de jard\u00EDn", unit: "hour", price: 60 }
+];
+var EXPENSE_CATS = ["fuel","materials","equipment","repairs","helpers","insurance","phone","supplies","other"];
+var PAY_METHODS = ["cash","check","zelle","venmo","card"];
+var UNIT_KEYS = ["visit","job","hour","sqft","tree","application","service"];
+
+function suiteDefaultData() {
+  return {
+    settings: { lang: null, bizName: "", trades: [], payMethods: [], setupDone: false, lawnSeeded: false },
+    clients: [], services: [], estimates: [], jobs: [], income: [], expenses: []
+  };
+}
+var suiteData = suiteDefaultData();
+function suiteLoad() {
+  try {
+    var raw = localStorage.getItem(SUITE_LS_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      var fresh = suiteDefaultData();
+      for (var k in fresh) { if (parsed[k] !== undefined) { fresh[k] = parsed[k]; } }
+      suiteData = fresh;
+      return;
+    }
+  } catch (err) { /* corrupted storage: start fresh */ }
+  suiteData = suiteDefaultData();
+}
+function suiteSave() {
+  try { localStorage.setItem(SUITE_LS_KEY, JSON.stringify(suiteData)); } catch (err) { /* storage full/blocked */ }
+}
+function suiteLang() { return suiteData.settings.lang === "es" ? "es" : "en"; }
+function tr(key) { var d = I18N[suiteLang()]; return d[key] !== undefined ? d[key] : (I18N.en[key] || key); }
+function suiteUid(prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 100000).toString(36); }
+function suiteMoney(n) { return "$" + (Math.round((+n || 0) * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function suiteTodayStr() { var d = new Date(); return suiteDateStr(d); }
+function suiteDateStr(d) {
+  var m = "" + (d.getMonth() + 1), day = "" + d.getDate();
+  if (m.length < 2) { m = "0" + m; } if (day.length < 2) { day = "0" + day; }
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function suiteAddDays(dateStr, n) {
+  var parts = dateStr.split("-");
+  var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+  d.setDate(d.getDate() + n);
+  return suiteDateStr(d);
+}
+function suiteFmtDate(dateStr) {
+  if (!dateStr) { return ""; }
+  var parts = dateStr.split("-");
+  var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+  var names = tr("dayNames"), months = tr("monthNames");
+  return names[d.getDay()] + " " + months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+function suiteEsc(text) {
+  return String(text == null ? "" : text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function suiteToast(msg) {
+  var el = document.getElementById("suiteToast");
+  if (!el) { return; }
+  el.textContent = msg;
+  el.classList.add("showToast");
+  setTimeout(function () { el.classList.remove("showToast"); }, 2400);
+}
+function suiteSeedLawn() {
+  if (suiteData.settings.lawnSeeded) { return; }
+  LAWN_PACK.forEach(function (svc) {
+    suiteData.services.push({ id: suiteUid("svc"), trade: "lawn", nameEn: svc.nameEn, nameEs: svc.nameEs, unit: svc.unit, price: svc.price });
+  });
+  suiteData.settings.lawnSeeded = true;
+  suiteSave();
+}
+function suiteClientById(cid) {
+  for (var i = 0; i < suiteData.clients.length; i++) { if (suiteData.clients[i].id === cid) { return suiteData.clients[i]; } }
+  return null;
+}
+function suiteSvcName(svc) { return suiteLang() === "es" ? (svc.nameEs || svc.nameEn) : (svc.nameEn || svc.nameEs); }
+function suiteCompleteJob(jobId) {
+  var job = null;
+  suiteData.jobs.forEach(function (j) { if (j.id === jobId) { job = j; } });
+  if (!job || job.jobStatus === "done") { return null; }
+  job.jobStatus = "done";
+  var nextJob = null;
+  if (job.recur === "weekly" || job.recur === "biweekly") {
+    nextJob = {
+      id: suiteUid("job"), clientId: job.clientId, estimateId: null,
+      title: job.title, jobDate: suiteAddDays(job.jobDate, job.recur === "weekly" ? 7 : 14),
+      jobTime: job.jobTime || "", recur: job.recur, jobStatus: "scheduled",
+      paid: false, amount: job.amount, payMethod: ""
+    };
+    suiteData.jobs.push(nextJob);
+  }
+  suiteSave();
+  return nextJob;
+}
+function suiteMarkJobPaid(jobId, method) {
+  var job = null;
+  suiteData.jobs.forEach(function (j) { if (j.id === jobId) { job = j; } });
+  if (!job || job.paid) { return; }
+  job.paid = true;
+  job.payMethod = method || "";
+  var client = suiteClientById(job.clientId);
+  suiteData.income.push({
+    id: suiteUid("inc"), incDate: suiteTodayStr(), clientId: job.clientId, jobId: job.id,
+    desc: job.title + (client ? " \u2014 " + client.name : ""), amount: job.amount, method: method || ""
+  });
+  suiteSave();
+}
+
+/* ============ Assistant (scripted guide) ============ */
+var asstCurrentStep = null;
+var suiteRenderMain = function () {};
+/* Only the Scheduler turns this on (in its own script, before suiteInit):
+   it adds Pancho's first-run view-preference question and the matching
+   Settings control. Inert in Estimador and Bookkeeper. */
+var suiteViewPrefEnabled = false;
+function suiteSchedView() {
+  var v = suiteData.settings.schedView;
+  return (v === "3weeks" || v === "gantt") ? v : "week";
+}
+
+function asstBuildSteps() {
+  var steps = [];
+  if (!suiteData.settings.lang) { steps.push("lang"); }
+  if (!suiteData.settings.setupDone) {
+    steps.push("biz", "trades");
+    if (suiteData.settings.trades.indexOf("lawn") >= 0) { steps.push("lawnPrices"); }
+    if (suiteData.settings.trades.indexOf("construction") >= 0) { steps.push("constrServices"); }
+    steps.push("pay");
+    if (suiteViewPrefEnabled) { steps.push("viewPref"); }
+    steps.push("cats", "done");
+  }
+  return steps;
+}
+function asstShow() {
+  var ov = document.getElementById("assistantOverlay");
+  if (!ov) { return; }
+  ov.classList.remove("hiddenOverlay");
+  if (suiteData.settings.setupDone) { asstRenderHelp(); return; }
+  var steps = asstBuildSteps();
+  asstCurrentStep = steps.length ? steps[0] : null;
+  document.getElementById("asstBody").innerHTML = "";
+  asstRenderStep();
+}
+function asstHide() {
+  var ov = document.getElementById("assistantOverlay");
+  if (ov) { ov.classList.add("hiddenOverlay"); }
+}
+function asstBubble(text, isUser) {
+  var body = document.getElementById("asstBody");
+  var b = document.createElement("div");
+  b.className = "bubble" + (isUser ? " userBubble" : "");
+  b.textContent = text;
+  body.appendChild(b);
+  body.scrollTop = body.scrollHeight;
+  return b;
+}
+function asstSetActions(html) {
+  document.getElementById("asstActions").innerHTML = html;
+}
+function asstAdvance() {
+  /* Rebuild the step list every time: picking trades on the trades step
+     unlocks the lawn-prices / construction steps that follow it. */
+  var steps = asstBuildSteps();
+  var i = steps.indexOf(asstCurrentStep);
+  var nextStep = i < 0 ? steps[0] : steps[i + 1];
+  if (!nextStep) { asstFinishSetup(); return; }
+  asstCurrentStep = nextStep;
+  asstRenderStep();
+}
+function asstFinishSetup() {
+  suiteData.settings.setupDone = true;
+  suiteSave();
+  asstHide();
+  suiteRenderMain();
+}
+function asstRenderStep() {
+  var step = asstCurrentStep;
+  var acts = document.getElementById("asstActions");
+  if (step === "lang") {
+    asstBubble(I18N.en.a_langQ);
+    asstSetActions(
+      '<button type="button" class="bigBtn" id="asstLangEs">Espa\u00F1ol</button>' +
+      '<button type="button" class="ghostBtn" id="asstLangEn">English</button>');
+    document.getElementById("asstLangEs").addEventListener("click", function () { asstPickLang("es"); });
+    document.getElementById("asstLangEn").addEventListener("click", function () { asstPickLang("en"); });
+  } else if (step === "biz") {
+    asstBubble(tr("a_welcome"));
+    asstBubble(tr("a_bizQ"));
+    asstSetActions(
+      '<input class="fInput" id="asstBizName" type="text" placeholder="' + suiteEsc(tr("bizNamePh")) + '">' +
+      '<button type="button" class="bigBtn" id="asstBizGo">' + suiteEsc(tr("continueBtn")) + '</button>' +
+      '<button type="button" class="ghostBtn" id="asstBizSkip">' + suiteEsc(tr("skip")) + '</button>');
+    document.getElementById("asstBizGo").addEventListener("click", function () {
+      suiteData.settings.bizName = document.getElementById("asstBizName").value.trim();
+      suiteSave(); asstAdvance();
+    });
+    document.getElementById("asstBizSkip").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "trades") {
+    asstBubble(tr("a_tradesQ"));
+    asstSetActions(
+      '<button type="button" class="toggleBtn" id="asstTradeLawn">' + suiteEsc(tr("trade_lawn")) + '</button>' +
+      '<button type="button" class="toggleBtn" id="asstTradeConstr">' + suiteEsc(tr("trade_construction")) + '</button>' +
+      '<button type="button" class="bigBtn" id="asstTradesGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    var paint = function () {
+      document.getElementById("asstTradeLawn").classList.toggle("isOn", suiteData.settings.trades.indexOf("lawn") >= 0);
+      document.getElementById("asstTradeConstr").classList.toggle("isOn", suiteData.settings.trades.indexOf("construction") >= 0);
+    };
+    var toggleTrade = function (t) {
+      var arr = suiteData.settings.trades, i = arr.indexOf(t);
+      if (i >= 0) { arr.splice(i, 1); } else { arr.push(t); }
+      suiteSave(); paint();
+    };
+    document.getElementById("asstTradeLawn").addEventListener("click", function () { toggleTrade("lawn"); });
+    document.getElementById("asstTradeConstr").addEventListener("click", function () { toggleTrade("construction"); });
+    document.getElementById("asstTradesGo").addEventListener("click", function () {
+      if (suiteData.settings.trades.indexOf("lawn") >= 0) { suiteSeedLawn(); }
+      asstAdvance();
+    });
+    paint();
+  } else if (step === "lawnPrices") {
+    suiteSeedLawn();
+    asstBubble(tr("a_servicesQ"));
+    var wrap = document.createElement("div");
+    wrap.className = "card";
+    suiteData.services.forEach(function (svc) {
+      if (svc.trade !== "lawn") { return; }
+      var row = document.createElement("div");
+      row.className = "priceEditRow";
+      var nm = document.createElement("span");
+      nm.className = "svcName";
+      nm.textContent = suiteSvcName(svc) + " (" + tr("u_" + svc.unit) + ")";
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.step = "0.01"; inp.min = "0";
+      inp.value = svc.price;
+      inp.setAttribute("data-svc-price", svc.id);
+      inp.setAttribute("aria-label", suiteSvcName(svc));
+      inp.addEventListener("change", function () {
+        var v = parseFloat(inp.value);
+        if (!isNaN(v) && v >= 0) { svc.price = v; suiteSave(); }
+      });
+      row.appendChild(nm); row.appendChild(inp);
+      wrap.appendChild(row);
+    });
+    document.getElementById("asstBody").appendChild(wrap);
+    document.getElementById("asstBody").scrollTop = document.getElementById("asstBody").scrollHeight;
+    asstSetActions('<button type="button" class="bigBtn" id="asstPricesGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    document.getElementById("asstPricesGo").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "constrServices") {
+    asstBubble(tr("a_constrQ"));
+    asstSetActions(
+      '<input class="fInput" id="asstConstrName" type="text" placeholder="' + suiteEsc(tr("svcNamePh")) + '">' +
+      '<input class="fInput" id="asstConstrPrice" type="number" step="0.01" min="0" placeholder="' + suiteEsc(tr("svcPricePh")) + '" style="margin-top:8px">' +
+      '<button type="button" class="ghostBtn" id="asstConstrAdd">' + suiteEsc(tr("addService")) + '</button>' +
+      '<button type="button" class="bigBtn" id="asstConstrGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    document.getElementById("asstConstrAdd").addEventListener("click", function () {
+      var nm = document.getElementById("asstConstrName").value.trim();
+      var pr = parseFloat(document.getElementById("asstConstrPrice").value);
+      if (!nm || isNaN(pr)) { return; }
+      suiteData.services.push({ id: suiteUid("svc"), trade: "construction", nameEn: nm, nameEs: nm, unit: "job", price: pr });
+      suiteSave();
+      asstBubble(nm + " \u2014 " + suiteMoney(pr), true);
+      document.getElementById("asstConstrName").value = "";
+      document.getElementById("asstConstrPrice").value = "";
+    });
+    document.getElementById("asstConstrGo").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "pay") {
+    asstBubble(tr("a_payQ"));
+    var html = "";
+    PAY_METHODS.forEach(function (m) {
+      html += '<button type="button" class="toggleBtn" data-pay="' + m + '">' + suiteEsc(tr("pay_" + m)) + '</button>';
+    });
+    html += '<button type="button" class="bigBtn" id="asstPayGo">' + suiteEsc(tr("continueBtn")) + '</button>';
+    asstSetActions(html);
+    var paintPay = function () {
+      var btns = acts.querySelectorAll("[data-pay]");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("isOn", suiteData.settings.payMethods.indexOf(btns[i].getAttribute("data-pay")) >= 0);
+      }
+    };
+    var pbtns = acts.querySelectorAll("[data-pay]");
+    for (var pi = 0; pi < pbtns.length; pi++) {
+      pbtns[pi].addEventListener("click", function () {
+        var m = this.getAttribute("data-pay");
+        var arr = suiteData.settings.payMethods, i = arr.indexOf(m);
+        if (i >= 0) { arr.splice(i, 1); } else { arr.push(m); }
+        suiteSave(); paintPay();
+      });
+    }
+    document.getElementById("asstPayGo").addEventListener("click", function () { asstAdvance(); });
+    paintPay();
+  } else if (step === "viewPref") {
+    asstBubble(tr("a_viewQ"));
+    asstSetActions(
+      '<button type="button" class="ghostBtn" id="asstViewWeek">' + suiteEsc(tr("viewWeek")) + '</button>' +
+      '<button type="button" class="ghostBtn" id="asstView3">' + suiteEsc(tr("view3Weeks")) + '</button>' +
+      '<button type="button" class="ghostBtn" id="asstViewGantt">' + suiteEsc(tr("viewGantt")) + '</button>');
+    var pickView = function (v) {
+      suiteData.settings.schedView = v;
+      suiteSave();
+      asstAdvance();
+    };
+    document.getElementById("asstViewWeek").addEventListener("click", function () { pickView("week"); });
+    document.getElementById("asstView3").addEventListener("click", function () { pickView("3weeks"); });
+    document.getElementById("asstViewGantt").addEventListener("click", function () { pickView("gantt"); });
+  } else if (step === "cats") {
+    asstBubble(tr("a_catsQ"));
+    var list = document.createElement("div");
+    list.className = "bubble";
+    list.textContent = EXPENSE_CATS.map(function (c) { return tr("cat_" + c); }).join(" \u00B7 ");
+    document.getElementById("asstBody").appendChild(list);
+    asstSetActions('<button type="button" class="bigBtn" id="asstCatsGo">' + suiteEsc(tr("continueBtn")) + '</button>');
+    document.getElementById("asstCatsGo").addEventListener("click", function () { asstAdvance(); });
+  } else if (step === "done") {
+    asstBubble(tr("a_done"));
+    asstSetActions('<button type="button" class="bigBtn" id="asstDoneGo">' + suiteEsc(tr("startWorking")) + '</button>');
+    document.getElementById("asstDoneGo").addEventListener("click", function () { asstAdvance(); });
+  }
+}
+function asstPickLang(langCode) {
+  suiteData.settings.lang = langCode;
+  suiteSave();
+  suiteApplyLang();
+  asstAdvance();
+}
+function asstRenderHelp() {
+  document.getElementById("asstBody").innerHTML = "";
+  asstBubble(tr("a_help"));
+  asstSetActions(
+    '<button type="button" class="bigBtn" id="asstHelpPrices">' + suiteEsc(tr("a_helpPrices")) + '</button>' +
+    '<button type="button" class="ghostBtn" id="asstHelpClose">' + suiteEsc(tr("a_helpClose")) + '</button>');
+  document.getElementById("asstHelpPrices").addEventListener("click", function () {
+    asstHide();
+    var p = document.getElementById("settingsPanel");
+    if (p) { p.style.display = "block"; }
+    suiteRenderSettings();
+  });
+  document.getElementById("asstHelpClose").addEventListener("click", function () { asstHide(); });
+}
+
+/* ============ Settings panel + backup ============ */
+function suiteApplyLang() {
+  document.documentElement.setAttribute("lang", suiteLang());
+  var g = document.getElementById("guideBtn");
+  if (g) { g.textContent = "\u2753 Pancho"; }
+  var bizEl = document.getElementById("bizLine");
+  if (bizEl) { bizEl.textContent = suiteData.settings.bizName || ""; }
+}
+function suiteToggleSettings() {
+  var p = document.getElementById("settingsPanel");
+  if (!p) { return; }
+  var showing = p.style.display === "block";
+  p.style.display = showing ? "none" : "block";
+  if (!showing) { suiteRenderSettings(); }
+}
+function suiteRenderSettings() {
+  var host = document.getElementById("settingsBody");
+  if (!host) { return; }
+  var html = "";
+  html += '<label class="fLabel" for="setLangSel">' + suiteEsc(tr("language")) + '</label>';
+  html += '<select class="fInput" id="setLangSel"><option value="en"' + (suiteLang() === "en" ? " selected" : "") + '>English</option><option value="es"' + (suiteLang() === "es" ? " selected" : "") + '>Espa\u00F1ol</option></select>';
+  html += '<label class="fLabel" for="setBizName">' + suiteEsc(tr("bizNamePh")) + '</label>';
+  html += '<input class="fInput" id="setBizName" type="text" value="' + suiteEsc(suiteData.settings.bizName) + '">';
+  if (suiteViewPrefEnabled) {
+    var curView = suiteSchedView();
+    html += '<label class="fLabel" for="setViewSel">' + suiteEsc(tr("viewPrefLabel")) + '</label>';
+    html += '<select class="fInput" id="setViewSel">' +
+      '<option value="week"' + (curView === "week" ? " selected" : "") + '>' + suiteEsc(tr("viewWeek")) + '</option>' +
+      '<option value="3weeks"' + (curView === "3weeks" ? " selected" : "") + '>' + suiteEsc(tr("view3Weeks")) + '</option>' +
+      '<option value="gantt"' + (curView === "gantt" ? " selected" : "") + '>' + suiteEsc(tr("viewGantt")) + '</option></select>';
+  }
+  html += '<h2 class="secTitle">' + suiteEsc(tr("myServices")) + '</h2><div id="setSvcList"></div>';
+  html += '<input class="fInput" id="setSvcName" type="text" placeholder="' + suiteEsc(tr("svcNamePh")) + '" style="margin-top:8px">';
+  html += '<div class="btnRow"><input class="fInput" id="setSvcPrice" type="number" step="0.01" min="0" placeholder="' + suiteEsc(tr("svcPricePh")) + '" style="flex:1">' +
+          '<select class="fInput" id="setSvcUnit" style="flex:1">' + UNIT_KEYS.map(function (u) { return '<option value="' + u + '">' + suiteEsc(tr("u_" + u)) + '</option>'; }).join("") + '</select></div>';
+  html += '<button type="button" class="ghostBtn" id="setSvcAdd">' + suiteEsc(tr("addService")) + '</button>';
+  html += '<h2 class="secTitle">' + suiteEsc(tr("backupExport")) + ' / ' + suiteEsc(tr("backupImport")) + '</h2>';
+  html += '<button type="button" class="bigBtn" id="setExportBtn">' + suiteEsc(tr("backupExport")) + '</button>';
+  html += '<button type="button" class="ghostBtn" id="setImportBtn">' + suiteEsc(tr("backupImport")) + '</button>';
+  html += '<input type="file" id="setImportFile" accept=".json,application/json" style="display:none">';
+  host.innerHTML = html;
+  suiteRenderSettingsServices();
+  document.getElementById("setLangSel").addEventListener("change", function () {
+    suiteData.settings.lang = this.value;
+    suiteSave(); suiteApplyLang(); suiteRenderSettings(); suiteRenderMain();
+  });
+  document.getElementById("setBizName").addEventListener("change", function () {
+    suiteData.settings.bizName = this.value.trim();
+    suiteSave(); suiteApplyLang();
+  });
+  var viewSel = document.getElementById("setViewSel");
+  if (viewSel) {
+    viewSel.addEventListener("change", function () {
+      suiteData.settings.schedView = this.value;
+      suiteSave(); suiteRenderMain();
+    });
+  }
+  document.getElementById("setSvcAdd").addEventListener("click", function () {
+    var nm = document.getElementById("setSvcName").value.trim();
+    var pr = parseFloat(document.getElementById("setSvcPrice").value);
+    var un = document.getElementById("setSvcUnit").value;
+    if (!nm || isNaN(pr)) { return; }
+    suiteData.services.push({ id: suiteUid("svc"), trade: suiteData.settings.trades[0] || "lawn", nameEn: nm, nameEs: nm, unit: un, price: pr });
+    suiteSave(); suiteRenderSettingsServices(); suiteRenderMain();
+    document.getElementById("setSvcName").value = "";
+    document.getElementById("setSvcPrice").value = "";
+  });
+  document.getElementById("setExportBtn").addEventListener("click", function () { suiteExportBackup(); });
+  document.getElementById("setImportBtn").addEventListener("click", function () { document.getElementById("setImportFile").click(); });
+  document.getElementById("setImportFile").addEventListener("change", function () {
+    if (this.files && this.files[0]) { suiteImportBackup(this.files[0]); }
+    this.value = "";
+  });
+}
+function suiteRenderSettingsServices() {
+  var host = document.getElementById("setSvcList");
+  if (!host) { return; }
+  host.innerHTML = "";
+  suiteData.services.forEach(function (svc) {
+    var row = document.createElement("div");
+    row.className = "priceEditRow";
+    var nm = document.createElement("span");
+    nm.className = "svcName";
+    nm.textContent = suiteSvcName(svc) + " (" + tr("u_" + svc.unit) + ")";
+    var inp = document.createElement("input");
+    inp.type = "number"; inp.step = "0.01"; inp.min = "0"; inp.value = svc.price;
+    inp.setAttribute("data-set-svc-price", svc.id);
+    inp.addEventListener("change", function () {
+      var v = parseFloat(inp.value);
+      if (!isNaN(v) && v >= 0) { svc.price = v; suiteSave(); suiteRenderMain(); }
+    });
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "smallBtn danger"; del.textContent = tr("deleteBtn");
+    del.addEventListener("click", function () {
+      suiteData.services = suiteData.services.filter(function (s) { return s.id !== svc.id; });
+      suiteSave(); suiteRenderSettingsServices(); suiteRenderMain();
+    });
+    row.appendChild(nm); row.appendChild(inp); row.appendChild(del);
+    host.appendChild(row);
+  });
+}
+function suiteExportBackup() {
+  var payload = JSON.stringify({ suiteBackup: 1, exportedAt: new Date().toISOString(), data: suiteData }, null, 2);
+  try {
+    var blob = new Blob([payload], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "suite-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 500);
+  } catch (err) { /* download unavailable in this browser */ }
+  suiteToast(tr("backupDone"));
+}
+function suiteImportBackup(fileObj) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result || ""));
+      var incoming = parsed && parsed.suiteBackup === 1 ? parsed.data : parsed;
+      if (!incoming || !incoming.settings || !Array.isArray(incoming.clients) || !Array.isArray(incoming.services)) {
+        suiteToast(tr("backupBad"));
+        return;
+      }
+      var fresh = suiteDefaultData();
+      for (var k in fresh) { if (incoming[k] !== undefined) { fresh[k] = incoming[k]; } }
+      suiteData = fresh;
+      suiteSave();
+      suiteApplyLang();
+      suiteRenderSettings();
+      suiteRenderMain();
+      suiteToast(tr("backupRestored"));
+    } catch (err) {
+      suiteToast(tr("backupBad"));
+    }
+  };
+  reader.readAsText(fileObj);
+}
+
+/* ============ Init glue (called by each app) ============ */
+function suiteInit(renderMainFn) {
+  suiteRenderMain = renderMainFn;
+  suiteLoad();
+  suiteApplyLang();
+  var gear = document.getElementById("settingsBtn");
+  if (gear) { gear.addEventListener("click", function () { suiteToggleSettings(); }); }
+  var guide = document.getElementById("guideBtn");
+  if (guide) { guide.addEventListener("click", function () { asstShow(); }); }
+  suiteRenderMain();
+  if (!suiteData.settings.setupDone) { asstShow(); }
+}
+
+</script>
+<script>var SUITE_APP_NAME = "Yardched";</script>
+<script>
+"use strict";
+/* ============ Scheduler (Yardched) ============ */
+/* This app opts into Pancho's first-run view-preference question and the
+   Settings view control (see core.js); the other two apps leave it off. */
+suiteViewPrefEnabled = true;
+var schedWeekStart = null;
+
+function schedMondayOf(dateStr) {
+  var parts = dateStr.split("-");
+  var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+  var dow = d.getDay(); /* 0 = Sunday */
+  var shift = (dow + 6) % 7; /* days since Monday */
+  d.setDate(d.getDate() - shift);
+  return suiteDateStr(d);
+}
+function schedRender() {
+  if (!schedWeekStart) { schedWeekStart = schedMondayOf(suiteTodayStr()); }
+  var view = suiteSchedView();
+  var weekBtn = document.getElementById("schedViewWeekBtn");
+  var threeBtn = document.getElementById("schedView3Btn");
+  var ganttBtn = document.getElementById("schedViewGanttBtn");
+  weekBtn.textContent = tr("viewWeek");
+  threeBtn.textContent = tr("view3Weeks");
+  ganttBtn.textContent = tr("viewGantt");
+  weekBtn.classList.toggle("primary", view === "week");
+  threeBtn.classList.toggle("primary", view === "3weeks");
+  ganttBtn.classList.toggle("primary", view === "gantt");
+  document.getElementById("schedPrevBtn").textContent = tr(view === "week" ? "prevWeek" : "prev3");
+  document.getElementById("schedNextBtn").textContent = tr(view === "week" ? "nextWeek" : "next3");
+  document.getElementById("schedWeekTitle").textContent =
+    view === "week" ? tr("thisWeek") : (view === "3weeks" ? tr("view3Weeks") : tr("viewGantt"));
+  document.getElementById("schedUpcomingTitle").textContent = tr("allUpcoming");
+  document.getElementById("jobNewBtn").textContent = "+ " + tr("newJob");
+  document.getElementById("jobClientLabel").textContent = tr("clients");
+  document.getElementById("jobAddClientBtn").textContent = "+ " + tr("newClient");
+  document.getElementById("jobClientNameLabel").textContent = tr("clientName");
+  document.getElementById("jobClientPhoneLabel").textContent = tr("phone");
+  document.getElementById("jobClientSaveBtn").textContent = tr("save");
+  document.getElementById("jobTitleLabel").textContent = tr("jobTitleQ");
+  document.getElementById("jobTitleInput").setAttribute("placeholder", tr("jobTitlePh"));
+  document.getElementById("jobDateLabel").textContent = tr("date");
+  document.getElementById("jobAmountLabel").textContent = tr("amount");
+  document.getElementById("jobRecurLabel").textContent = tr("recur");
+  var recurSel = document.getElementById("jobRecurSel");
+  recurSel.options[0].textContent = tr("recur_none");
+  recurSel.options[1].textContent = tr("recur_weekly");
+  recurSel.options[2].textContent = tr("recur_biweekly");
+  document.getElementById("jobSaveBtn").textContent = tr("save");
+  document.getElementById("jobCancelBtn").textContent = tr("cancel");
+  schedRenderClientSelect();
+  schedRenderWeek();
+  schedRenderUpcoming();
+}
+function schedRenderClientSelect() {
+  var sel = document.getElementById("jobClientSel");
+  var prev = sel.value;
+  sel.innerHTML = "";
+  var opt0 = document.createElement("option");
+  opt0.value = ""; opt0.textContent = tr("pickClient");
+  sel.appendChild(opt0);
+  suiteData.clients.forEach(function (c) {
+    var o = document.createElement("option");
+    o.value = c.id; o.textContent = c.name;
+    sel.appendChild(o);
+  });
+  if (prev) { sel.value = prev; }
+}
+function schedJobCard(job, showDate) {
+  var client = suiteClientById(job.clientId);
+  var card = document.createElement("div");
+  card.className = "card jobCard";
+  var head = document.createElement("div");
+  head.className = "rowLine";
+  var pillCls = job.paid ? "st-paid" : ("st-" + job.jobStatus);
+  var pillTxt = job.paid ? tr("job_done") + " \u00B7 " + tr("markPaid") : tr("job_" + job.jobStatus);
+  head.innerHTML = '<span class="grow"><b>' + suiteEsc(job.title) + '</b><br><span class="muted">' +
+    suiteEsc(client ? client.name : "") + (showDate ? " \u00B7 " + suiteEsc(suiteFmtDate(job.jobDate)) : "") +
+    (job.jobTime ? " \u00B7 " + suiteEsc(job.jobTime) : "") +
+    '</span></span><span class="money">' + suiteMoney(job.amount) + '</span><span class="pill ' + pillCls + '">' + suiteEsc(pillTxt) + "</span>";
+  card.appendChild(head);
+  var row = document.createElement("div");
+  row.className = "btnRow";
+  row.style.marginTop = "8px";
+  if (job.jobStatus === "scheduled") {
+    var bDone = document.createElement("button");
+    bDone.type = "button"; bDone.className = "smallBtn primary"; bDone.textContent = tr("markDone");
+    bDone.setAttribute("data-job-done", job.id);
+    bDone.addEventListener("click", function () {
+      var nxt = suiteCompleteJob(job.id);
+      schedRender();
+      suiteToast(nxt ? tr("nextCreated") : tr("savedMsg"));
+    });
+    row.appendChild(bDone);
+    var bCancel = document.createElement("button");
+    bCancel.type = "button"; bCancel.className = "smallBtn danger"; bCancel.textContent = tr("markCancelled");
+    bCancel.setAttribute("data-job-cancel", job.id);
+    bCancel.addEventListener("click", function () {
+      job.jobStatus = "cancelled"; suiteSave(); schedRender();
+    });
+    row.appendChild(bCancel);
+  }
+  if (job.jobStatus === "done" && !job.paid) {
+    var methods = suiteData.settings.payMethods.length ? suiteData.settings.payMethods : PAY_METHODS;
+    var sel = document.createElement("select");
+    sel.className = "fInput";
+    sel.style.flex = "1";
+    sel.setAttribute("data-job-paymethod", job.id);
+    methods.forEach(function (m) {
+      var o = document.createElement("option");
+      o.value = m; o.textContent = tr("pay_" + m);
+      sel.appendChild(o);
+    });
+    row.appendChild(sel);
+    var bPaid = document.createElement("button");
+    bPaid.type = "button"; bPaid.className = "smallBtn primary"; bPaid.textContent = tr("markPaid");
+    bPaid.setAttribute("data-job-paid", job.id);
+    bPaid.addEventListener("click", function () {
+      suiteMarkJobPaid(job.id, sel.value);
+      schedRender();
+      suiteToast(tr("savedMsg"));
+    });
+    row.appendChild(bPaid);
+  }
+  if (row.children.length) { card.appendChild(row); }
+  return card;
+}
+function schedRenderWeek() {
+  /* Renders whichever view is current into the same host: the week view,
+     the three-week view, or the Gantt chart. */
+  var view = suiteSchedView();
+  if (view === "gantt") { schedRenderGantt(); return; }
+  schedRenderDays(view === "3weeks" ? 21 : 7);
+}
+function schedRenderDays(numDays) {
+  var host = document.getElementById("schedWeek");
+  host.innerHTML = "";
+  var label = document.getElementById("schedWeekLabel");
+  var endStr = suiteAddDays(schedWeekStart, numDays - 1);
+  label.textContent = suiteFmtDate(schedWeekStart) + " \u2013 " + suiteFmtDate(endStr);
+  var today = suiteTodayStr();
+  for (var i = 0; i < numDays; i++) {
+    var dayStr = suiteAddDays(schedWeekStart, i);
+    if (numDays > 7 && i % 7 === 0) {
+      var sub = document.createElement("div");
+      sub.className = "weekHead";
+      sub.textContent = tr("weekOf") + " " + suiteFmtDate(dayStr);
+      host.appendChild(sub);
+    }
+    var block = document.createElement("div");
+    block.className = "dayBlock";
+    var head = document.createElement("div");
+    head.className = "dayHead" + (dayStr === today ? " isToday" : "");
+    head.textContent = suiteFmtDate(dayStr) + (dayStr === today ? " \u00B7 " + tr("today") : "");
+    block.appendChild(head);
+    var dayJobs = suiteData.jobs.filter(function (j) { return j.jobDate === dayStr; });
+    if (dayJobs.length === 0) {
+      var none = document.createElement("div");
+      none.className = "muted";
+      none.textContent = "\u2014";
+      block.appendChild(none);
+    }
+    dayJobs.forEach(function (j) { block.appendChild(schedJobCard(j, false)); });
+    host.appendChild(block);
+  }
+}
+function schedRenderGantt() {
+  var host = document.getElementById("schedWeek");
+  host.innerHTML = "";
+  var numDays = 21;
+  var endStr = suiteAddDays(schedWeekStart, numDays - 1);
+  document.getElementById("schedWeekLabel").textContent =
+    suiteFmtDate(schedWeekStart) + " \u2013 " + suiteFmtDate(endStr);
+  var today = suiteTodayStr();
+  var todayIdx = -1;
+  for (var t = 0; t < numDays; t++) {
+    if (suiteAddDays(schedWeekStart, t) === today) { todayIdx = t; }
+  }
+  /* Group the horizon's jobs into series: same client, same work, same
+     repeat pattern. Completed visits already spawned their next visit as
+     its own job record, so the records in range ARE the occurrences. */
+  var inRange = suiteData.jobs.filter(function (j) {
+    return j.jobStatus !== "cancelled" && j.jobDate >= schedWeekStart && j.jobDate <= endStr;
+  }).sort(function (a, b) {
+    if (a.jobDate !== b.jobDate) { return a.jobDate < b.jobDate ? -1 : 1; }
+    return a.title < b.title ? -1 : 1;
+  });
+  if (inRange.length === 0) {
+    host.innerHTML = '<div class="emptyNote">' + suiteEsc(tr("noJobs")) + "</div>";
+    return;
+  }
+  var seriesList = [];
+  var seriesByKey = {};
+  inRange.forEach(function (j) {
+    var key = j.clientId + "|" + j.title + "|" + j.recur;
+    if (!seriesByKey[key]) {
+      seriesByKey[key] = { clientId: j.clientId, title: j.title, recur: j.recur, jobs: [] };
+      seriesList.push(seriesByKey[key]);
+    }
+    seriesByKey[key].jobs.push(j);
+  });
+  var scroll = document.createElement("div");
+  scroll.className = "ganttScroll";
+  var inner = document.createElement("div");
+  inner.className = "ganttInner";
+  var headRow = document.createElement("div");
+  headRow.className = "ganttRow ganttHeadRow";
+  var headLabel = document.createElement("div");
+  headLabel.className = "ganttLabel";
+  headRow.appendChild(headLabel);
+  var headTrack = document.createElement("div");
+  headTrack.className = "ganttTrack ganttHeadTrack";
+  for (var h = 0; h < numDays; h++) {
+    var hcell = document.createElement("div");
+    hcell.className = "ganttCell ganttDayNum" + (h === todayIdx ? " isToday" : "");
+    var hparts = suiteAddDays(schedWeekStart, h).split("-");
+    hcell.textContent = "" + (+hparts[2]);
+    headTrack.appendChild(hcell);
+  }
+  headRow.appendChild(headTrack);
+  inner.appendChild(headRow);
+  seriesList.forEach(function (s) {
+    var client = suiteClientById(s.clientId);
+    var cname = client ? client.name : "";
+    var row = document.createElement("div");
+    row.className = "ganttRow";
+    row.setAttribute("data-gantt-series", s.title);
+    var lab = document.createElement("div");
+    lab.className = "ganttLabel";
+    lab.innerHTML = "<b>" + suiteEsc(cname) + "</b><br><span class=\"muted\">" + suiteEsc(s.title) +
+      (s.recur && s.recur !== "none" ? " \u00B7 " + suiteEsc(tr("recur_" + s.recur)) : "") + "</span>";
+    row.appendChild(lab);
+    var track = document.createElement("div");
+    track.className = "ganttTrack";
+    for (var c = 0; c < numDays; c++) {
+      var cell = document.createElement("div");
+      cell.className = "ganttCell";
+      track.appendChild(cell);
+    }
+    if (todayIdx >= 0) {
+      var marker = document.createElement("div");
+      marker.className = "ganttToday";
+      marker.style.left = ((todayIdx + 0.5) * 100 / numDays) + "%";
+      track.appendChild(marker);
+    }
+    s.jobs.forEach(function (j) {
+      var idx = Math.round((new Date(j.jobDate + "T12:00:00") - new Date(schedWeekStart + "T12:00:00")) / 86400000);
+      var bar = document.createElement("div");
+      bar.className = "ganttBar" + ((j.jobStatus === "done" || j.paid) ? " isDone" : "");
+      bar.setAttribute("data-date", j.jobDate);
+      bar.style.left = (idx * 100 / numDays) + "%";
+      bar.style.width = (100 / numDays) + "%";
+      bar.textContent = cname;
+      bar.setAttribute("title", j.title + " \u00B7 " + suiteFmtDate(j.jobDate));
+      track.appendChild(bar);
+    });
+    row.appendChild(track);
+    inner.appendChild(row);
+  });
+  scroll.appendChild(inner);
+  host.appendChild(scroll);
+}
+function schedRenderUpcoming() {
+  var host = document.getElementById("schedUpcoming");
+  host.innerHTML = "";
+  var today = suiteTodayStr();
+  var upcoming = suiteData.jobs.filter(function (j) {
+    return j.jobDate >= today && j.jobStatus !== "cancelled";
+  }).sort(function (a, b) { return a.jobDate < b.jobDate ? -1 : 1; });
+  if (upcoming.length === 0) {
+    host.innerHTML = '<div class="emptyNote">' + suiteEsc(tr("noJobs")) + "</div>";
+    return;
+  }
+  upcoming.forEach(function (j) { host.appendChild(schedJobCard(j, true)); });
+}
+function schedInit() {
+  document.getElementById("schedPrevBtn").addEventListener("click", function () {
+    schedWeekStart = suiteAddDays(schedWeekStart, suiteSchedView() === "week" ? -7 : -21);
+    schedRenderWeek();
+  });
+  document.getElementById("schedNextBtn").addEventListener("click", function () {
+    schedWeekStart = suiteAddDays(schedWeekStart, suiteSchedView() === "week" ? 7 : 21);
+    schedRenderWeek();
+  });
+  var pickViewBtn = function (v) {
+    suiteData.settings.schedView = v;
+    suiteSave();
+    schedRender();
+  };
+  document.getElementById("schedViewWeekBtn").addEventListener("click", function () { pickViewBtn("week"); });
+  document.getElementById("schedView3Btn").addEventListener("click", function () { pickViewBtn("3weeks"); });
+  document.getElementById("schedViewGanttBtn").addEventListener("click", function () { pickViewBtn("gantt"); });
+  document.getElementById("jobNewBtn").addEventListener("click", function () {
+    document.getElementById("jobForm").style.display = "block";
+    document.getElementById("jobDateInput").value = suiteTodayStr();
+    schedRenderClientSelect();
+  });
+  document.getElementById("jobCancelBtn").addEventListener("click", function () {
+    document.getElementById("jobForm").style.display = "none";
+  });
+  document.getElementById("jobAddClientBtn").addEventListener("click", function () {
+    var f = document.getElementById("jobClientForm");
+    f.style.display = f.style.display === "block" ? "none" : "block";
+  });
+  document.getElementById("jobClientSaveBtn").addEventListener("click", function () {
+    var nm = document.getElementById("jobClientName").value.trim();
+    if (!nm) { return; }
+    var c = { id: suiteUid("cli"), name: nm, phone: document.getElementById("jobClientPhone").value.trim(), address: "", notes: "" };
+    suiteData.clients.push(c);
+    suiteSave();
+    document.getElementById("jobClientName").value = "";
+    document.getElementById("jobClientPhone").value = "";
+    document.getElementById("jobClientForm").style.display = "none";
+    schedRenderClientSelect();
+    document.getElementById("jobClientSel").value = c.id;
+    suiteToast(tr("savedMsg"));
+  });
+  document.getElementById("jobSaveBtn").addEventListener("click", function () {
+    var cid = document.getElementById("jobClientSel").value;
+    var title = document.getElementById("jobTitleInput").value.trim();
+    var jdate = document.getElementById("jobDateInput").value;
+    var amt = parseFloat(document.getElementById("jobAmountInput").value);
+    if (!cid) { suiteToast(tr("needClient")); return; }
+    if (!title || !jdate) { return; }
+    suiteData.jobs.push({
+      id: suiteUid("job"), clientId: cid, estimateId: null, title: title,
+      jobDate: jdate, jobTime: "", recur: document.getElementById("jobRecurSel").value,
+      jobStatus: "scheduled", paid: false, amount: isNaN(amt) ? 0 : amt, payMethod: ""
+    });
+    suiteSave();
+    document.getElementById("jobTitleInput").value = "";
+    document.getElementById("jobAmountInput").value = "";
+    document.getElementById("jobForm").style.display = "none";
+    schedWeekStart = schedMondayOf(jdate);
+    schedRender();
+    suiteToast(tr("savedMsg"));
+  });
+  suiteInit(schedRender);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", schedInit);
+} else { schedInit(); }
+
+</script>
+</body>
+</html>
