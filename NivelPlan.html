@@ -19,9 +19,11 @@ html, body { margin: 0; height: 100%; font-family: "Segoe UI", Arial, sans-serif
 #menubar { display: flex; background: #f7f4ec; border-bottom: 1px solid #cfc8b4; padding: 0 6px; position: relative; z-index: 40; }
 .menu-item { padding: 6px 12px; cursor: pointer; font-size: 14px; position: relative; user-select: none; }
 .menu-item:hover, .menu-item.open { background: #dce8f5; }
-.menu-drop { position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #bbb; box-shadow: 0 6px 18px rgba(0,0,0,.18); min-width: 210px; padding: 4px 0; z-index: 50; }
-.menu-drop div { padding: 7px 14px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.menu-drop { position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #bbb; box-shadow: 0 6px 18px rgba(0,0,0,.18); min-width: 210px; max-width: calc(100vw - 16px); padding: 4px 0; z-index: 50; }
+.menu-drop div { padding: 7px 14px; font-size: 14px; cursor: pointer; white-space: normal; overflow-wrap: break-word; }
 .menu-drop div:hover { background: #dce8f5; }
+.menu-drop div.menu-section { font-size: 11.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #777; cursor: default; padding: 7px 14px 3px; }
+.menu-drop div.menu-section:hover { background: none; }
 .menu-drop div.disabled { color: #999; cursor: default; }
 .menu-drop div.disabled:hover { background: none; }
 /* ribbon */
@@ -39,8 +41,8 @@ html, body { margin: 0; height: 100%; font-family: "Segoe UI", Arial, sans-serif
 .rbtn.active { background: #dcebfb; border-color: #7aa7d9; }
 .rbtn:disabled { opacity: .38; cursor: default; }
 .rbtn .caret { font-size: 9px; color: #666; }
-.rdrop { position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #bbb; box-shadow: 0 6px 18px rgba(0,0,0,.18); min-width: 190px; padding: 4px 0; z-index: 60; text-align: left; }
-.rdrop div { padding: 7px 12px; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.rdrop { position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #bbb; box-shadow: 0 6px 18px rgba(0,0,0,.18); min-width: 190px; max-width: calc(100vw - 16px); padding: 4px 0; z-index: 60; text-align: left; }
+.rdrop div { padding: 7px 12px; font-size: 13.5px; cursor: pointer; white-space: normal; overflow-wrap: break-word; }
 .rdrop div:hover { background: #dce8f5; }
 /* main layout */
 #main { display: flex; flex: 1; min-height: 0; }
@@ -95,6 +97,8 @@ body.dark #menubar { background: #1d2126; border-bottom-color: #333a44; }
 body.dark .menu-item:hover, body.dark .menu-item.open { background: #2a3442; }
 body.dark .menu-drop { background: #22262c; border-color: #3a4149; color: #e8e6df; }
 body.dark .menu-drop div:hover { background: #2a3442; }
+body.dark .menu-drop div.menu-section { color: #8fa3ba; }
+body.dark .menu-drop div.menu-section:hover { background: none; }
 body.dark #ribbon { background: #1d2126; border-bottom-color: #333a44; }
 body.dark #ribbonBody { background: #191d22; }
 body.dark .rtab { color: #b9c2cc; }
@@ -174,6 +178,20 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
   #statusbar .hint { flex: 1 1 100%; }
   #statusbar .spacer { display: none; }
   #coords { min-width: 0; }
+  /* Ribbon at ~80% (Dec 23, 2026, v4 batch): tab row + tool row shrink
+     so the canvas reclaims the height. Tool targets stay ~40px tall and
+     50px wide; markup-mode buttons keep their finger size because the
+     body.markup-on .markup-btn rule outranks .rbtn. Phone width only;
+     the desktop ribbon above is unchanged. */
+  #ribbonTabs { gap: 2px; padding: 3px 6px 0; }
+  .rtab { padding: 5px 14px; font-size: 11.6px; border-radius: 6px 6px 0 0; }
+  #ribbonBody { min-height: 69px; padding: 5px 6px; gap: 3px; }
+  .rgroup { padding: 0 6px; }
+  .rgroup .gbtns { gap: 2px; }
+  .rgroup .glabel { font-size: 9.2px; padding-top: 2px; }
+  .rbtn { min-width: 50px; padding: 5px 5px 3px; font-size: 10px; gap: 2px; }
+  .rbtn .ic { font-size: 18.4px; }
+  .rbtn .caret { font-size: 7.2px; }
 }
 
 </style>
@@ -2504,7 +2522,7 @@ ${xrefPos}
       }
       {
         const cc = this.compassCenter();
-        if (Math.hypot(px.x - cc.x, px.y - cc.y) <= 36) {
+        if (Math.hypot(px.x - cc.x, px.y - cc.y) <= 26) {
           if (ev.detail === 2) {
             this.commit();
             this.doc.data.northAngle = 0;
@@ -3431,52 +3449,57 @@ ${xrefPos}
       ctx.fill();
     }
     // ---------- dynamic compass (plan view, top-right corner) ----------
+    // Rendered at 70% of its original size (Dec 23, 2026, v4 batch, at
+    // Wicho's request): every measurement below scales by COMPASS_SCALE,
+    // and the center moves so the widget's top-right corner stays where
+    // it was (right margin 24px, top margin 30px) while it shrinks.
     compassCenter() {
-      return { x: this.cw - 56, y: 62 };
+      return { x: this.cw - 46, y: 52 };
     }
     drawCompass() {
       const ctx = this.ctx;
       const { x: cx, y: cy } = this.compassCenter();
-      const R = 32;
+      const COMPASS_SCALE = 0.7;
+      const R = 32 * COMPASS_SCALE;
       const ang = this.doc.data.northAngle ?? 0;
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fillStyle = this.darkMode ? "rgba(20,23,28,0.88)" : "rgba(255,254,249,0.88)";
       ctx.fill();
       ctx.strokeStyle = this.darkMode ? "#4a5563" : "#8a8272";
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.2 * COMPASS_SCALE;
       ctx.stroke();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (const [label, base] of [["N", 0], ["E", 90], ["S", 180], ["W", 270]]) {
         const a2 = (ang + base) * Math.PI / 180;
-        const lx = cx + Math.sin(a2) * (R - 9), ly = cy - Math.cos(a2) * (R - 9);
-        ctx.font = label === "N" ? "bold 11px Arial, sans-serif" : "9px Arial, sans-serif";
+        const lx = cx + Math.sin(a2) * (R - 9 * COMPASS_SCALE), ly = cy - Math.cos(a2) * (R - 9 * COMPASS_SCALE);
+        ctx.font = label === "N" ? `bold ${11 * COMPASS_SCALE}px Arial, sans-serif` : `${9 * COMPASS_SCALE}px Arial, sans-serif`;
         ctx.fillStyle = label === "N" ? "#d43a2a" : this.darkMode ? "#9aa7b5" : "#666";
         ctx.fillText(label, lx, ly);
       }
       const a = ang * Math.PI / 180;
       const dx = Math.sin(a), dy = -Math.cos(a);
       ctx.beginPath();
-      ctx.moveTo(cx - dx * (R - 16), cy - dy * (R - 16));
-      ctx.lineTo(cx + dx * (R - 16), cy + dy * (R - 16));
+      ctx.moveTo(cx - dx * (R - 16 * COMPASS_SCALE), cy - dy * (R - 16 * COMPASS_SCALE));
+      ctx.lineTo(cx + dx * (R - 16 * COMPASS_SCALE), cy + dy * (R - 16 * COMPASS_SCALE));
       ctx.strokeStyle = "#d43a2a";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2 * COMPASS_SCALE;
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(cx + dx * (R - 13), cy + dy * (R - 13));
-      ctx.lineTo(cx + dx * (R - 20) - dy * 4, cy + dy * (R - 20) + dx * 4);
-      ctx.lineTo(cx + dx * (R - 20) + dy * 4, cy + dy * (R - 20) - dx * 4);
+      ctx.moveTo(cx + dx * (R - 13 * COMPASS_SCALE), cy + dy * (R - 13 * COMPASS_SCALE));
+      ctx.lineTo(cx + dx * (R - 20 * COMPASS_SCALE) - dy * 4 * COMPASS_SCALE, cy + dy * (R - 20 * COMPASS_SCALE) + dx * 4 * COMPASS_SCALE);
+      ctx.lineTo(cx + dx * (R - 20 * COMPASS_SCALE) + dy * 4 * COMPASS_SCALE, cy + dy * (R - 20 * COMPASS_SCALE) - dx * 4 * COMPASS_SCALE);
       ctx.closePath();
       ctx.fillStyle = "#d43a2a";
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(cx, cy, 2.4, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 2.4 * COMPASS_SCALE, 0, Math.PI * 2);
       ctx.fillStyle = this.darkMode ? "#e8e6df" : "#1a1a1a";
       ctx.fill();
-      ctx.font = "9px Arial, sans-serif";
+      ctx.font = `${9 * COMPASS_SCALE}px Arial, sans-serif`;
       ctx.fillStyle = this.darkMode ? "#9aa7b5" : "#666";
-      ctx.fillText(`${Math.round((ang % 360 + 360) % 360)}\xB0`, cx, cy + R + 8);
+      ctx.fillText(`${Math.round((ang % 360 + 360) % 360)}\xB0`, cx, cy + R + 8 * COMPASS_SCALE);
       ctx.textBaseline = "alphabetic";
     }
     compassSetFromEvent(ev) {
@@ -4601,7 +4624,6 @@ ${xrefPos}
         { label: t("mi.selectAll"), act: () => editor.selectAll() }
       ] },
       { label: t("menu.view"), items: [
-        { label: t("sh.backToPlan"), act: actions.backToPlan },
         { label: t("mi.zoomin"), act: () => editor.zoomBy(1.25) },
         { label: t("mi.zoomout"), act: () => editor.zoomBy(0.8) },
         { label: t("mi.fit"), act: actions.fit },
@@ -4615,7 +4637,15 @@ ${xrefPos}
           $("snapChk").checked = editor.snapOn;
         } },
         { label: t("mi.library"), act: toggleLibrary },
-        { label: t("mi.markup"), act: () => editor.setMarkupMode(!editor.markupMode) }
+        { label: t("mi.markup"), act: () => editor.setMarkupMode(!editor.markupMode) },
+        { label: "", sep: true },
+        { label: t("menu.sheets"), header: true },
+        { label: t("mi.sheetNew"), act: actions.addSheet },
+        { label: t("mi.sheetDup"), act: actions.dupSheet },
+        { label: t("sh.setup"), act: actions.sheetSetup },
+        { label: t("sh.viewSheet"), act: () => actions.viewSheet(editor.sheetIndex) },
+        { label: t("pp.title"), act: () => showPreprintChecklist() },
+        { label: t("sh.backToPlan"), act: actions.backToPlan }
       ] },
       { label: t("menu.insert"), items: [
         ...BLOCKS.slice(0, 8).map((b) => ({ label: t(b.nameKey), act: () => startBlock(b.id) })),
@@ -4638,14 +4668,6 @@ ${xrefPos}
         { label: t("tool.revcloud"), act: () => setToolTab("revcloud", "annotate") },
         { label: t("tool.callout"), act: () => setToolTab("callout", "annotate") },
         { label: t("tool.delta"), act: () => setToolTab("delta", "annotate") }
-      ] },
-      { label: t("menu.sheets"), items: [
-        { label: t("mi.sheetNew"), act: actions.addSheet },
-        { label: t("mi.sheetDup"), act: actions.dupSheet },
-        { label: t("sh.setup"), act: actions.sheetSetup },
-        { label: t("sh.viewSheet"), act: () => actions.viewSheet(editor.sheetIndex) },
-        { label: t("pp.title"), act: () => showPreprintChecklist() },
-        { label: t("sh.backToPlan"), act: actions.backToPlan }
       ] },
       { label: t("menu.help"), items: [{ label: t("mi.fastkeys"), act: actions.fastKeys }, { label: t("mi.about"), act: actions.about }] }
     ];
@@ -4674,13 +4696,29 @@ ${xrefPos}
           d.textContent = it.label;
           if (it.disabled)
             d.className = "disabled";
-          d.addEventListener("click", () => {
+          if (it.header)
+            d.className = "menu-section";
+          d.addEventListener("click", (ev2) => {
+            if (it.header) {
+              ev2.stopPropagation();
+              return;
+            }
             closeDrops();
             it.act?.();
           });
           drop.appendChild(d);
         }
         el.appendChild(drop);
+        /* Fence the drop to the viewport: a menu near the right edge
+           shifts its drop left instead of running off-screen. */
+        const dropRect = drop.getBoundingClientRect();
+        const overflowRight = dropRect.right - (window.innerWidth - 4);
+        if (overflowRight > 0) {
+          const itemRect = el.getBoundingClientRect();
+          const shiftLeft = Math.min(overflowRight, Math.max(0, itemRect.left - 4));
+          if (shiftLeft > 0)
+            drop.style.left = -shiftLeft + "px";
+        }
       });
       bar.appendChild(el);
     }
@@ -4963,8 +5001,9 @@ ${xrefPos}
             }
             document.body.appendChild(drop);
             const r = btn.getBoundingClientRect();
+            const dropW = drop.offsetWidth || 210;
             drop.style.position = "fixed";
-            drop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - 210)) + "px";
+            drop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - dropW - 4)) + "px";
             drop.style.top = r.bottom + 2 + "px";
             drop.style.zIndex = "300";
             drop.style.maxHeight = "62vh";

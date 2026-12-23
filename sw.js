@@ -9,7 +9,7 @@
    Shipping a fix later: bump CACHE_VERSION below, upload the changed
    files, and the next online visit replaces the old cache with the new
    one (the activate step deletes every older cache). */
-var CACHE_VERSION = 'basalt-v3';
+var CACHE_VERSION = 'basalt-v4';
 
 /* Files saved on install. Every one must exist next to this file:
    cache.addAll is all-or-nothing, so a missing file means no precache. */

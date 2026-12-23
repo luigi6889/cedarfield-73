@@ -218,6 +218,8 @@
       padding: 10px 4px;
     }
     .homeTile:active { background: var(--tile-bg-active); transform: scale(0.96); }
+    .homeTile { touch-action: none; }
+    .homeTile.basaltTileDragging { opacity: 0.88; position: relative; z-index: 5; border-color: var(--accent); }
     .homeTile.isRunning { border-color: var(--accent); }
     .homeTileIcon { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; }
     .homeTileIcon svg { width: 44px; height: 44px; }
@@ -496,17 +498,137 @@ function basaltIsPhone() {
   try { return !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches); }
   catch (err) { return false; }
 }
+/* ---------- Phone grid order (v4): drag to organize ----------
+   The phone grid's tile order is the user's own: drag a tile and it
+   swaps with its neighbours, and the order persists on this device in
+   localStorage under basalt_grid_order_v1. Empty storage (or a stored
+   list that no longer matches the registry) falls back to registry
+   order, with any missing apps appended in registry order. The desktop
+   dock never reads this (it stays registry order) and the favorites
+   bar stays the fixed BASALT_FAVORITES constant: neither is
+   reorderable. Reordering touches grid tiles only, never windows, so
+   no iframe is ever reloaded by it. */
+var BASALT_GRID_ORDER_KEY = "basalt_grid_order_v1";
+var basaltGridDrag = null;
+var basaltGridSuppressApp = null;
+var basaltGridSuppressUntil = 0;
+
+function basaltGridOrder() {
+  var registryIds = BASALT_APPS.map(function (appDef) { return appDef.id; });
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(BASALT_GRID_ORDER_KEY) || "null"); } catch (err) { saved = null; }
+  if (!Array.isArray(saved)) { return registryIds; }
+  var seenMark = {};
+  var resultIds = [];
+  saved.forEach(function (savedId) {
+    if (basaltAppById(savedId) && !seenMark[savedId]) { seenMark[savedId] = true; resultIds.push(savedId); }
+  });
+  registryIds.forEach(function (regId) { if (!seenMark[regId]) { resultIds.push(regId); } });
+  return resultIds;
+}
+function basaltSaveGridOrder() {
+  var tiles = document.querySelectorAll(".homeTile");
+  var orderIds = [];
+  for (var i = 0; i < tiles.length; i++) { orderIds.push(tiles[i].getAttribute("data-app")); }
+  try { localStorage.setItem(BASALT_GRID_ORDER_KEY, JSON.stringify(orderIds)); } catch (err) { /* storage unavailable: the order lasts for this session only */ }
+}
+function basaltGridTileDown(ev, tile) {
+  if (!basaltIsPhone()) { return; }
+  if (ev.button !== undefined && ev.button !== 0) { return; }
+  basaltGridDrag = {
+    tile: tile,
+    startX: ev.clientX, startY: ev.clientY,
+    lastX: ev.clientX, lastY: ev.clientY,
+    accX: 0, accY: 0,
+    active: false
+  };
+}
+function basaltGridDragMove(ev) {
+  var dragState = basaltGridDrag;
+  if (!dragState) { return; }
+  var tile = dragState.tile;
+  if (!dragState.active) {
+    if (Math.abs(ev.clientX - dragState.startX) < 10 && Math.abs(ev.clientY - dragState.startY) < 10) { return; }
+    dragState.active = true;
+    tile.classList.add("basaltTileDragging");
+  }
+  if (ev.preventDefault) { ev.preventDefault(); }
+  dragState.accX += ev.clientX - dragState.lastX;
+  dragState.accY += ev.clientY - dragState.lastY;
+  dragState.lastX = ev.clientX;
+  dragState.lastY = ev.clientY;
+  var homeEl = tile.parentNode;
+  if (!homeEl) { basaltGridDrag = null; return; }
+  var stepX = (tile.offsetWidth || 100) + 12;
+  var stepY = (tile.offsetHeight || 100) + 12;
+  while (dragState.accX >= stepX && tile.nextElementSibling) {
+    homeEl.insertBefore(tile.nextElementSibling, tile);
+    dragState.accX -= stepX;
+    dragState.startX += stepX;
+  }
+  while (dragState.accX <= -stepX && tile.previousElementSibling) {
+    homeEl.insertBefore(tile, tile.previousElementSibling);
+    dragState.accX += stepX;
+    dragState.startX -= stepX;
+  }
+  while (dragState.accY >= stepY) {
+    var rowTiles = homeEl.children;
+    var downTarget = rowTiles[Array.prototype.indexOf.call(rowTiles, tile) + 3];
+    if (!downTarget) { dragState.accY = 0; break; }
+    homeEl.insertBefore(tile, downTarget.nextElementSibling);
+    dragState.accY -= stepY;
+    dragState.startY += stepY;
+  }
+  while (dragState.accY <= -stepY) {
+    var upTiles = homeEl.children;
+    var upTarget = upTiles[Array.prototype.indexOf.call(upTiles, tile) - 3];
+    if (!upTarget) { dragState.accY = 0; break; }
+    homeEl.insertBefore(tile, upTarget);
+    dragState.accY += stepY;
+    dragState.startY -= stepY;
+  }
+  tile.style.transform = "translate(" + (ev.clientX - dragState.startX) + "px, " + (ev.clientY - dragState.startY) + "px) scale(1.05)";
+}
+function basaltGridDragEnd() {
+  var dragState = basaltGridDrag;
+  if (!dragState) { return; }
+  basaltGridDrag = null;
+  var tile = dragState.tile;
+  tile.classList.remove("basaltTileDragging");
+  tile.style.transform = "";
+  if (dragState.active) {
+    basaltSaveGridOrder();
+    /* The release also produces a click on the tile: swallow exactly
+       that one, so a drag never ends by opening the app. */
+    basaltGridSuppressApp = tile.getAttribute("data-app");
+    basaltGridSuppressUntil = Date.now() + 500;
+  }
+}
+function basaltInitGridDrag() {
+  document.addEventListener("pointermove", basaltGridDragMove);
+  document.addEventListener("pointerup", basaltGridDragEnd);
+  document.addEventListener("pointercancel", basaltGridDragEnd);
+}
 function basaltBuildHome() {
   var home = document.getElementById("basaltHome");
   if (!home) { return; }
-  BASALT_APPS.forEach(function (appDef) {
+  basaltGridOrder().forEach(function (appId) {
+    var appDef = basaltAppById(appId);
+    if (!appDef) { return; }
     var tile = document.createElement("button");
     tile.type = "button";
     tile.className = "homeTile";
     tile.setAttribute("data-app", appDef.id);
     tile.setAttribute("aria-label", appDef.label);
     tile.innerHTML = '<span class="homeTileIcon">' + BASALT_GLYPHS[appDef.id] + '</span><span class="homeTileLabel">' + (appDef.shortLabel || appDef.label) + "</span>";
-    tile.addEventListener("click", function () { basaltLaunchApp(appDef.id); });
+    tile.addEventListener("click", function () {
+      if (basaltGridSuppressApp === appDef.id && Date.now() < basaltGridSuppressUntil) {
+        basaltGridSuppressApp = null;
+        return;
+      }
+      basaltLaunchApp(appDef.id);
+    });
+    tile.addEventListener("pointerdown", function (ev) { basaltGridTileDown(ev, tile); });
     home.appendChild(tile);
   });
 }
@@ -777,6 +899,7 @@ function basaltInit() {
   basaltBuildHome();
   basaltBuildFavBar();
   basaltInitDrag();
+  basaltInitGridDrag();
   basaltTickClock();
   setInterval(basaltTickClock, 1000);
   document.getElementById("basaltThemeBtn").addEventListener("click", basaltToggleTheme);
