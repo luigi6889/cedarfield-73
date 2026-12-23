@@ -4,12 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141210">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Basalt">
 <title>Basalt</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -620,6 +614,18 @@ if (document.readyState === "loading") {
 } else {
   basaltInit();
 }
+</script>
+<script>
+/* Offline add-on: register the service worker (sw.js) so Basalt keeps
+   working with no connection after the first online visit. Guarded: a
+   browser without service worker support, or any registration failure,
+   simply leaves the page running online exactly as before. */
+(function () {
+  if (!("serviceWorker" in navigator)) { return; }
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () { /* online-only is fine */ });
+  });
+})();
 </script>
 </body>
 </html>
