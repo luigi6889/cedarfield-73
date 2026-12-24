@@ -277,8 +277,8 @@
 /* ================= Basalt Shell v1 =================
    Single-file desktop shell. Apps plug in as windows.
    Stage 1: shell + window manager + theme + Files.
-   Flagship apps with live pages load in iframes; the
-   office apps are honest Stage 2 stubs. */
+   Flagship apps with live pages load in iframes; all
+   five office apps (Docs, Sheets, Slides, Layout, IDE) are live. */
 
 var BASALT_APPS = [
   { id: "nivelplan",  label: "NivelPlan",     kind: "iframe", src: "NivelPlan.html" },
@@ -287,11 +287,11 @@ var BASALT_APPS = [
   { id: "bookkeeper", label: "Bookkeeper Personal", shortLabel: "Bookkeeper", kind: "iframe", src: "Bookkeeper.html" },
   { id: "sealmentor", label: "SealMentor",    kind: "iframe", src: "https://luigi6889.github.io/northbench-52/" },
   { id: "monk",       label: "Monk's Gambit", kind: "iframe", src: "https://luigi6889.github.io/monks-gambit/" },
-  { id: "docs",       label: "Docs",          kind: "stub", extra: false },
+  { id: "docs",       label: "Docs",          kind: "iframe", src: "Docs.html", extra: false },
   { id: "sheets",     label: "Sheets",        kind: "iframe", src: "Sheets.html" },
-  { id: "slides",     label: "Slides",        kind: "stub", extra: true },
-  { id: "layout",     label: "Layout",        kind: "stub", extra: true },
-  { id: "ide",        label: "IDE",           kind: "stub", extra: false },
+  { id: "slides",     label: "Slides",        kind: "iframe", src: "Slides.html", extra: true },
+  { id: "layout",     label: "Layout",        kind: "iframe", src: "Layout.html", extra: true },
+  { id: "ide",        label: "IDE",           kind: "iframe", src: "IDE.html", extra: false },
   { id: "files",      label: "Files",         kind: "files", extra: false }
 ];
 

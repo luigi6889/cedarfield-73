@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f3e8; color: #26221c; }
+  header.appBar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fffdf6; border-bottom: 1px solid #ddd5c3; position: sticky; top: 0; z-index: 20; }
+  .appTitle { font-size: 20px; font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iconBtn { min-height: 44px; padding: 8px 13px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 10px; cursor: pointer; color: #26221c; flex: none; }
+  .iconBtn:active { background: #e2efdb; }
+  main { max-width: 820px; margin: 0 auto; padding: 14px 12px 110px; }
+  .card { background: #fff; border: 1px solid #ddd5c3; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .fLabel { display: block; font-size: 13.5px; font-weight: 650; margin: 10px 0 5px; color: #4c463a; }
+  .fInput { width: 100%; min-height: 46px; padding: 9px 11px; font-size: 16px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 9px; background: #fff; color: #26221c; }
+  .bigBtn { display: block; width: 100%; min-height: 52px; margin: 8px 0; padding: 12px 14px; font-size: 16.5px; font-weight: 650; font-family: inherit; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; color: #fff; }
+  .ghostBtn { display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px; font-size: 15.5px; font-weight: 600; font-family: inherit; background: #fff; border: 2px solid #b9ae97; border-radius: 12px; cursor: pointer; color: #26221c; }
+  .btnRow { display: flex; gap: 8px; }
+  .btnRow > * { flex: 1; }
+  .secTitle { font-size: 17px; font-weight: 700; margin: 6px 0 8px; }
+  .toastMsg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px); background: #26221c; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15.5px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 400; max-width: 92vw; text-align: center; }
+  .toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #langChooser { max-width: 820px; margin: 14px auto 0; padding: 0 12px; }
+  .docTools { display: flex; gap: 8px; align-items: stretch; }
+  .docTools select { flex: 1; }
+  .smallBtn { min-height: 46px; padding: 8px 12px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 9px; cursor: pointer; color: #26221c; white-space: nowrap; }
+  .smallBtn:active { background: #e2efdb; }
+  .smallBtn.dangerBtn { border-color: #b3392e; color: #b3392e; }
+  .helpTopic { margin-bottom: 14px; }
+  .helpTopic h3 { font-size: 16px; margin: 0 0 4px; }
+  .helpTopic p { font-size: 15px; line-height: 1.5; margin: 0; color: #3c382e; }
+
+  /* House stage style: dark, warm-white text, amber titles */
+  .stageBox { background: #1d2126; color: #f5efe0; border-radius: 14px; padding: 26px 22px; min-height: 240px; display: flex; flex-direction: column; aspect-ratio: 16 / 9; }
+  .stageBox .stTitle { color: #ffb347; font-weight: 750; line-height: 1.2; margin: 0 0 12px; }
+  .stageBox .stBody { line-height: 1.5; }
+  .stageBox .stBody p { margin: 0 0 8px; }
+  .stageBox.layout_title { align-items: center; justify-content: center; text-align: center; }
+  .stageBox.layout_title .stTitle { font-size: 34px; }
+  .stageBox.layout_title .stBody { font-size: 19px; }
+  .stageBox.layout_bullets .stTitle { font-size: 27px; }
+  .stageBox.layout_bullets .stBody { font-size: 18px; }
+  .stageBox.layout_bullets ul { margin: 0; padding-left: 24px; }
+  .stageBox.layout_bullets li { margin-bottom: 7px; }
+  .stageBox.layout_big { align-items: center; justify-content: center; text-align: center; }
+  .stageBox.layout_big .stTitle { font-size: 17px; text-transform: uppercase; letter-spacing: 1.5px; }
+  .stageBox.layout_big .stBody { font-size: 30px; font-weight: 700; line-height: 1.3; }
+  /* In-place editing on the stage */
+  #slidePreview .stTitle, #slidePreview .stBody { cursor: text; }
+  .stageBox .stEmpty { opacity: .45; }
+  .stageEdit { width: 100%; background: rgba(255,255,255,.08); border: none; outline: 2px solid rgba(255,179,71,.75); border-radius: 6px; color: #f5efe0; font-family: inherit; padding: 4px 8px; }
+  .stageEditTitle { color: #ffb347; font-weight: 750; line-height: 1.2; margin: 0 0 12px; }
+  textarea.stageEditBody { line-height: 1.5; resize: none; }
+  .layout_title .stageEditTitle { font-size: 34px; text-align: center; }
+  .layout_title .stageEditBody { font-size: 19px; text-align: center; }
+  .layout_bullets .stageEditTitle { font-size: 27px; }
+  .layout_bullets .stageEditBody { font-size: 18px; }
+  .layout_big .stageEditTitle { font-size: 17px; text-transform: uppercase; letter-spacing: 1.5px; text-align: center; }
+  .layout_big .stageEditBody { font-size: 30px; font-weight: 700; text-align: center; }
+  /* Mini stages (deck cards + filmstrip) */
+  .filmThumb .stageBox .stTitle, .deckThumb .stageBox .stTitle { font-size: 11px; margin-bottom: 4px; }
+  .filmThumb .stageBox .stBody, .deckThumb .stageBox .stBody { font-size: 9px; }
+  .filmThumb .stageBox.layout_title .stTitle, .deckThumb .stageBox.layout_title .stTitle { font-size: 12px; }
+  .filmThumb .stageBox.layout_big .stBody, .deckThumb .stageBox.layout_big .stBody { font-size: 11px; }
+  .filmThumb .stageBox.layout_big .stTitle, .deckThumb .stageBox.layout_big .stTitle { font-size: 8px; }
+
+  /* ---------- Deck home: grid of deck cards ---------- */
+  #deckGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .deckCard { position: relative; background: #fff; border: 1.5px solid #ddd5c3; border-radius: 14px; padding: 10px; cursor: pointer; }
+  .deckCard:active { background: #eef4e8; }
+  .deckThumb .stageBox { min-height: 0; height: 92px; aspect-ratio: auto; padding: 10px; border-radius: 9px; overflow: hidden; }
+  .deckCardTitle { font-size: 15px; font-weight: 650; color: #26221c; padding: 9px 2px 2px; word-break: break-word; }
+  .deckCardMenu { position: absolute; top: 6px; right: 6px; z-index: 2; min-width: 38px; min-height: 38px; border-radius: 50%; border: 1.5px solid #cfc4ab; background: rgba(255,253,246,.94); font-size: 15px; font-family: inherit; cursor: pointer; color: #26221c; }
+  #deckAddFab { position: fixed; right: 18px; bottom: 22px; z-index: 90; width: 62px; height: 62px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 32px; line-height: 1; border: none; box-shadow: 0 4px 14px rgba(40,60,30,.35); cursor: pointer; font-family: inherit; }
+  #deckAddFab:active { filter: brightness(1.12); }
+
+  /* ---------- Editor: filmstrip + contextual bars ---------- */
+  #filmStrip { display: flex; gap: 10px; overflow-x: auto; padding: 14px 2px 4px; }
+  .filmThumb { flex: none; width: 118px; padding: 0; background: none; border: 2.5px solid transparent; border-radius: 10px; cursor: pointer; font-family: inherit; }
+  .filmThumb .stageBox { min-height: 0; height: 66px; aspect-ratio: auto; padding: 7px 8px; border-radius: 8px; overflow: hidden; }
+  .filmThumb .stNum { display: block; text-align: center; font-size: 12.5px; color: #4c463a; padding-top: 3px; }
+  .filmThumb.filmActive { border-color: #2e7d32; }
+  #layoutPickRow { display: none; gap: 8px; margin-top: 12px; }
+  #layoutPickRow.showRow { display: flex; }
+  .layoutPickBtn { flex: 1; min-height: 48px; padding: 9px 8px; font-size: 14.5px; font-weight: 600; font-family: inherit; background: #fff; border: 2px solid #2e7d32; border-radius: 11px; cursor: pointer; color: #2e7d32; }
+  #slideEditBar { display: none; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; background: #fffdf6; border: 1.5px solid #ddd5c3; border-radius: 12px; padding: 8px 10px; }
+  #slideEditBar.showBar { display: flex; }
+  #slideEditBar select { min-height: 44px; font-size: 15px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 8px; background: #fff; padding: 6px; }
+  .miniBtn { min-width: 44px; min-height: 44px; font-size: 15px; font-family: inherit; background: #f2eee1; border: 1.5px solid #cfc4ab; border-radius: 8px; cursor: pointer; color: #26221c; padding: 6px 10px; }
+  .miniBtn:active { background: #e2efdb; }
+  .miniBtn.dangerBtn { color: #b3392e; border-color: #d8a49e; }
+
+  /* ---------- Slide-over panel (same pattern as Sheets/Docs) ---------- */
+  #slidesMenuBackdrop { position: fixed; inset: 0; z-index: 255; background: rgba(30,28,20,.45); }
+  #slidesMenuBackdrop.hiddenMenu { display: none; }
+  #slidesMenu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 260; width: 320px; max-width: 85vw; background: #fff; box-shadow: -6px 0 24px rgba(40,35,20,.28); display: flex; flex-direction: column; overflow-y: auto; transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
+  #slidesMenu.hiddenMenu { transform: translateX(106%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
+  .menuHead { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 8px 10px; border-bottom: 2px solid #2e7d32; background: #f8f5ee; }
+  .menuCloseBtn { min-width: 44px; min-height: 44px; font-size: 18px; font-weight: 700; background: #fff; color: #33302a; border: 1.5px solid #cfc4ab; border-radius: 9px; cursor: pointer; }
+  #panelBody { padding: 6px 14px 20px; }
+
+  /* ---------- Help overlay ---------- */
+  #helpPanel { position: fixed; inset: 0; z-index: 300; background: #f7f3e8; overflow-y: auto; padding: 16px 12px 40px; }
+  #helpPanel .card { max-width: 760px; margin: 0 auto; }
+
+  #presentOverlay { position: fixed; inset: 0; background: #14171b; z-index: 150; display: none; flex-direction: column; padding: 14px; }
+  #presentOverlay .stageBox { flex: 1; aspect-ratio: auto; }
+  #presentOverlay .stageBox.layout_title .stTitle { font-size: 44px; }
+  #presentOverlay .stageBox.layout_bullets .stTitle { font-size: 36px; }
+  #presentOverlay .stageBox.layout_bullets .stBody { font-size: 23px; }
+  #presentOverlay .stageBox.layout_big .stBody { font-size: 40px; }
+  .presentBar { display: flex; align-items: center; gap: 10px; padding-top: 12px; }
+  .presentBar .pCount { color: #f5efe0; font-size: 16px; font-weight: 650; flex: 1; text-align: center; }
+  .pBtn { min-width: 64px; min-height: 52px; font-size: 19px; font-family: inherit; background: #26221c; color: #f5efe0; border: 1.5px solid #6b6353; border-radius: 11px; cursor: pointer; }
+
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff; }
+    header.appBar, main, #langChooser, #presentOverlay, #slidesMenu, #slidesMenuBackdrop, #helpPanel, #deckAddFab, .toastMsg { display: none !important; }
+    #printArea { display: block; color: #000; }
+    .printSlide { page-break-after: always; padding: 28px 10px; border-bottom: 1px solid #ccc; }
+    .printSlide h1 { font-size: 26px; margin: 0 0 12px; }
+    .printSlide p, .printSlide li { font-size: 16px; line-height: 1.5; }
+  }
+</style>
+</head>
+<body>
+<header class="appBar" id="homeBar">
+  <div class="appTitle">Slides</div>
+  <button type="button" class="iconBtn" id="helpBtn"></button>
+  <button type="button" class="iconBtn" id="menuBtn" aria-label="Menu">&#8226;&#8226;&#8226;</button>
+</header>
+<header class="appBar" id="editorBar" style="display:none">
+  <button type="button" class="iconBtn" id="backHomeBtn" aria-label="Back">&#8592;</button>
+  <div class="appTitle" id="editorDeckTitle"></div>
+  <button type="button" class="iconBtn" id="presentBtn"></button>
+  <button type="button" class="iconBtn" id="slideAddBtn" aria-label="Add slide">+</button>
+  <button type="button" class="iconBtn" id="editorMenuBtn" aria-label="Menu">&#8226;&#8226;&#8226;</button>
+</header>
+
+<div id="langChooser" style="display:none">
+  <div class="card">
+    <p class="secTitle">Language / Idioma</p>
+    <div class="btnRow">
+      <button type="button" class="bigBtn" id="langPickEn">English</button>
+      <button type="button" class="bigBtn" id="langPickEs">Espa&ntilde;ol</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="homeView">
+    <div id="deckGrid"></div>
+  </section>
+  <section id="editorView" style="display:none">
+    <div id="slidePreview"></div>
+    <div id="layoutPickRow">
+      <button type="button" class="layoutPickBtn" data-layout="title" id="pickTitleBtn"></button>
+      <button type="button" class="layoutPickBtn" data-layout="bullets" id="pickBulletsBtn"></button>
+      <button type="button" class="layoutPickBtn" data-layout="big" id="pickBigBtn"></button>
+    </div>
+    <div id="slideEditBar">
+      <select id="slideLayoutSel" aria-label="Layout"></select>
+      <button type="button" class="miniBtn" id="slideUpBtn"></button>
+      <button type="button" class="miniBtn" id="slideDownBtn"></button>
+      <button type="button" class="miniBtn" id="slideDupBtn"></button>
+      <button type="button" class="miniBtn dangerBtn" id="slideDelBtn"></button>
+    </div>
+    <div id="filmStrip"></div>
+  </section>
+</main>
+
+<button type="button" id="deckAddFab" aria-label="New presentation">+</button>
+
+<div id="slidesMenuBackdrop" class="hiddenMenu"></div>
+<aside id="slidesMenu" class="hiddenMenu">
+  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;</button></div>
+  <div id="panelBody"></div>
+</aside>
+
+<section id="helpPanel" style="display:none"><div class="card"><div id="helpBody"></div></div></section>
+
+<div id="presentOverlay">
+  <div id="presentStage"></div>
+  <div class="presentBar">
+    <button type="button" class="pBtn" id="presentPrevBtn" aria-label="Previous">&#8592;</button>
+    <span class="pCount" id="presentCounter"></span>
+    <button type="button" class="pBtn" id="presentNextBtn" aria-label="Next">&#8594;</button>
+    <button type="button" class="pBtn" id="presentCloseBtn" aria-label="Close">&#10005;</button>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div class="toastMsg" id="appToast"></div>
+<input type="file" id="backupFile" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+/* ================= Basalt Slides v2 =================
+   Single-file presentation maker. Own store: slides_data_v1 (unchanged).
+   Deck home = grid of deck cards with live first-slide thumbnails and a
+   big round + button. Editor = the slide big and centered, filmstrip
+   below, tap text to edit in place; management in a slide-over panel.
+   No assistant character (Wicho, Dec 23): plain static Help only. */
+var SLIDES_LS_KEY = "slides_data_v1";
+var SLIDES_MAX_DECKS = 20, SLIDES_MAX_SLIDES = 100;
+
+var I18N = {
+  en: {
+    help: "Help", settings: "Settings", language: "Language", menu: "Menu", menuClose: "Close", back: "Back",
+    deck: "Presentation", newDeck: "New", deleteDeck: "Delete", deckTitle: "Presentation title",
+    untitled: "Untitled presentation", present: "Present",
+    slides: "Slides", addSlide: "Add slide", slideTitle: "Slide title", slideBody: "Slide text (one point per line)",
+    layout: "Layout", layout_title: "Title slide", layout_bullets: "Title + bullets", layout_big: "Big statement",
+    slideUp: "Move up", slideDown: "Move down", slideDup: "Duplicate", slideDelete: "Delete slide",
+    preview: "Preview", slideWord: "Slide",
+    expHtml: "Export .html deck", printDeck: "Print handout",
+    confirmDeleteDeck: "Delete this presentation for good?",
+    confirmDeleteSlide: "Delete this slide?",
+    deckCap: "You have reached the limit of 20 presentations. Delete one first.",
+    slideCap: "You have reached the limit of 100 slides in one presentation.",
+    storageFull: "Storage is full. Export a backup copy soon.",
+    previewMode: "Preview mode — changes won't be saved here",
+    backupExport: "Save a backup copy", backupImport: "Restore from a backup",
+    backupDone: "Backup copy saved.", backupRestored: "Backup restored. Everything is back.",
+    backupBad: "That file is not a valid backup copy.",
+    downloadFailed: "The download could not start on this device.",
+    helpTitle: "How Slides works",
+    h1t: "The three layouts", h1b: "Title slide: a big title with a subtitle, for opening and closing. Title + bullets: a headline with one point per line. Big statement: one idea in large type, for a quote or the one thing everyone should remember. Tap the text on the slide to change it; the + button adds a slide and asks which layout.",
+    h2t: "Presenting", h2b: "Tap Present. Use the arrows, the arrow keys, or tap the sides to move. The counter always shows where you are. Esc or the X closes. Presenting works with no connection at all.",
+    h3t: "Saving", h3b: "Slides saves by itself as you work. Everything lives on this device, inside Slides. There is no account and nothing leaves the device unless you export it.",
+    h4t: "Sending a deck out", h4b: "Export .html makes one file with the whole deck inside it. It opens in any browser, on any computer, and the arrow keys move through it there too. Print handout puts one slide on each page for paper copies.",
+    h5t: "The honest limits", h5b: "One house style: dark background, warm white text, amber titles. No pictures on slides yet, no animations, and Slides does not read or write .pptx files; the .html export is the way out. Up to 20 presentations, 100 slides each."
+  },
+  es: {
+    help: "Ayuda", settings: "Ajustes", language: "Idioma", menu: "Menú", menuClose: "Cerrar", back: "Atrás",
+    deck: "Presentación", newDeck: "Nueva", deleteDeck: "Borrar", deckTitle: "Título de la presentación",
+    untitled: "Presentación sin título", present: "Presentar",
+    slides: "Diapositivas", addSlide: "Agregar diapositiva", slideTitle: "Título de la diapositiva", slideBody: "Texto de la diapositiva (un punto por línea)",
+    layout: "Diseño", layout_title: "Diapositiva de título", layout_bullets: "Título + viñetas", layout_big: "Frase grande",
+    slideUp: "Subir", slideDown: "Bajar", slideDup: "Duplicar", slideDelete: "Borrar diapositiva",
+    preview: "Vista previa", slideWord: "Diapositiva",
+    expHtml: "Exportar presentación .html", printDeck: "Imprimir copias",
+    confirmDeleteDeck: "¿Borrar esta presentación para siempre?",
+    confirmDeleteSlide: "¿Borrar esta diapositiva?",
+    deckCap: "Llegaste al límite de 20 presentaciones. Borra una primero.",
+    slideCap: "Llegaste al límite de 100 diapositivas en una presentación.",
+    storageFull: "El almacenamiento está lleno. Exporta una copia de respaldo pronto.",
+    previewMode: "Modo vista previa: los cambios no se guardarán aquí",
+    backupExport: "Guardar una copia de respaldo", backupImport: "Restaurar una copia",
+    backupDone: "Copia de respaldo guardada.", backupRestored: "Copia restaurada. Todo volvió.",
+    backupBad: "Ese archivo no es una copia válida.",
+    downloadFailed: "La descarga no pudo empezar en este dispositivo.",
+    helpTitle: "Cómo funciona Slides",
+    h1t: "Los tres diseños", h1b: "Diapositiva de título: un título grande con subtítulo, para abrir y cerrar. Título + viñetas: un encabezado con un punto por línea. Frase grande: una idea en letras grandes, para una cita o lo único que todos deben recordar. Toca el texto en la diapositiva para cambiarlo; el botón + agrega una diapositiva y pregunta el diseño.",
+    h2t: "Presentar", h2b: "Toca Presentar. Usa las flechas, las teclas de flecha, o toca los lados para moverte. El contador siempre muestra dónde estás. Esc o la X cierra. Presentar funciona sin ninguna conexión.",
+    h3t: "Guardado", h3b: "Slides guarda solo mientras trabajas. Todo vive en este dispositivo, dentro de Slides. No hay cuenta y nada sale del dispositivo a menos que lo exportes.",
+    h4t: "Enviar una presentación", h4b: "Exportar .html crea un archivo con toda la presentación adentro. Abre en cualquier navegador, en cualquier computadora, y las teclas de flecha también avanzan ahí. Imprimir copias pone una diapositiva en cada página para repartir en papel.",
+    h5t: "Los límites honestos", h5b: "Un solo estilo de la casa: fondo oscuro, texto blanco cálido, títulos ámbar. Sin imágenes en las diapositivas todavía, sin animaciones, y Slides no lee ni escribe archivos .pptx; la exportación .html es la salida. Hasta 20 presentaciones, 100 diapositivas cada una."
+  }
+};
+
+var slidesData = null;
+var slidesSaveTimer = null;
+var slidesLastQuotaToastAt = 0;
+var slidesPresentIdx = 0;
+var slidesView = "home";
+var slidesEditing = null; /* null | "title" | "body" */
+
+function slidesUid() { return "s" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function slidesLang() { return slidesData && slidesData.lang === "es" ? "es" : "en"; }
+function tr(key) { var d = I18N[slidesLang()]; return d[key] !== undefined ? d[key] : (I18N.en[key] || key); }
+function slidesEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function slidesNewSlide(layout) { return { id: slidesUid(), title: "", body: "", layout: layout || "bullets" }; }
+function slidesDefaultData() {
+  var deckId = slidesUid();
+  var first = slidesNewSlide("title");
+  return { version: 1, lang: null, activeDeckId: deckId,
+    decks: [ { id: deckId, title: "", createdAt: Date.now(), modifiedAt: Date.now(), activeSlideIdx: 0, slides: [ first ] } ] };
+}
+function slidesInheritSuiteLang() {
+  try {
+    var raw = localStorage.getItem("suite_data_v1");
+    if (!raw) { return null; }
+    var s = JSON.parse(raw);
+    if (s && s.settings && (s.settings.lang === "en" || s.settings.lang === "es")) { return s.settings.lang; }
+  } catch (err) { /* read-only anyway */ }
+  return null;
+}
+function slidesLoad() {
+  var loaded = null;
+  try {
+    var raw = localStorage.getItem(SLIDES_LS_KEY);
+    if (raw) { loaded = JSON.parse(raw); }
+  } catch (err) { loaded = null; }
+  if (!loaded || loaded.version !== 1 || !Array.isArray(loaded.decks) || loaded.decks.length === 0) {
+    slidesData = slidesDefaultData();
+  } else {
+    slidesData = loaded;
+  }
+  if (!slidesData.lang) {
+    var inherited = slidesInheritSuiteLang();
+    if (inherited) { slidesData.lang = inherited; }
+  }
+  if (!slidesActiveDeck()) { slidesData.activeDeckId = slidesData.decks[0].id; }
+  slidesSaveNow();
+}
+/* Storage fails two different ways and the message must not lie:
+   - unavailable: nothing can be written at all (e.g. the file is open
+     inside a sandboxed preview where localStorage is blocked). A probe
+     write tells this apart from a full store before any data exists.
+   - full: storage works, but a real save hit the quota. (Same fix as Sheets.) */
+var slidesStorageState = null;
+var slidesPreviewToastShown = false;
+function slidesProbeStorage() {
+  if (slidesStorageState !== null) { return slidesStorageState; }
+  try {
+    var probeKey = SLIDES_LS_KEY + "__probe";
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    slidesStorageState = "ok";
+  } catch (err) { slidesStorageState = "unavailable"; }
+  return slidesStorageState;
+}
+function slidesNoteStorageUnavailable() {
+  if (slidesPreviewToastShown) { return; }
+  slidesPreviewToastShown = true;
+  slidesToast(tr("previewMode"));
+}
+function slidesSaveNow() {
+  if (!slidesData) { return; }
+  if (slidesProbeStorage() === "unavailable") { slidesNoteStorageUnavailable(); return; }
+  try {
+    localStorage.setItem(SLIDES_LS_KEY, JSON.stringify(slidesData));
+  } catch (err) {
+    var now = Date.now();
+    if (now - slidesLastQuotaToastAt > 4000) { slidesLastQuotaToastAt = now; slidesToast(tr("storageFull")); }
+  }
+}
+function slidesSave() {
+  if (slidesSaveTimer) { clearTimeout(slidesSaveTimer); }
+  slidesSaveTimer = setTimeout(slidesSaveNow, 300);
+}
+function slidesToast(msg) {
+  var t = document.getElementById("appToast");
+  t.textContent = msg;
+  t.classList.add("showToast");
+  setTimeout(function () { t.classList.remove("showToast"); }, 2600);
+}
+function slidesConfirm(msg) {
+  try { return !!window.confirm(msg); } catch (err) { return false; }
+}
+function slidesActiveDeck() {
+  for (var i = 0; i < slidesData.decks.length; i++) {
+    if (slidesData.decks[i].id === slidesData.activeDeckId) { return slidesData.decks[i]; }
+  }
+  return null;
+}
+function slidesActiveIdx(deck) {
+  var idx = typeof deck.activeSlideIdx === "number" ? deck.activeSlideIdx : 0;
+  if (idx < 0 || idx >= deck.slides.length) { idx = 0; }
+  return idx;
+}
+function slidesActiveSlide() {
+  var deck = slidesActiveDeck();
+  if (!deck || deck.slides.length === 0) { return null; }
+  return deck.slides[slidesActiveIdx(deck)];
+}
+function slidesDownload(fname, text, mime) {
+  try {
+    var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    var url = null;
+    if (typeof URL !== "undefined" && URL.createObjectURL) { url = URL.createObjectURL(blob); }
+    if (!url) { url = "data:" + (mime || "text/plain") + ";charset=utf-8," + encodeURIComponent(text); }
+    var a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (url.indexOf("blob:") === 0 && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+    }
+  } catch (err) { slidesToast(tr("downloadFailed")); }
+}
+function slidesSafeName(title) {
+  var s = String(title || "").trim().replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").slice(0, 60);
+  return s || tr("untitled");
+}
+
+/* ---------- Slide rendering ---------- */
+function slidesBodyHtml(slide) {
+  var lines = String(slide.body || "").split("\n").filter(function (l) { return l.trim() !== ""; });
+  if (!lines.length) { return ""; }
+  if (slide.layout === "bullets") {
+    return '<div class="stBody"><ul>' + lines.map(function (l) { return "<li>" + slidesEsc(l) + "</li>"; }).join("") + "</ul></div>";
+  }
+  return '<div class="stBody">' + lines.map(function (l) { return "<p>" + slidesEsc(l) + "</p>"; }).join("") + "</div>";
+}
+function slidesSlideInnerHtml(slide) {
+  var titleHtml = slide.title ? '<p class="stTitle">' + slidesEsc(slide.title) + '</p>' : '';
+  return titleHtml + slidesBodyHtml(slide);
+}
+function slidesSlideBoxHtml(slide) {
+  return '<div class="stageBox layout_' + slide.layout + '">' + slidesSlideInnerHtml(slide) + '</div>';
+}
+/* Editor stage: title/body zones always tappable; the zone being edited
+   becomes an input that looks like the slide text itself. */
+function slidesStageHtml(slide) {
+  var inner = "";
+  if (slidesEditing === "title") {
+    inner += '<input class="stageEdit stageEditTitle" type="text" maxlength="200" value="' + slidesEsc(slide.title) + '">';
+  } else {
+    inner += '<p class="stTitle' + (slide.title ? "" : " stEmpty") + '" data-edit="title">' + slidesEsc(slide.title || tr("slideTitle")) + "</p>";
+  }
+  if (slidesEditing === "body") {
+    inner += '<textarea class="stageEdit stageEditBody" maxlength="5000" rows="5">' + slidesEsc(slide.body) + "</textarea>";
+  } else {
+    var bodyHtml = slidesBodyHtml(slide);
+    if (bodyHtml) {
+      inner += bodyHtml.replace('<div class="stBody">', '<div class="stBody" data-edit="body">');
+    } else {
+      inner += '<div class="stBody stEmpty" data-edit="body">' + slidesEsc(tr("slideBody")) + "</div>";
+    }
+  }
+  return '<div class="stageBox layout_' + slide.layout + '">' + inner + "</div>";
+}
+function slidesExportHtmlString(deck) {
+  var slidesHtml = "";
+  for (var i = 0; i < deck.slides.length; i++) {
+    slidesHtml += '<section class="expSlide' + (i === 0 ? " expActive" : "") + '"><div class="stageBox layout_' + deck.slides[i].layout + '">' + slidesSlideInnerHtml(deck.slides[i]) + "</div></section>\n";
+  }
+  var css = "body{margin:0;background:#14171b;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}" +
+    ".expSlide{display:none;min-height:100vh;padding:18px;box-sizing:border-box}.expActive{display:block}" +
+    ".stageBox{background:#1d2126;color:#f5efe0;border-radius:14px;padding:34px 30px;min-height:82vh;display:flex;flex-direction:column;box-sizing:border-box}" +
+    ".stTitle{color:#ffb347;font-weight:750;line-height:1.2;margin:0 0 14px}.stBody{line-height:1.5}.stBody p{margin:0 0 8px}" +
+    ".layout_title{align-items:center;justify-content:center;text-align:center}.layout_title .stTitle{font-size:44px}.layout_title .stBody{font-size:22px}" +
+    ".layout_bullets .stTitle{font-size:34px}.layout_bullets .stBody{font-size:21px}.layout_bullets ul{margin:0;padding-left:26px}.layout_bullets li{margin-bottom:8px}" +
+    ".layout_big{align-items:center;justify-content:center;text-align:center}.layout_big .stTitle{font-size:18px;text-transform:uppercase;letter-spacing:1.5px}.layout_big .stBody{font-size:38px;font-weight:700;line-height:1.3}" +
+    "#expCounter{color:#f5efe0;text-align:center;font-size:16px;padding:10px;font-weight:650}";
+  var js = "var cur=0;var all=document.querySelectorAll('.expSlide');" +
+    "function showExp(i){cur=Math.max(0,Math.min(all.length-1,i));for(var j=0;j<all.length;j++){all[j].classList.toggle('expActive',j===cur);}document.getElementById('expCounter').textContent=(cur+1)+' / '+all.length;}" +
+    "document.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){showExp(cur+1);}else if(ev.key==='ArrowLeft'){showExp(cur-1);}});" +
+    "document.addEventListener('click',function(){showExp(cur+1);});showExp(0);";
+  return "<!DOCTYPE html>\n<html lang=\"" + slidesLang() + "\"><head><meta charset=\"utf-8\"><title>" +
+    slidesEsc(deck.title || tr("untitled")) + "</title><style>" + css + "</style></head><body>\n" +
+    slidesHtml + '<div id="expCounter"></div><scr' + 'ipt>' + js + "</scr" + "ipt></body></html>\n";
+}
+function slidesPrintHtml(deck) {
+  var out = "";
+  for (var i = 0; i < deck.slides.length; i++) {
+    var s = deck.slides[i];
+    var lines = String(s.body || "").split("\n").filter(function (l) { return l.trim() !== ""; });
+    out += '<div class="printSlide"><h1>' + slidesEsc(s.title || "") + "</h1>";
+    if (s.layout === "bullets") {
+      out += "<ul>" + lines.map(function (l) { return "<li>" + slidesEsc(l) + "</li>"; }).join("") + "</ul>";
+    } else {
+      out += lines.map(function (l) { return "<p>" + slidesEsc(l) + "</p>"; }).join("");
+    }
+    out += "</div>";
+  }
+  return out;
+}
+
+/* ---------- Views ---------- */
+function slidesShowView(viewName) {
+  slidesView = viewName;
+  var isHome = viewName === "home";
+  document.getElementById("homeView").style.display = isHome ? "block" : "none";
+  document.getElementById("editorView").style.display = isHome ? "none" : "block";
+  document.getElementById("homeBar").style.display = isHome ? "flex" : "none";
+  document.getElementById("editorBar").style.display = isHome ? "none" : "flex";
+  document.getElementById("deckAddFab").style.display = isHome ? "block" : "none";
+}
+function slidesOpenDeck(id) {
+  slidesData.activeDeckId = id;
+  slidesEditing = null;
+  slidesSaveNow();
+  slidesRenderAll();
+  slidesShowView("editor");
+}
+
+/* ---------- Rendering ---------- */
+function slidesApplyLang() {
+  document.documentElement.setAttribute("lang", slidesLang());
+  document.getElementById("helpBtn").textContent = "❓ " + tr("help");
+  document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
+  document.getElementById("editorMenuBtn").setAttribute("aria-label", tr("menu"));
+  document.getElementById("menuCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  document.getElementById("backHomeBtn").setAttribute("aria-label", tr("back"));
+  document.getElementById("presentBtn").textContent = "▶ " + tr("present");
+  document.getElementById("slideAddBtn").setAttribute("aria-label", tr("addSlide"));
+  document.getElementById("deckAddFab").setAttribute("aria-label", tr("newDeck"));
+  document.getElementById("pickTitleBtn").textContent = tr("layout_title");
+  document.getElementById("pickBulletsBtn").textContent = tr("layout_bullets");
+  document.getElementById("pickBigBtn").textContent = tr("layout_big");
+  document.getElementById("slideUpBtn").textContent = tr("slideUp");
+  document.getElementById("slideDownBtn").textContent = tr("slideDown");
+  document.getElementById("slideDupBtn").textContent = tr("slideDup");
+  document.getElementById("slideDelBtn").textContent = tr("slideDelete");
+  document.getElementById("langChooser").style.display = slidesData.lang ? "none" : "block";
+  slidesRenderPanel();
+}
+function slidesRenderHelp() {
+  var host = document.getElementById("helpBody");
+  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + slidesEsc(tr("menuClose")) + '">&#10005;</button></div>';
+  html += '<h2 class="secTitle">' + slidesEsc(tr("helpTitle")) + "</h2>";
+  var topics = ["h1", "h2", "h3", "h4", "h5"];
+  for (var i = 0; i < topics.length; i++) {
+    html += '<div class="helpTopic"><h3>' + slidesEsc(tr(topics[i] + "t")) + "</h3><p>" + slidesEsc(tr(topics[i] + "b")) + "</p></div>";
+  }
+  host.innerHTML = html;
+  document.getElementById("helpCloseBtn").addEventListener("click", function () {
+    document.getElementById("helpPanel").style.display = "none";
+  });
+}
+function slidesRenderHome() {
+  var host = document.getElementById("deckGrid");
+  var html = "";
+  for (var i = 0; i < slidesData.decks.length; i++) {
+    var deck = slidesData.decks[i];
+    var first = deck.slides && deck.slides.length ? deck.slides[0] : slidesNewSlide("title");
+    html += '<div class="deckCard" data-id="' + slidesEsc(deck.id) + '">' +
+      '<button type="button" class="deckCardMenu" data-id="' + slidesEsc(deck.id) + '" aria-label="' + slidesEsc(tr("menu")) + '">&#8226;&#8226;&#8226;</button>' +
+      '<div class="deckThumb">' + slidesSlideBoxHtml(first) + "</div>" +
+      '<div class="deckCardTitle">' + slidesEsc(deck.title || tr("untitled")) + "</div></div>";
+  }
+  host.innerHTML = html;
+}
+function slidesRenderFilmstrip() {
+  var deck = slidesActiveDeck();
+  var host = document.getElementById("filmStrip");
+  if (!deck) { host.innerHTML = ""; return; }
+  var activeIdx = slidesActiveIdx(deck);
+  var html = "";
+  for (var j = 0; j < deck.slides.length; j++) {
+    html += '<button type="button" class="filmThumb' + (j === activeIdx ? " filmActive" : "") + '" data-idx="' + j + '">' +
+      slidesSlideBoxHtml(deck.slides[j]) + '<span class="stNum">' + (j + 1) + "</span></button>";
+  }
+  host.innerHTML = html;
+}
+function slidesSyncEditBar() {
+  var bar = document.getElementById("slideEditBar");
+  var slide = slidesActiveSlide();
+  if (!slidesEditing || !slide) { bar.classList.remove("showBar"); return; }
+  bar.classList.add("showBar");
+  var sel = document.getElementById("slideLayoutSel");
+  var layouts = ["title", "bullets", "big"];
+  var html = "";
+  for (var i = 0; i < layouts.length; i++) {
+    html += '<option value="' + layouts[i] + '"' + (slide.layout === layouts[i] ? " selected" : "") + ">" + slidesEsc(tr("layout_" + layouts[i])) + "</option>";
+  }
+  sel.innerHTML = html;
+}
+function slidesRenderEditor() {
+  var deck = slidesActiveDeck();
+  var slide = slidesActiveSlide();
+  document.getElementById("editorDeckTitle").textContent = deck ? (deck.title || tr("untitled")) : "";
+  document.getElementById("slidePreview").innerHTML = slide ? slidesStageHtml(slide) : "";
+  if (slidesEditing) {
+    var inp = document.querySelector(slidesEditing === "title" ? ".stageEditTitle" : ".stageEditBody");
+    if (inp) {
+      try { inp.focus(); if (inp.setSelectionRange) { inp.setSelectionRange(inp.value.length, inp.value.length); } } catch (err) { /* best effort */ }
+    }
+  }
+  slidesRenderFilmstrip();
+  slidesSyncEditBar();
+}
+function slidesRenderPrint() {
+  var deck = slidesActiveDeck();
+  document.getElementById("printArea").innerHTML = deck ? slidesPrintHtml(deck) : "";
+}
+function slidesRenderAll() {
+  slidesRenderPanel();
+  slidesRenderHome();
+  slidesRenderEditor();
+  slidesRenderPrint();
+}
+
+/* ---------- Panel (slide-over) ---------- */
+function slidesShowMenu() {
+  document.getElementById("slidesMenu").classList.remove("hiddenMenu");
+  document.getElementById("slidesMenuBackdrop").classList.remove("hiddenMenu");
+}
+function slidesHideMenu() {
+  document.getElementById("slidesMenu").classList.add("hiddenMenu");
+  document.getElementById("slidesMenuBackdrop").classList.add("hiddenMenu");
+}
+function slidesRenderPanel() {
+  var host = document.getElementById("panelBody");
+  var deck = slidesActiveDeck();
+  var html = "";
+  html += '<label class="fLabel" for="deckSel">' + slidesEsc(tr("deck")) + '</label>';
+  html += '<div class="docTools"><select class="fInput" id="deckSel">';
+  for (var i = 0; i < slidesData.decks.length; i++) {
+    var d = slidesData.decks[i];
+    html += '<option value="' + slidesEsc(d.id) + '"' + (d.id === slidesData.activeDeckId ? " selected" : "") + ">" + slidesEsc(d.title || tr("untitled")) + "</option>";
+  }
+  html += "</select>";
+  html += '<button type="button" class="smallBtn" id="deckNewBtn">' + slidesEsc(tr("newDeck")) + "</button>";
+  html += '<button type="button" class="smallBtn dangerBtn" id="deckDelBtn">' + slidesEsc(tr("deleteDeck")) + "</button></div>";
+  html += '<label class="fLabel" for="deckTitleInput">' + slidesEsc(tr("deckTitle")) + "</label>";
+  html += '<input class="fInput" id="deckTitleInput" type="text" maxlength="120" value="' + slidesEsc(deck ? (deck.title || "") : "") + '">';
+  html += '<label class="fLabel" for="setLangSel">' + slidesEsc(tr("language")) + "</label>";
+  html += '<select class="fInput" id="setLangSel"><option value="en"' + (slidesLang() === "en" ? " selected" : "") + '>English</option><option value="es"' + (slidesLang() === "es" ? " selected" : "") + ">Español</option></select>";
+  html += '<button type="button" class="ghostBtn" id="expHtmlBtn">' + slidesEsc(tr("expHtml")) + "</button>";
+  html += '<button type="button" class="ghostBtn" id="printBtn">' + slidesEsc(tr("printDeck")) + "</button>";
+  html += '<h2 class="secTitle">' + slidesEsc(tr("backupExport")) + " / " + slidesEsc(tr("backupImport")) + "</h2>";
+  html += '<button type="button" class="bigBtn" id="setExportBtn">' + slidesEsc(tr("backupExport")) + "</button>";
+  html += '<button type="button" class="ghostBtn" id="setImportBtn">' + slidesEsc(tr("backupImport")) + "</button>";
+  host.innerHTML = html;
+
+  document.getElementById("deckSel").addEventListener("change", function () {
+    slidesData.activeDeckId = this.value;
+    slidesEditing = null;
+    slidesSaveNow(); slidesRenderAll();
+  });
+  document.getElementById("deckNewBtn").addEventListener("click", function () { slidesNewDeck(); });
+  document.getElementById("deckDelBtn").addEventListener("click", function () { slidesDeleteDeck(); });
+  document.getElementById("deckTitleInput").addEventListener("input", function () {
+    var active = slidesActiveDeck();
+    if (!active) { return; }
+    active.title = this.value.slice(0, 120);
+    active.modifiedAt = Date.now(); slidesSaveNow();
+    var sel = document.getElementById("deckSel");
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === active.id) { sel.options[i].textContent = active.title || tr("untitled"); }
+    }
+    document.getElementById("editorDeckTitle").textContent = active.title || tr("untitled");
+    slidesRenderHome();
+  });
+  document.getElementById("setLangSel").addEventListener("change", function () {
+    slidesData.lang = this.value === "es" ? "es" : "en";
+    slidesSaveNow(); slidesApplyLang(); slidesRenderAll();
+  });
+  document.getElementById("expHtmlBtn").addEventListener("click", function () {
+    var active = slidesActiveDeck();
+    if (active) { slidesDownload(slidesSafeName(active.title) + ".html", slidesExportHtmlString(active), "text/html;charset=utf-8"); }
+  });
+  document.getElementById("printBtn").addEventListener("click", function () {
+    slidesRenderPrint();
+    try { window.print(); } catch (err) { /* print area still rendered */ }
+  });
+  document.getElementById("setExportBtn").addEventListener("click", function () { slidesExportBackup(); });
+  document.getElementById("setImportBtn").addEventListener("click", function () { document.getElementById("backupFile").click(); });
+}
+function slidesNewDeck() {
+  if (slidesData.decks.length >= SLIDES_MAX_DECKS) { slidesToast(tr("deckCap")); return; }
+  var id = slidesUid();
+  slidesData.decks.push({ id: id, title: "", createdAt: Date.now(), modifiedAt: Date.now(), activeSlideIdx: 0, slides: [ slidesNewSlide("title") ] });
+  slidesData.activeDeckId = id;
+  slidesEditing = null;
+  slidesSaveNow(); slidesRenderAll();
+  slidesShowView("editor");
+}
+function slidesDeleteDeck() {
+  var deck = slidesActiveDeck();
+  if (!deck) { return; }
+  if (!slidesConfirm(tr("confirmDeleteDeck"))) { return; }
+  slidesData.decks = slidesData.decks.filter(function (d) { return d.id !== deck.id; });
+  if (slidesData.decks.length === 0) {
+    var fresh = slidesDefaultData();
+    if (slidesData.lang) { fresh.lang = slidesData.lang; }
+    slidesData = fresh;
+  } else {
+    slidesData.activeDeckId = slidesData.decks[0].id;
+  }
+  slidesEditing = null;
+  slidesSaveNow(); slidesRenderAll();
+  slidesShowView("home");
+}
+
+/* ---------- Editing on the slide ---------- */
+function slidesStartEdit(field) {
+  if (!slidesActiveSlide()) { return; }
+  slidesEditing = field;
+  slidesRenderEditor();
+}
+function slidesEndEdit() {
+  if (!slidesEditing) { return; }
+  slidesEditing = null;
+  slidesSaveNow();
+  slidesRenderEditor();
+  slidesRenderPrint();
+}
+function slidesAddSlideWithLayout(layout) {
+  var deck = slidesActiveDeck();
+  if (!deck) { return; }
+  if (deck.slides.length >= SLIDES_MAX_SLIDES) { slidesToast(tr("slideCap")); return; }
+  deck.slides.splice(slidesActiveIdx(deck) + 1, 0, slidesNewSlide(layout));
+  deck.activeSlideIdx = slidesActiveIdx(deck) + 1;
+  deck.modifiedAt = Date.now();
+  slidesEditing = null;
+  document.getElementById("layoutPickRow").classList.remove("showRow");
+  slidesSaveNow(); slidesRenderEditor(); slidesRenderPrint();
+}
+function slidesMoveSlide(delta) {
+  var deck = slidesActiveDeck();
+  if (!deck) { return; }
+  var idx = slidesActiveIdx(deck);
+  var target = idx + delta;
+  if (target < 0 || target >= deck.slides.length) { return; }
+  var tmp = deck.slides[target];
+  deck.slides[target] = deck.slides[idx];
+  deck.slides[idx] = tmp;
+  deck.activeSlideIdx = target;
+  deck.modifiedAt = Date.now();
+  slidesEditing = null;
+  slidesSaveNow(); slidesRenderEditor(); slidesRenderPrint();
+}
+
+/* ---------- Present mode ---------- */
+function slidesRenderPresent() {
+  var deck = slidesActiveDeck();
+  if (!deck || deck.slides.length === 0) { return; }
+  if (slidesPresentIdx < 0) { slidesPresentIdx = 0; }
+  if (slidesPresentIdx >= deck.slides.length) { slidesPresentIdx = deck.slides.length - 1; }
+  document.getElementById("presentStage").innerHTML = slidesSlideBoxHtml(deck.slides[slidesPresentIdx]);
+  document.getElementById("presentCounter").textContent = (slidesPresentIdx + 1) + " / " + deck.slides.length;
+}
+function slidesOpenPresent() {
+  var deck = slidesActiveDeck();
+  if (!deck || deck.slides.length === 0) { return; }
+  slidesPresentIdx = 0; /* present mode always opens at slide 1 */
+  document.getElementById("presentOverlay").style.display = "flex";
+  slidesRenderPresent();
+}
+function slidesClosePresent() {
+  document.getElementById("presentOverlay").style.display = "none";
+}
+function slidesStepPresent(delta) {
+  var deck = slidesActiveDeck();
+  if (!deck) { return; }
+  slidesPresentIdx = Math.max(0, Math.min(deck.slides.length - 1, slidesPresentIdx + delta));
+  slidesRenderPresent();
+}
+
+/* ---------- Backup ---------- */
+function slidesExportBackup() {
+  var payload = JSON.stringify({ slidesBackup: 1, version: 1, exportedAt: new Date().toISOString(), data: slidesData }, null, 2);
+  slidesDownload("slides-backup.json", payload, "application/json");
+  slidesToast(tr("backupDone"));
+}
+function slidesImportBackup(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result || ""));
+      if (!parsed || parsed.slidesBackup !== 1 || !parsed.data || parsed.data.version !== 1 || !Array.isArray(parsed.data.decks) || parsed.data.decks.length === 0) {
+        slidesToast(tr("backupBad")); return;
+      }
+      slidesData = parsed.data;
+      if (!slidesActiveDeck()) { slidesData.activeDeckId = slidesData.decks[0].id; }
+      slidesEditing = null;
+      slidesSaveNow(); slidesApplyLang(); slidesRenderAll();
+      slidesToast(tr("backupRestored"));
+    } catch (err) { slidesToast(tr("backupBad")); }
+  };
+  reader.onerror = function () { slidesToast(tr("backupBad")); };
+  reader.readAsText(file);
+}
+
+/* ---------- Wiring ---------- */
+function slidesInit() {
+  slidesLoad();
+  slidesApplyLang();
+  slidesRenderAll();
+  slidesShowView("home");
+
+  document.getElementById("langPickEn").addEventListener("click", function () { slidesData.lang = "en"; slidesSaveNow(); slidesApplyLang(); slidesRenderAll(); });
+  document.getElementById("langPickEs").addEventListener("click", function () { slidesData.lang = "es"; slidesSaveNow(); slidesApplyLang(); slidesRenderAll(); });
+  document.getElementById("menuBtn").addEventListener("click", function () {
+    if (document.getElementById("slidesMenu").classList.contains("hiddenMenu")) { slidesShowMenu(); } else { slidesHideMenu(); }
+  });
+  document.getElementById("editorMenuBtn").addEventListener("click", function () {
+    if (document.getElementById("slidesMenu").classList.contains("hiddenMenu")) { slidesShowMenu(); } else { slidesHideMenu(); }
+  });
+  document.getElementById("menuCloseBtn").addEventListener("click", function () { slidesHideMenu(); });
+  document.getElementById("slidesMenuBackdrop").addEventListener("click", function () { slidesHideMenu(); });
+  document.getElementById("helpBtn").addEventListener("click", function () {
+    var p = document.getElementById("helpPanel");
+    var showing = p.style.display === "block";
+    p.style.display = showing ? "none" : "block";
+    if (!showing) { slidesRenderHelp(); }
+  });
+  document.getElementById("backHomeBtn").addEventListener("click", function () {
+    slidesEndEdit();
+    slidesRenderHome();
+    slidesShowView("home");
+  });
+  document.getElementById("deckGrid").addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.classList && t.classList.contains("deckCardMenu")) {
+      slidesData.activeDeckId = t.getAttribute("data-id");
+      slidesSaveNow(); slidesRenderAll();
+      slidesShowMenu();
+      return;
+    }
+    var card = t;
+    while (card && !(card.classList && card.classList.contains("deckCard"))) { card = card.parentNode; }
+    if (card) { slidesOpenDeck(card.getAttribute("data-id")); }
+  });
+  document.getElementById("deckAddFab").addEventListener("click", function () { slidesNewDeck(); });
+
+  var preview = document.getElementById("slidePreview");
+  preview.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.classList && (t.classList.contains("stageEditTitle") || t.classList.contains("stageEditBody"))) { return; }
+    var zone = null;
+    while (t && t !== preview) {
+      if (t.getAttribute && t.getAttribute("data-edit")) { zone = t.getAttribute("data-edit"); break; }
+      t = t.parentNode;
+    }
+    if (zone) { slidesStartEdit(zone); }
+  });
+  preview.addEventListener("input", function (ev) {
+    var slide = slidesActiveSlide();
+    var deck = slidesActiveDeck();
+    if (!slide || !deck) { return; }
+    if (ev.target.classList.contains("stageEditTitle")) {
+      slide.title = ev.target.value.slice(0, 200);
+    } else if (ev.target.classList.contains("stageEditBody")) {
+      slide.body = ev.target.value.slice(0, 5000);
+    } else { return; }
+    deck.modifiedAt = Date.now();
+    slidesSaveNow();
+    slidesRenderFilmstrip();
+  });
+  preview.addEventListener("focusout", function (ev) {
+    if (ev.target.classList && (ev.target.classList.contains("stageEditTitle") || ev.target.classList.contains("stageEditBody"))) {
+      var related = ev.relatedTarget;
+      if (related && document.getElementById("slideEditBar").contains(related)) { return; }
+      slidesEndEdit();
+    }
+  });
+  preview.addEventListener("keydown", function (ev) {
+    if (ev.target.classList && ev.target.classList.contains("stageEditTitle") && ev.key === "Enter") {
+      if (ev.preventDefault) { ev.preventDefault(); }
+      slidesEndEdit();
+    }
+  });
+  document.getElementById("slideAddBtn").addEventListener("click", function () {
+    document.getElementById("layoutPickRow").classList.toggle("showRow");
+  });
+  var pickRow = document.getElementById("layoutPickRow");
+  pickRow.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.classList && t.classList.contains("layoutPickBtn")) {
+      slidesAddSlideWithLayout(t.getAttribute("data-layout") || "bullets");
+    }
+  });
+  document.getElementById("filmStrip").addEventListener("click", function (ev) {
+    var t = ev.target;
+    while (t && !(t.classList && t.classList.contains("filmThumb"))) { t = t.parentNode; }
+    if (!t) { return; }
+    var deck = slidesActiveDeck();
+    if (!deck) { return; }
+    deck.activeSlideIdx = parseInt(t.getAttribute("data-idx"), 10) || 0;
+    slidesEditing = null;
+    slidesSaveNow(); slidesRenderEditor();
+  });
+  document.getElementById("slideLayoutSel").addEventListener("change", function () {
+    var slide = slidesActiveSlide();
+    if (!slide) { return; }
+    slide.layout = this.value;
+    slidesSaveNow(); slidesRenderEditor(); slidesRenderPrint();
+  });
+  document.getElementById("slideUpBtn").addEventListener("click", function () { slidesMoveSlide(-1); });
+  document.getElementById("slideDownBtn").addEventListener("click", function () { slidesMoveSlide(1); });
+  document.getElementById("slideDupBtn").addEventListener("click", function () {
+    var deck = slidesActiveDeck();
+    var slide = slidesActiveSlide();
+    if (!deck || !slide) { return; }
+    if (deck.slides.length >= SLIDES_MAX_SLIDES) { slidesToast(tr("slideCap")); return; }
+    var copy = { id: slidesUid(), title: slide.title, body: slide.body, layout: slide.layout };
+    deck.slides.splice(slidesActiveIdx(deck) + 1, 0, copy);
+    deck.activeSlideIdx = slidesActiveIdx(deck) + 1;
+    deck.modifiedAt = Date.now();
+    slidesEditing = null;
+    slidesSaveNow(); slidesRenderEditor(); slidesRenderPrint();
+  });
+  document.getElementById("slideDelBtn").addEventListener("click", function () {
+    var deck = slidesActiveDeck();
+    if (!deck || deck.slides.length <= 1) { return; }
+    if (!slidesConfirm(tr("confirmDeleteSlide"))) { return; }
+    deck.slides.splice(slidesActiveIdx(deck), 1);
+    deck.activeSlideIdx = Math.max(0, slidesActiveIdx(deck) - 1);
+    deck.modifiedAt = Date.now();
+    slidesEditing = null;
+    slidesSaveNow(); slidesRenderEditor(); slidesRenderPrint();
+  });
+  document.getElementById("presentBtn").addEventListener("click", function () { slidesOpenPresent(); });
+  document.getElementById("presentPrevBtn").addEventListener("click", function () { slidesStepPresent(-1); });
+  document.getElementById("presentNextBtn").addEventListener("click", function () { slidesStepPresent(1); });
+  document.getElementById("presentCloseBtn").addEventListener("click", function () { slidesClosePresent(); });
+  document.addEventListener("keydown", function (ev) {
+    var overlay = document.getElementById("presentOverlay");
+    if (overlay.style.display !== "flex") { return; }
+    if (ev.key === "Escape") { slidesClosePresent(); }
+    else if (ev.key === "ArrowRight") { slidesStepPresent(1); }
+    else if (ev.key === "ArrowLeft") { slidesStepPresent(-1); }
+  });
+  document.getElementById("backupFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (file) { slidesImportBackup(file); }
+  });
+}
+slidesInit();
+</script>
+</body>
+</html>

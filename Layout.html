@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f3e8; color: #26221c; }
+  header.appBar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fffdf6; border-bottom: 1px solid #ddd5c3; position: sticky; top: 0; z-index: 20; }
+  .appTitle { font-size: 20px; font-weight: 700; flex: 1; }
+  .iconBtn { min-height: 44px; padding: 8px 13px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 10px; cursor: pointer; color: #26221c; }
+  .iconBtn:active { background: #e2efdb; }
+  main { max-width: 820px; margin: 0 auto; padding: 14px 12px 40px; }
+  .card { background: #fff; border: 1px solid #ddd5c3; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .fLabel { display: block; font-size: 13.5px; font-weight: 650; margin: 10px 0 5px; color: #4c463a; }
+  .fInput { width: 100%; min-height: 46px; padding: 9px 11px; font-size: 16px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 9px; background: #fff; color: #26221c; }
+  textarea.fInput { min-height: 64px; line-height: 1.4; resize: vertical; }
+  .bigBtn { display: block; width: 100%; min-height: 52px; margin: 8px 0; padding: 12px 14px; font-size: 16.5px; font-weight: 650; font-family: inherit; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; color: #fff; }
+  .ghostBtn { display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px; font-size: 15.5px; font-weight: 600; font-family: inherit; background: #fff; border: 2px solid #b9ae97; border-radius: 12px; cursor: pointer; color: #26221c; }
+  .btnRow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btnRow > * { flex: 1; min-width: 96px; }
+  .secTitle { font-size: 17px; font-weight: 700; margin: 6px 0 8px; }
+  .toastMsg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px); background: #26221c; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15.5px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 90; max-width: 92vw; text-align: center; }
+  .toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #langChooser { max-width: 820px; margin: 14px auto 0; padding: 0 12px; }
+  .docTools { display: flex; gap: 8px; align-items: stretch; }
+  .docTools select { flex: 1; }
+  .smallBtn { min-height: 46px; padding: 8px 12px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 9px; cursor: pointer; color: #26221c; white-space: nowrap; }
+  .smallBtn:active { background: #e2efdb; }
+  .smallBtn.dangerBtn { border-color: #b3392e; color: #b3392e; }
+  .numGrid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .numGrid .numField { flex: 1; min-width: 70px; }
+  .checkRow { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: 15.5px; font-weight: 600; }
+  .checkRow input { width: 24px; height: 24px; }
+  /* The page stage: percent-positioned blocks on a fixed-aspect sheet */
+  #pageStage { position: relative; width: 100%; margin: 0 auto; border: 1.5px solid #b9ae97; border-radius: 4px; overflow: hidden; container-type: inline-size; touch-action: none; }
+  #pageStage.size_letter { aspect-ratio: 8.5 / 11; max-width: 560px; }
+  #pageStage.size_square { aspect-ratio: 1 / 1; max-width: 620px; }
+  .pageBlock { position: absolute; padding: 1.2% 1.6%; overflow: hidden; cursor: pointer; line-height: 1.25; white-space: pre-wrap; word-break: break-word; }
+  .pageBlock.blockSelected { outline: 3px solid #2e7d32; outline-offset: -1px; }
+  .pageBlock.scale1 { font-size: 14px; font-size: 3cqw; }
+  .pageBlock.scale2 { font-size: 19px; font-size: 4.2cqw; }
+  .pageBlock.scale3 { font-size: 26px; font-size: 5.8cqw; }
+  .pageBlock.scale4 { font-size: 36px; font-size: 8cqw; }
+  .helpTopic { margin-bottom: 14px; }
+  .helpTopic h3 { font-size: 16px; margin: 0 0 4px; }
+  .helpTopic p { font-size: 15px; line-height: 1.5; margin: 0; color: #3c382e; }
+  /* Publisher-style toolbar */
+  #layoutToolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; background: #fff; border: 1px solid #ddd5c3; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+  #layoutToolbar .ghostBtn { width: auto; flex: 1; min-width: 118px; margin: 0; }
+  #layoutToolbar .sizeField { flex: 1; min-width: 140px; }
+  #layoutToolbar .sizeField .fLabel { margin-top: 0; }
+  /* Slide-over panel (same pattern as Sheets/Docs/Slides) */
+  #layoutMenuBackdrop { position: fixed; inset: 0; z-index: 255; background: rgba(30,28,20,.45); }
+  #layoutMenuBackdrop.hiddenMenu { display: none; }
+  #layoutMenu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 260; width: 320px; max-width: 85vw; background: #fff; box-shadow: -6px 0 24px rgba(40,35,20,.28); display: flex; flex-direction: column; overflow-y: auto; transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
+  #layoutMenu.hiddenMenu { transform: translateX(106%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
+  .menuHead { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 8px 10px; border-bottom: 2px solid #2e7d32; background: #f8f5ee; }
+  .menuCloseBtn { min-width: 44px; min-height: 44px; font-size: 18px; font-weight: 700; background: #fff; color: #33302a; border: 1.5px solid #cfc4ab; border-radius: 9px; cursor: pointer; }
+  #panelBody { padding: 6px 14px 20px; }
+  .layerRow { display: block; width: 100%; text-align: left; min-height: 44px; margin: 6px 0; padding: 9px 12px; font-size: 14.5px; font-family: inherit; background: #f2eee1; border: 1.5px solid #cfc4ab; border-radius: 10px; cursor: pointer; color: #26221c; }
+  .layerRow.layerActive { background: #d9ecd4; border-color: #2e7d32; font-weight: 650; }
+  /* Help overlay */
+  #helpPanel { position: fixed; inset: 0; z-index: 300; background: #f7f3e8; overflow-y: auto; padding: 16px 12px 40px; }
+  #helpPanel .card { max-width: 760px; margin: 0 auto; }
+  /* Template gallery (Publisher-style, shown when a new flyer starts) */
+  #templateGallery { position: fixed; inset: 0; z-index: 280; background: #f7f3e8; overflow-y: auto; padding: 16px 12px 40px; display: none; }
+  .tplWrap { max-width: 760px; margin: 0 auto; }
+  .tplHead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .tplHead .secTitle { flex: 1; margin: 0; }
+  #tplGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .tplCard { background: #fff; border: 1.5px solid #ddd5c3; border-radius: 14px; padding: 10px; cursor: pointer; font-family: inherit; text-align: left; width: 100%; }
+  .tplCard:active { background: #eef4e8; }
+  .tplStage { position: relative; width: 100%; aspect-ratio: 8.5 / 11; border: 1px solid #cfc4ab; border-radius: 4px; overflow: hidden; container-type: inline-size; background: #fff; }
+  .tplName { font-size: 15px; font-weight: 650; padding: 9px 2px 2px; color: #26221c; }
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff; }
+    header.appBar, main, #langChooser, #layoutMenu, #layoutMenuBackdrop, #helpPanel, #templateGallery, .toastMsg { display: none !important; }
+    #printArea { display: block; }
+    .printPage { position: relative; overflow: hidden; margin: 0 auto; }
+    .printPage.size_letter { width: 8.5in; height: 11in; }
+    .printPage.size_square { width: 8in; height: 8in; }
+    .printPage .pageBlock { cursor: default; }
+  }
+</style>
+</head>
+<body>
+<header class="appBar">
+  <div class="appTitle">Layout</div>
+  <button type="button" class="iconBtn" id="helpBtn"></button>
+  <button type="button" class="iconBtn" id="menuBtn" aria-label="Menu">&#8226;&#8226;&#8226;</button>
+</header>
+
+<div id="langChooser" style="display:none">
+  <div class="card">
+    <p class="secTitle">Language / Idioma</p>
+    <div class="btnRow">
+      <button type="button" class="bigBtn" id="langPickEn">English</button>
+      <button type="button" class="bigBtn" id="langPickEs">Espa&ntilde;ol</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div id="layoutToolbar">
+    <button type="button" class="ghostBtn" id="addTextBtn"></button>
+    <button type="button" class="ghostBtn" id="addBoxBtn"></button>
+    <div class="sizeField">
+      <label class="fLabel" for="pageSizeSel" id="pageSizeLabel"></label>
+      <select class="fInput" id="pageSizeSel"><option value="letter"></option><option value="square"></option></select>
+    </div>
+    <button type="button" class="ghostBtn" id="expHtmlBtn"></button>
+    <button type="button" class="ghostBtn" id="printBtn"></button>
+  </div>
+
+  <div class="card">
+    <div id="pageStage"></div>
+  </div>
+
+  <div class="card" id="blockFormCard">
+    <h2 class="secTitle" id="blockFormTitle"></h2>
+    <div id="blockFormBody"></div>
+  </div>
+</main>
+
+<div id="layoutMenuBackdrop" class="hiddenMenu"></div>
+<aside id="layoutMenu" class="hiddenMenu">
+  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;</button></div>
+  <div id="panelBody"></div>
+</aside>
+
+<section id="helpPanel" style="display:none"><div class="card"><div id="helpBody"></div></div></section>
+
+<div id="templateGallery">
+  <div class="tplWrap">
+    <div class="tplHead">
+      <h2 class="secTitle" id="tplTitle"></h2>
+      <button type="button" class="menuCloseBtn" id="tplCloseBtn" aria-label="Close">&#10005;</button>
+    </div>
+    <div id="tplGrid"></div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div class="toastMsg" id="appToast"></div>
+<input type="file" id="backupFile" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+/* ================= Basalt Layout v1 =================
+   Single-file page-layout tool (flyers / one-page prints).
+   Own store: layout_data_v1. Positions are percents of the page.
+   No assistant character (Wicho, Dec 23): plain static Help only. */
+var LAYOUT_LS_KEY = "layout_data_v1";
+var LAYOUT_MAX_PAGES = 20, LAYOUT_MAX_BLOCKS = 40, LAYOUT_MAX_TEXT = 2000;
+var LAYOUT_COLORS = ["#26221c", "#ffffff", "#ffb347", "#2e7d32", "#2b4a6f", "#b3392e"];
+
+var I18N = {
+  en: {
+    help: "Help", settings: "Settings", language: "Language",
+    page: "Page", newPage: "New", deletePage: "Delete", pageName: "Page name",
+    untitled: "Untitled page", pageSize: "Page size", size_letter: "Letter (8.5 x 11)", size_square: "Square",
+    pageBg: "Background", bg_paper: "Paper white", bg_ink: "Dark",
+    addText: "Add text block", addBox: "Add banner box",
+    blockEdit: "Block", noBlock: "Tap a block on the page to edit it.",
+    blockText: "Text", textSize: "Text size", scale1: "Small", scale2: "Medium", scale3: "Large", scale4: "Extra large",
+    bold: "Bold", align: "Alignment", align_l: "Left", align_c: "Center", align_r: "Right",
+    inkColor: "Text color", fillColor: "Fill color", fillNone: "No fill",
+    color_26221c: "Ink", color_ffffff: "White", color_ffb347: "Amber", color_2e7d32: "Green", color_2b4a6f: "Navy", color_b3392e: "Red",
+    posX: "X %", posY: "Y %", posW: "Width %", posH: "Height %",
+    layerUp: "Bring forward", layerDown: "Send backward", blockDup: "Duplicate", blockDelete: "Delete block",
+    kindText: "Text block", kindBox: "Banner box",
+    sampleHeadline: "Your headline here", sampleBanner: "Special offer",
+    expHtml: "Export .html", printPage: "Print page",
+    confirmDeletePage: "Delete this page for good?",
+    confirmDeleteBlock: "Delete this block?",
+    pageCap: "You have reached the limit of 20 pages. Delete one first.",
+    blockCap: "You have reached the limit of 40 blocks on one page.",
+    storageFull: "Storage is full. Export a backup copy soon.",
+    previewMode: "Preview mode — changes won't be saved here",
+    backupExport: "Save a backup copy", backupImport: "Restore from a backup",
+    backupDone: "Backup copy saved.", backupRestored: "Backup restored. Everything is back.",
+    backupBad: "That file is not a valid backup copy.",
+    downloadFailed: "The download could not start on this device.",
+    menu: "Menu", menuClose: "Close", layers: "Layers", emptyBlock: "(no text)",
+    tplTitle: "Start from a template",
+    tpl_blank: "Blank", tpl_sale: "Big Sale", tpl_yard: "Yard Work", tpl_event: "Event", tpl_rent: "For Rent", tpl_lost: "Lost & Found",
+    saleHeadline: "BIG SALE", saleBanner: "Everything must go", saleDetail: "Up to half off, this weekend only.",
+    yardHeadline: "Yard Work", yardBanner: "Free estimates", yardDetail: "Mowing, cleanups and hauling. Call today.",
+    eventHeadline: "Community Picnic", eventBanner: "Saturday at noon", eventDetail: "Bring a chair. Food and music for everyone.",
+    rentHeadline: "For Rent", rentDetail: "2 bed · 1 bath · Call for details", rentBanner: "Available now",
+    lostHeadline: "Lost Dog", lostDetail: "Small brown dog, answers to Coco. Please call if you see him.", lostBanner: "Reward",
+    helpTitle: "How Layout works",
+    h1t: "Blocks and layers", h1b: "A page is made of blocks: text blocks and banner boxes. Tap a block on the page to select it, drag it to move it, and use the editor under the page for its text, colors and size. A new flyer can start from a template. Blocks added later sit on top of earlier ones; Bring forward and Send backward change that order.",
+    h2t: "The percent fields", h2b: "X and Y say where the block's top-left corner sits, as a percent of the page. Width and Height are percents too. 0 is the left or top edge, 100 is the right or bottom edge. Percents mean the page looks the same on any screen and prints at full size.",
+    h3t: "A flyer that reads at arm's length", h3b: "One headline big enough to read across a room, one offer, one phone number. If everything shouts, nothing does. The fixed color set is on purpose: any two of these colors look fine together.",
+    h4t: "Printing and sending a page out", h4b: "Print renders only the page, at full Letter or square size. Export .html makes one file with the page inside it that opens in any browser and prints the same.",
+    h5t: "The honest limits", h5b: "Rectangles only: no rotated blocks, one page at a time (longer writing belongs in Docs), and no photos or logos yet. Up to 20 pages, 40 blocks each. Everything lives on this device, inside Layout."
+  },
+  es: {
+    help: "Ayuda", settings: "Ajustes", language: "Idioma",
+    page: "Página", newPage: "Nueva", deletePage: "Borrar", pageName: "Nombre de la página",
+    untitled: "Página sin título", pageSize: "Tamaño de página", size_letter: "Carta (8.5 x 11)", size_square: "Cuadrada",
+    pageBg: "Fondo", bg_paper: "Blanco papel", bg_ink: "Oscuro",
+    addText: "Agregar bloque de texto", addBox: "Agregar caja de anuncio",
+    blockEdit: "Bloque", noBlock: "Toca un bloque en la página para editarlo.",
+    blockText: "Texto", textSize: "Tamaño del texto", scale1: "Chico", scale2: "Mediano", scale3: "Grande", scale4: "Extra grande",
+    bold: "Negrita", align: "Alineación", align_l: "Izquierda", align_c: "Centro", align_r: "Derecha",
+    inkColor: "Color del texto", fillColor: "Color de relleno", fillNone: "Sin relleno",
+    color_26221c: "Tinta", color_ffffff: "Blanco", color_ffb347: "Ámbar", color_2e7d32: "Verde", color_2b4a6f: "Azul marino", color_b3392e: "Rojo",
+    posX: "X %", posY: "Y %", posW: "Ancho %", posH: "Alto %",
+    layerUp: "Traer al frente", layerDown: "Enviar atrás", blockDup: "Duplicar", blockDelete: "Borrar bloque",
+    kindText: "Bloque de texto", kindBox: "Caja de anuncio",
+    sampleHeadline: "Tu titular aquí", sampleBanner: "Oferta especial",
+    expHtml: "Exportar .html", printPage: "Imprimir página",
+    confirmDeletePage: "¿Borrar esta página para siempre?",
+    confirmDeleteBlock: "¿Borrar este bloque?",
+    pageCap: "Llegaste al límite de 20 páginas. Borra una primero.",
+    blockCap: "Llegaste al límite de 40 bloques en una página.",
+    storageFull: "El almacenamiento está lleno. Exporta una copia de respaldo pronto.",
+    previewMode: "Modo vista previa: los cambios no se guardarán aquí",
+    backupExport: "Guardar una copia de respaldo", backupImport: "Restaurar una copia",
+    backupDone: "Copia de respaldo guardada.", backupRestored: "Copia restaurada. Todo volvió.",
+    backupBad: "Ese archivo no es una copia válida.",
+    downloadFailed: "La descarga no pudo empezar en este dispositivo.",
+    menu: "Menú", menuClose: "Cerrar", layers: "Capas", emptyBlock: "(sin texto)",
+    tplTitle: "Empieza con una plantilla",
+    tpl_blank: "En blanco", tpl_sale: "Gran oferta", tpl_yard: "Trabajos de jardín", tpl_event: "Evento", tpl_rent: "Se renta", tpl_lost: "Perdido y encontrado",
+    saleHeadline: "GRAN OFERTA", saleBanner: "Todo debe salir", saleDetail: "Hasta mitad de precio, solo este fin de semana.",
+    yardHeadline: "Trabajos de jardín", yardBanner: "Presupuestos gratis", yardDetail: "Corte, limpieza y acarreo. Llama hoy.",
+    eventHeadline: "Picnic comunitario", eventBanner: "Sábado al mediodía", eventDetail: "Trae una silla. Comida y música para todos.",
+    rentHeadline: "Se renta", rentDetail: "2 cuartos · 1 baño · Llama para detalles", rentBanner: "Disponible ahora",
+    lostHeadline: "Perro perdido", lostDetail: "Perro café pequeño, responde a Coco. Por favor llama si lo ves.", lostBanner: "Recompensa",
+    helpTitle: "Cómo funciona Layout",
+    h1t: "Bloques y capas", h1b: "Una página está hecha de bloques: bloques de texto y cajas de anuncio. Toca un bloque en la página para seleccionarlo, arrástralo para moverlo, y usa el editor bajo la página para su texto, colores y tamaño. Un volante nuevo puede empezar desde una plantilla. Los bloques agregados después quedan encima de los anteriores; Traer al frente y Enviar atrás cambian ese orden.",
+    h2t: "Los campos de porcentaje", h2b: "X y Y dicen dónde está la esquina superior izquierda del bloque, como porcentaje de la página. Ancho y Alto también son porcentajes. 0 es el borde izquierdo o superior, 100 el derecho o inferior. Con porcentajes la página se ve igual en cualquier pantalla e imprime a tamaño completo.",
+    h3t: "Un volante que se lee a un brazo de distancia", h3b: "Un titular lo bastante grande para leerse al otro lado del cuarto, una oferta, un número de teléfono. Si todo grita, nada se escucha. El conjunto fijo de colores es a propósito: dos de estos colores siempre se ven bien juntos.",
+    h4t: "Imprimir y enviar una página", h4b: "Imprimir muestra solo la página, a tamaño Carta completo o cuadrada. Exportar .html crea un archivo con la página adentro que abre en cualquier navegador e imprime igual.",
+    h5t: "Los límites honestos", h5b: "Solo rectángulos: sin bloques girados, una página a la vez (el texto largo va en Docs), y sin fotos ni logos todavía. Hasta 20 páginas, 40 bloques cada una. Todo vive en este dispositivo, dentro de Layout."
+  }
+};
+
+var layoutData = null;
+var layoutSaveTimer = null;
+var layoutLastQuotaToastAt = 0;
+var layoutSelIdx = -1;
+var layoutDrag = null;
+
+function layoutUid() { return "l" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function layoutLang() { return layoutData && layoutData.lang === "es" ? "es" : "en"; }
+function tr(key) { var d = I18N[layoutLang()]; return d[key] !== undefined ? d[key] : (I18N.en[key] || key); }
+function layoutEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function layoutColorName(hex) { return tr("color_" + String(hex).replace("#", "")); }
+
+function layoutClampBlock(b) {
+  b.x = Math.max(0, Math.min(95, +b.x || 0));
+  b.y = Math.max(0, Math.min(95, +b.y || 0));
+  b.w = Math.max(5, Math.min(100, +b.w || 20));
+  b.h = Math.max(5, Math.min(100, +b.h || 10));
+  if (b.x + b.w > 100) { b.w = 100 - b.x; }
+  if (b.y + b.h > 100) { b.h = 100 - b.y; }
+  return b;
+}
+function layoutDefaultData(langCode) {
+  var pageId = layoutUid();
+  var dict = I18N[langCode === "es" ? "es" : "en"];
+  var headline = { id: layoutUid(), kind: "text", x: 10, y: 8, w: 80, h: 14, text: dict.sampleHeadline, scale: 4, bold: true, align: "c", ink: "#26221c", fill: "none" };
+  var banner = { id: layoutUid(), kind: "box", x: 10, y: 28, w: 80, h: 11, text: dict.sampleBanner, scale: 2, bold: true, align: "c", ink: "#26221c", fill: "#ffb347" };
+  return { version: 1, lang: null, activePageId: pageId,
+    pages: [ { id: pageId, name: "", createdAt: Date.now(), modifiedAt: Date.now(), size: "letter", bg: "#ffffff", blocks: [ headline, banner ] } ] };
+}
+function layoutInheritSuiteLang() {
+  try {
+    var raw = localStorage.getItem("suite_data_v1");
+    if (!raw) { return null; }
+    var s = JSON.parse(raw);
+    if (s && s.settings && (s.settings.lang === "en" || s.settings.lang === "es")) { return s.settings.lang; }
+  } catch (err) { /* read-only anyway */ }
+  return null;
+}
+function layoutLoad() {
+  var loaded = null;
+  try {
+    var raw = localStorage.getItem(LAYOUT_LS_KEY);
+    if (raw) { loaded = JSON.parse(raw); }
+  } catch (err) { loaded = null; }
+  var inherited = layoutInheritSuiteLang();
+  if (!loaded || loaded.version !== 1 || !Array.isArray(loaded.pages) || loaded.pages.length === 0) {
+    layoutData = layoutDefaultData(inherited || "en");
+  } else {
+    layoutData = loaded;
+  }
+  if (!layoutData.lang && inherited) { layoutData.lang = inherited; }
+  if (!layoutActivePage()) { layoutData.activePageId = layoutData.pages[0].id; }
+  layoutSelIdx = layoutData.pages[0] && layoutActivePage().blocks.length ? 0 : -1;
+  layoutSaveNow();
+}
+/* Storage fails two different ways and the message must not lie:
+   - unavailable: nothing can be written at all (e.g. the file is open
+     inside a sandboxed preview where localStorage is blocked). A probe
+     write tells this apart from a full store before any data exists.
+   - full: storage works, but a real save hit the quota. (Same fix as Sheets.) */
+var layoutStorageState = null;
+var layoutPreviewToastShown = false;
+function layoutProbeStorage() {
+  if (layoutStorageState !== null) { return layoutStorageState; }
+  try {
+    var probeKey = LAYOUT_LS_KEY + "__probe";
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    layoutStorageState = "ok";
+  } catch (err) { layoutStorageState = "unavailable"; }
+  return layoutStorageState;
+}
+function layoutNoteStorageUnavailable() {
+  if (layoutPreviewToastShown) { return; }
+  layoutPreviewToastShown = true;
+  layoutToast(tr("previewMode"));
+}
+function layoutSaveNow() {
+  if (!layoutData) { return; }
+  if (layoutProbeStorage() === "unavailable") { layoutNoteStorageUnavailable(); return; }
+  try {
+    localStorage.setItem(LAYOUT_LS_KEY, JSON.stringify(layoutData));
+  } catch (err) {
+    var now = Date.now();
+    if (now - layoutLastQuotaToastAt > 4000) { layoutLastQuotaToastAt = now; layoutToast(tr("storageFull")); }
+  }
+}
+function layoutSave() {
+  if (layoutSaveTimer) { clearTimeout(layoutSaveTimer); }
+  layoutSaveTimer = setTimeout(layoutSaveNow, 300);
+}
+function layoutToast(msg) {
+  var t = document.getElementById("appToast");
+  t.textContent = msg;
+  t.classList.add("showToast");
+  setTimeout(function () { t.classList.remove("showToast"); }, 2600);
+}
+function layoutConfirm(msg) {
+  try { return !!window.confirm(msg); } catch (err) { return false; }
+}
+function layoutActivePage() {
+  for (var i = 0; i < layoutData.pages.length; i++) {
+    if (layoutData.pages[i].id === layoutData.activePageId) { return layoutData.pages[i]; }
+  }
+  return null;
+}
+function layoutSelBlock() {
+  var page = layoutActivePage();
+  if (!page || layoutSelIdx < 0 || layoutSelIdx >= page.blocks.length) { return null; }
+  return page.blocks[layoutSelIdx];
+}
+function layoutDownload(fname, text, mime) {
+  try {
+    var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    var url = null;
+    if (typeof URL !== "undefined" && URL.createObjectURL) { url = URL.createObjectURL(blob); }
+    if (!url) { url = "data:" + (mime || "text/plain") + ";charset=utf-8," + encodeURIComponent(text); }
+    var a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (url.indexOf("blob:") === 0 && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+    }
+  } catch (err) { layoutToast(tr("downloadFailed")); }
+}
+function layoutSafeName(title) {
+  var s = String(title || "").trim().replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").slice(0, 60);
+  return s || tr("untitled");
+}
+
+/* ---------- Block rendering ---------- */
+function layoutBlockStyleAttr(b) {
+  return "left:" + b.x + "%;top:" + b.y + "%;width:" + b.w + "%;height:" + b.h + "%;" +
+    "color:" + b.ink + ";background:" + (b.fill === "none" ? "transparent" : b.fill) + ";" +
+    "font-weight:" + (b.bold ? "750" : "400") + ";text-align:" + (b.align === "c" ? "center" : (b.align === "r" ? "right" : "left")) + ";";
+}
+function layoutBlockHtml(b, idx, forPrint) {
+  return '<div class="pageBlock scale' + b.scale + (idx === layoutSelIdx && !forPrint ? " blockSelected" : "") + '" data-idx="' + idx + '" style="' + layoutBlockStyleAttr(b) + '">' + layoutEsc(b.text) + "</div>";
+}
+function layoutStageHtml(page) {
+  var out = "";
+  for (var i = 0; i < page.blocks.length; i++) { out += layoutBlockHtml(page.blocks[i], i, false); }
+  return out;
+}
+function layoutPageHtml(page, cls) {
+  var out = "";
+  for (var i = 0; i < page.blocks.length; i++) { out += layoutBlockHtml(page.blocks[i], i, true); }
+  return '<div class="' + cls + ' size_' + page.size + '" style="background:' + page.bg + '">' + out + "</div>";
+}
+function layoutExportHtmlString(page) {
+  var css = "body{margin:0;background:#e8e2d2;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}" +
+    ".expPage{position:relative;overflow:hidden;margin:18px auto}" +
+    ".expPage.size_letter{width:8.5in;height:11in}.expPage.size_square{width:8in;height:8in}" +
+    ".pageBlock{position:absolute;padding:1.2% 1.6%;overflow:hidden;line-height:1.25;white-space:pre-wrap;word-break:break-word;box-sizing:border-box}" +
+    ".scale1{font-size:11pt}.scale2{font-size:15pt}.scale3{font-size:21pt}.scale4{font-size:30pt}" +
+    "@media print{body{background:#fff}.expPage{margin:0}}";
+  var blocks = "";
+  for (var i = 0; i < page.blocks.length; i++) {
+    var b = page.blocks[i];
+    blocks += '<div class="pageBlock scale' + b.scale + '" style="' + layoutBlockStyleAttr(b) + '">' + layoutEsc(b.text) + "</div>";
+  }
+  return "<!DOCTYPE html>\n<html lang=\"" + layoutLang() + "\"><head><meta charset=\"utf-8\"><title>" +
+    layoutEsc(page.name || tr("untitled")) + "</title><style>" + css + "</style></head><body>\n" +
+    '<div class="expPage size_' + page.size + '" style="background:' + page.bg + '">' + blocks + "</div></body></html>\n";
+}
+
+/* ---------- Rendering ---------- */
+function layoutApplyLang() {
+  document.documentElement.setAttribute("lang", layoutLang());
+  document.getElementById("helpBtn").textContent = "❓ " + tr("help");
+  document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
+  document.getElementById("menuCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  document.getElementById("tplCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  document.getElementById("tplTitle").textContent = tr("tplTitle");
+  document.getElementById("pageSizeLabel").textContent = tr("pageSize");
+  var sizeSel = document.getElementById("pageSizeSel");
+  sizeSel.options[0].textContent = tr("size_letter");
+  sizeSel.options[1].textContent = tr("size_square");
+  document.getElementById("addTextBtn").textContent = "+ " + tr("addText");
+  document.getElementById("addBoxBtn").textContent = "+ " + tr("addBox");
+  document.getElementById("blockFormTitle").textContent = tr("blockEdit");
+  document.getElementById("expHtmlBtn").textContent = tr("expHtml");
+  document.getElementById("printBtn").textContent = tr("printPage");
+  document.getElementById("langChooser").style.display = layoutData.lang ? "none" : "block";
+  layoutRenderPanel();
+}
+function layoutShowMenu() {
+  document.getElementById("layoutMenu").classList.remove("hiddenMenu");
+  document.getElementById("layoutMenuBackdrop").classList.remove("hiddenMenu");
+}
+function layoutHideMenu() {
+  document.getElementById("layoutMenu").classList.add("hiddenMenu");
+  document.getElementById("layoutMenuBackdrop").classList.add("hiddenMenu");
+}
+function layoutRenderPanel() {
+  var host = document.getElementById("panelBody");
+  var page = layoutActivePage();
+  var html = "";
+  html += '<label class="fLabel" for="pageSel">' + layoutEsc(tr("page")) + '</label>';
+  html += '<div class="docTools"><select class="fInput" id="pageSel">';
+  for (var i = 0; i < layoutData.pages.length; i++) {
+    var p = layoutData.pages[i];
+    html += '<option value="' + layoutEsc(p.id) + '"' + (p.id === layoutData.activePageId ? " selected" : "") + ">" + layoutEsc(p.name || tr("untitled")) + "</option>";
+  }
+  html += "</select>";
+  html += '<button type="button" class="smallBtn" id="pageNewBtn">' + layoutEsc(tr("newPage")) + "</button>";
+  html += '<button type="button" class="smallBtn dangerBtn" id="pageDelBtn">' + layoutEsc(tr("deletePage")) + "</button></div>";
+  html += '<label class="fLabel" for="pageNameInput">' + layoutEsc(tr("pageName")) + "</label>";
+  html += '<input class="fInput" id="pageNameInput" type="text" maxlength="120" value="' + layoutEsc(page ? (page.name || "") : "") + '">';
+  html += '<label class="fLabel" for="pageBgSel">' + layoutEsc(tr("pageBg")) + "</label>";
+  html += '<select class="fInput" id="pageBgSel">' +
+    '<option value="#ffffff"' + (page && page.bg === "#ffffff" ? " selected" : "") + ">" + layoutEsc(tr("bg_paper")) + "</option>" +
+    '<option value="#26221c"' + (page && page.bg === "#26221c" ? " selected" : "") + ">" + layoutEsc(tr("bg_ink")) + "</option></select>";
+  html += '<h2 class="secTitle">' + layoutEsc(tr("layers")) + "</h2>";
+  html += '<div id="layerList">';
+  if (page) {
+    for (var j = page.blocks.length - 1; j >= 0; j--) {
+      var b = page.blocks[j];
+      var snippet = String(b.text || "").replace(/\s+/g, " ").slice(0, 26);
+      html += '<button type="button" class="layerRow' + (j === layoutSelIdx ? " layerActive" : "") + '" data-idx="' + j + '">' +
+        (j + 1) + ". " + layoutEsc(b.kind === "box" ? tr("kindBox") : tr("kindText")) + " — " + layoutEsc(snippet || tr("emptyBlock")) + "</button>";
+    }
+  }
+  html += "</div>";
+  html += '<label class="fLabel" for="setLangSel">' + layoutEsc(tr("language")) + "</label>";
+  html += '<select class="fInput" id="setLangSel"><option value="en"' + (layoutLang() === "en" ? " selected" : "") + '>English</option><option value="es"' + (layoutLang() === "es" ? " selected" : "") + ">Español</option></select>";
+  html += '<button type="button" class="ghostBtn" id="panelHelpBtn">❓ ' + layoutEsc(tr("help")) + "</button>";
+  html += '<h2 class="secTitle">' + layoutEsc(tr("backupExport")) + " / " + layoutEsc(tr("backupImport")) + "</h2>";
+  html += '<button type="button" class="bigBtn" id="setExportBtn">' + layoutEsc(tr("backupExport")) + "</button>";
+  html += '<button type="button" class="ghostBtn" id="setImportBtn">' + layoutEsc(tr("backupImport")) + "</button>";
+  host.innerHTML = html;
+
+  document.getElementById("pageSel").addEventListener("change", function () {
+    layoutData.activePageId = this.value;
+    layoutSelIdx = 0;
+    layoutSaveNow(); layoutRenderAll();
+  });
+  document.getElementById("pageNewBtn").addEventListener("click", function () {
+    if (layoutData.pages.length >= LAYOUT_MAX_PAGES) { layoutToast(tr("pageCap")); return; }
+    layoutHideMenu();
+    layoutOpenTemplates();
+  });
+  document.getElementById("pageDelBtn").addEventListener("click", function () { layoutDeletePage(); });
+  document.getElementById("pageNameInput").addEventListener("input", function () {
+    var pg = layoutActivePage();
+    if (!pg) { return; }
+    pg.name = this.value.slice(0, 120);
+    layoutTouch(); layoutSaveNow();
+    var sel = document.getElementById("pageSel");
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === pg.id) { sel.options[i].textContent = pg.name || tr("untitled"); }
+    }
+  });
+  document.getElementById("pageBgSel").addEventListener("change", function () {
+    var pg = layoutActivePage();
+    if (!pg) { return; }
+    pg.bg = this.value;
+    layoutTouch(); layoutSaveNow(); layoutRenderAll();
+  });
+  document.getElementById("layerList").addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t.classList || !t.classList.contains("layerRow")) { return; }
+    layoutSelIdx = parseInt(t.getAttribute("data-idx"), 10) || 0;
+    layoutHideMenu();
+    layoutRenderAll();
+  });
+  document.getElementById("setLangSel").addEventListener("change", function () {
+    layoutData.lang = this.value === "es" ? "es" : "en";
+    layoutSaveNow(); layoutApplyLang(); layoutRenderAll();
+  });
+  document.getElementById("panelHelpBtn").addEventListener("click", function () {
+    layoutHideMenu();
+    var p = document.getElementById("helpPanel");
+    p.style.display = "block";
+    layoutRenderHelp();
+  });
+  document.getElementById("setExportBtn").addEventListener("click", function () { layoutExportBackup(); });
+  document.getElementById("setImportBtn").addEventListener("click", function () { document.getElementById("backupFile").click(); });
+}
+function layoutDeletePage() {
+  var page = layoutActivePage();
+  if (!page) { return; }
+  if (!layoutConfirm(tr("confirmDeletePage"))) { return; }
+  layoutData.pages = layoutData.pages.filter(function (p) { return p.id !== page.id; });
+  if (layoutData.pages.length === 0) {
+    var fresh = layoutDefaultData(layoutLang());
+    if (layoutData.lang) { fresh.lang = layoutData.lang; }
+    layoutData = fresh;
+  } else {
+    layoutData.activePageId = layoutData.pages[0].id;
+  }
+  layoutSelIdx = 0;
+  layoutSaveNow(); layoutRenderAll();
+}
+
+/* ---------- Template gallery (new flyer starts) ---------- */
+function layoutTplBlock(kind, x, y, w, h, textKey, scale, bold, align, ink, fill) {
+  return { kind: kind, x: x, y: y, w: w, h: h, text: tr(textKey), scale: scale, bold: bold, align: align, ink: ink, fill: fill };
+}
+function layoutTemplates() {
+  return [
+    { key: "blank", blocks: [] },
+    { key: "sale", blocks: [
+      layoutTplBlock("text", 10, 6, 80, 15, "saleHeadline", 4, true, "c", "#b3392e", "none"),
+      layoutTplBlock("box", 15, 26, 70, 11, "saleBanner", 2, true, "c", "#26221c", "#ffb347"),
+      layoutTplBlock("text", 10, 44, 80, 18, "saleDetail", 2, false, "c", "#26221c", "none")
+    ] },
+    { key: "yard", blocks: [
+      layoutTplBlock("text", 10, 6, 80, 15, "yardHeadline", 4, true, "c", "#2e7d32", "none"),
+      layoutTplBlock("box", 15, 26, 70, 11, "yardBanner", 2, true, "c", "#ffffff", "#2b4a6f"),
+      layoutTplBlock("text", 10, 44, 80, 18, "yardDetail", 2, false, "c", "#26221c", "none")
+    ] },
+    { key: "event", blocks: [
+      layoutTplBlock("text", 10, 6, 80, 15, "eventHeadline", 4, true, "c", "#2b4a6f", "none"),
+      layoutTplBlock("box", 15, 26, 70, 11, "eventBanner", 2, true, "c", "#26221c", "#ffb347"),
+      layoutTplBlock("text", 10, 44, 80, 18, "eventDetail", 2, false, "c", "#26221c", "none")
+    ] },
+    { key: "rent", blocks: [
+      layoutTplBlock("text", 10, 6, 80, 15, "rentHeadline", 4, true, "c", "#b3392e", "none"),
+      layoutTplBlock("text", 10, 26, 80, 16, "rentDetail", 3, false, "c", "#26221c", "none"),
+      layoutTplBlock("box", 15, 48, 70, 11, "rentBanner", 2, true, "c", "#ffffff", "#2e7d32")
+    ] },
+    { key: "lost", blocks: [
+      layoutTplBlock("text", 10, 6, 80, 15, "lostHeadline", 4, true, "c", "#26221c", "none"),
+      layoutTplBlock("text", 10, 26, 80, 20, "lostDetail", 2, false, "c", "#26221c", "none"),
+      layoutTplBlock("box", 15, 52, 70, 11, "lostBanner", 2, true, "c", "#26221c", "#ffb347")
+    ] }
+  ];
+}
+function layoutOpenTemplates() {
+  var grid = document.getElementById("tplGrid");
+  var templates = layoutTemplates();
+  var html = "";
+  for (var i = 0; i < templates.length; i++) {
+    var tpl = templates[i];
+    var stageHtml = "";
+    for (var j = 0; j < tpl.blocks.length; j++) {
+      var def = tpl.blocks[j];
+      var probe = { id: "tpl", kind: def.kind, x: def.x, y: def.y, w: def.w, h: def.h, text: def.text, scale: def.scale, bold: def.bold, align: def.align, ink: def.ink, fill: def.fill };
+      stageHtml += layoutBlockHtml(probe, -1, true);
+    }
+    html += '<button type="button" class="tplCard" data-tpl="' + tpl.key + '"><div class="tplStage">' + stageHtml + '</div><div class="tplName">' + layoutEsc(tr("tpl_" + tpl.key)) + "</div></button>";
+  }
+  grid.innerHTML = html;
+  document.getElementById("templateGallery").style.display = "block";
+}
+function layoutCloseTemplates() {
+  document.getElementById("templateGallery").style.display = "none";
+}
+function layoutCreateFromTemplate(key) {
+  var templates = layoutTemplates();
+  var chosen = null;
+  for (var i = 0; i < templates.length; i++) { if (templates[i].key === key) { chosen = templates[i]; } }
+  if (!chosen) { return; }
+  if (layoutData.pages.length >= LAYOUT_MAX_PAGES) { layoutToast(tr("pageCap")); return; }
+  var blocks = [];
+  for (var j = 0; j < chosen.blocks.length; j++) {
+    var def = chosen.blocks[j];
+    var blk = { id: layoutUid(), kind: def.kind, x: def.x, y: def.y, w: def.w, h: def.h, text: def.text, scale: def.scale, bold: def.bold, align: def.align, ink: def.ink, fill: def.fill };
+    layoutClampBlock(blk);
+    blocks.push(blk);
+  }
+  var id = layoutUid();
+  layoutData.pages.push({ id: id, name: key === "blank" ? "" : tr("tpl_" + key), createdAt: Date.now(), modifiedAt: Date.now(), size: "letter", bg: "#ffffff", blocks: blocks });
+  layoutData.activePageId = id;
+  layoutSelIdx = blocks.length ? 0 : -1;
+  layoutCloseTemplates();
+  layoutSaveNow(); layoutRenderAll();
+}
+function layoutRenderHelp() {
+  var host = document.getElementById("helpBody");
+  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + layoutEsc(tr("menuClose")) + '">&#10005;</button></div>';
+  html += '<h2 class="secTitle">' + layoutEsc(tr("helpTitle")) + '</h2>';
+  var topics = ["h1", "h2", "h3", "h4", "h5"];
+  for (var i = 0; i < topics.length; i++) {
+    html += '<div class="helpTopic"><h3>' + layoutEsc(tr(topics[i] + "t")) + '</h3><p>' + layoutEsc(tr(topics[i] + "b")) + '</p></div>';
+  }
+  host.innerHTML = html;
+  document.getElementById("helpCloseBtn").addEventListener("click", function () {
+    document.getElementById("helpPanel").style.display = "none";
+  });
+}
+function layoutColorOptions(selVal, includeNone) {
+  var html = "";
+  if (includeNone) { html += '<option value="none"' + (selVal === "none" ? " selected" : "") + '>' + layoutEsc(tr("fillNone")) + '</option>'; }
+  for (var i = 0; i < LAYOUT_COLORS.length; i++) {
+    html += '<option value="' + LAYOUT_COLORS[i] + '"' + (selVal === LAYOUT_COLORS[i] ? " selected" : "") + '>' + layoutEsc(layoutColorName(LAYOUT_COLORS[i])) + '</option>';
+  }
+  return html;
+}
+function layoutRenderForm() {
+  var host = document.getElementById("blockFormBody");
+  var b = layoutSelBlock();
+  if (!b) {
+    host.innerHTML = '<p class="helpTopic"><p>' + layoutEsc(tr("noBlock")) + "</p></p>";
+    return;
+  }
+  var html = "";
+  html += '<p class="fLabel" style="margin-top:0">' + layoutEsc(b.kind === "box" ? tr("kindBox") : tr("kindText")) + "</p>";
+  html += '<label class="fLabel" for="bfText">' + layoutEsc(tr("blockText")) + '</label>';
+  html += '<textarea class="fInput" id="bfText" maxlength="' + LAYOUT_MAX_TEXT + '">' + layoutEsc(b.text) + "</textarea>";
+  html += '<div class="btnRow"><div><label class="fLabel" for="bfScale">' + layoutEsc(tr("textSize")) + '</label><select class="fInput" id="bfScale">' +
+    [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (b.scale === n ? " selected" : "") + ">" + layoutEsc(tr("scale" + n)) + "</option>"; }).join("") + "</select></div>";
+  html += '<div><label class="fLabel" for="bfAlign">' + layoutEsc(tr("align")) + '</label><select class="fInput" id="bfAlign">' +
+    ["l", "c", "r"].map(function (a) { return '<option value="' + a + '"' + (b.align === a ? " selected" : "") + ">" + layoutEsc(tr("align_" + a)) + "</option>"; }).join("") + "</select></div></div>";
+  html += '<label class="checkRow"><input type="checkbox" id="bfBold"' + (b.bold ? " checked" : "") + "> " + layoutEsc(tr("bold")) + "</label>";
+  html += '<div class="btnRow"><div><label class="fLabel" for="bfInk">' + layoutEsc(tr("inkColor")) + '</label><select class="fInput" id="bfInk">' + layoutColorOptions(b.ink, false) + "</select></div>";
+  html += '<div><label class="fLabel" for="bfFill">' + layoutEsc(tr("fillColor")) + '</label><select class="fInput" id="bfFill">' + layoutColorOptions(b.fill, true) + "</select></div></div>";
+  html += '<div class="numGrid">' +
+    ["X", "Y", "W", "H"].map(function (k) {
+      var val = k === "X" ? b.x : (k === "Y" ? b.y : (k === "W" ? b.w : b.h));
+      return '<div class="numField"><label class="fLabel" for="bf' + k + '">' + layoutEsc(tr("pos" + k)) + '</label><input class="fInput" id="bf' + k + '" type="number" min="0" max="100" step="1" value="' + val + '"></div>';
+    }).join("") + "</div>";
+  html += '<div class="btnRow" style="margin-top:10px">' +
+    '<button type="button" class="ghostBtn" id="bfLayerUp">' + layoutEsc(tr("layerUp")) + "</button>" +
+    '<button type="button" class="ghostBtn" id="bfLayerDown">' + layoutEsc(tr("layerDown")) + "</button>" +
+    '<button type="button" class="ghostBtn" id="bfDup">' + layoutEsc(tr("blockDup")) + "</button>" +
+    '<button type="button" class="ghostBtn" id="bfDel">' + layoutEsc(tr("blockDelete")) + "</button></div>";
+  host.innerHTML = html;
+
+  document.getElementById("bfText").addEventListener("input", function () {
+    var blk = layoutSelBlock();
+    if (!blk) { return; }
+    blk.text = this.value.slice(0, LAYOUT_MAX_TEXT);
+    layoutTouch(); layoutSave(); layoutRenderStageOnly();
+  });
+  document.getElementById("bfScale").addEventListener("change", function () { layoutFormSet("scale", parseInt(this.value, 10) || 1); });
+  document.getElementById("bfAlign").addEventListener("change", function () { layoutFormSet("align", this.value); });
+  document.getElementById("bfBold").addEventListener("change", function () { layoutFormSet("bold", !!this.checked); });
+  document.getElementById("bfInk").addEventListener("change", function () { layoutFormSet("ink", this.value); });
+  document.getElementById("bfFill").addEventListener("change", function () { layoutFormSet("fill", this.value); });
+  var numKeys = ["X", "Y", "W", "H"];
+  for (var n = 0; n < numKeys.length; n++) {
+    (function (k) {
+      document.getElementById("bf" + k).addEventListener("change", function () {
+        var blk = layoutSelBlock();
+        if (!blk) { return; }
+        var v = parseFloat(this.value);
+        if (isNaN(v)) { layoutRenderForm(); return; }
+        if (k === "X") { blk.x = v; } else if (k === "Y") { blk.y = v; } else if (k === "W") { blk.w = v; } else { blk.h = v; }
+        layoutClampBlock(blk);
+        layoutTouch(); layoutSaveNow(); layoutRenderAll();
+      });
+    })(numKeys[n]);
+  }
+  document.getElementById("bfLayerUp").addEventListener("click", function () { layoutMoveLayer(1); });
+  document.getElementById("bfLayerDown").addEventListener("click", function () { layoutMoveLayer(-1); });
+  document.getElementById("bfDup").addEventListener("click", function () { layoutDuplicateBlock(); });
+  document.getElementById("bfDel").addEventListener("click", function () { layoutDeleteBlock(); });
+}
+function layoutFormSet(field, value) {
+  var blk = layoutSelBlock();
+  if (!blk) { return; }
+  blk[field] = value;
+  layoutTouch(); layoutSaveNow(); layoutRenderAll();
+}
+function layoutTouch() {
+  var page = layoutActivePage();
+  if (page) { page.modifiedAt = Date.now(); }
+}
+function layoutMoveLayer(delta) {
+  var page = layoutActivePage();
+  if (!page || layoutSelIdx < 0) { return; }
+  var target = layoutSelIdx + delta;
+  if (target < 0 || target >= page.blocks.length) { return; }
+  var tmp = page.blocks[target];
+  page.blocks[target] = page.blocks[layoutSelIdx];
+  page.blocks[layoutSelIdx] = tmp;
+  layoutSelIdx = target;
+  layoutTouch(); layoutSaveNow(); layoutRenderAll();
+}
+function layoutDuplicateBlock() {
+  var page = layoutActivePage();
+  var blk = layoutSelBlock();
+  if (!page || !blk) { return; }
+  if (page.blocks.length >= LAYOUT_MAX_BLOCKS) { layoutToast(tr("blockCap")); return; }
+  var copy = JSON.parse(JSON.stringify(blk));
+  copy.id = layoutUid();
+  copy.x = Math.min(95, copy.x + 3); copy.y = Math.min(95, copy.y + 3);
+  layoutClampBlock(copy);
+  page.blocks.splice(layoutSelIdx + 1, 0, copy);
+  layoutSelIdx = layoutSelIdx + 1;
+  layoutTouch(); layoutSaveNow(); layoutRenderAll();
+}
+function layoutDeleteBlock() {
+  var page = layoutActivePage();
+  if (!page || layoutSelIdx < 0) { return; }
+  if (!layoutConfirm(tr("confirmDeleteBlock"))) { return; }
+  page.blocks.splice(layoutSelIdx, 1);
+  if (layoutSelIdx >= page.blocks.length) { layoutSelIdx = page.blocks.length - 1; }
+  layoutTouch(); layoutSaveNow(); layoutRenderAll();
+}
+function layoutRenderStageOnly() {
+  var page = layoutActivePage();
+  var stage = document.getElementById("pageStage");
+  if (!page || !stage) { return; }
+  stage.innerHTML = layoutStageHtml(page);
+  document.getElementById("printArea").innerHTML = layoutPageHtml(page, "printPage");
+}
+function layoutRenderAll() {
+  layoutRenderPanel();
+  var page = layoutActivePage();
+  var sizeSel = document.getElementById("pageSizeSel");
+  sizeSel.value = page ? page.size : "letter";
+  var stage = document.getElementById("pageStage");
+  if (page) {
+    stage.className = "size_" + page.size;
+    stage.style.background = page.bg;
+    stage.innerHTML = layoutStageHtml(page);
+    document.getElementById("printArea").innerHTML = layoutPageHtml(page, "printPage");
+  }
+  layoutRenderForm();
+}
+
+/* ---------- Backup ---------- */
+function layoutExportBackup() {
+  var payload = JSON.stringify({ layoutBackup: 1, version: 1, exportedAt: new Date().toISOString(), data: layoutData }, null, 2);
+  layoutDownload("layout-backup.json", payload, "application/json");
+  layoutToast(tr("backupDone"));
+}
+function layoutImportBackup(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result || ""));
+      if (!parsed || parsed.layoutBackup !== 1 || !parsed.data || parsed.data.version !== 1 || !Array.isArray(parsed.data.pages) || parsed.data.pages.length === 0) {
+        layoutToast(tr("backupBad")); return;
+      }
+      layoutData = parsed.data;
+      if (!layoutActivePage()) { layoutData.activePageId = layoutData.pages[0].id; }
+      layoutSelIdx = 0;
+      layoutSaveNow(); layoutApplyLang(); layoutRenderAll();
+      layoutToast(tr("backupRestored"));
+    } catch (err) { layoutToast(tr("backupBad")); }
+  };
+  reader.onerror = function () { layoutToast(tr("backupBad")); };
+  reader.readAsText(file);
+}
+
+/* ---------- Wiring ---------- */
+function layoutInit() {
+  layoutLoad();
+  layoutApplyLang();
+  layoutRenderAll();
+
+  document.getElementById("langPickEn").addEventListener("click", function () { layoutData.lang = "en"; layoutSaveNow(); layoutApplyLang(); layoutRenderAll(); });
+  document.getElementById("langPickEs").addEventListener("click", function () { layoutData.lang = "es"; layoutSaveNow(); layoutApplyLang(); layoutRenderAll(); });
+  document.getElementById("menuBtn").addEventListener("click", function () {
+    if (document.getElementById("layoutMenu").classList.contains("hiddenMenu")) { layoutShowMenu(); } else { layoutHideMenu(); }
+  });
+  document.getElementById("menuCloseBtn").addEventListener("click", function () { layoutHideMenu(); });
+  document.getElementById("layoutMenuBackdrop").addEventListener("click", function () { layoutHideMenu(); });
+  document.getElementById("helpBtn").addEventListener("click", function () {
+    var p = document.getElementById("helpPanel");
+    var showing = p.style.display === "block";
+    p.style.display = showing ? "none" : "block";
+    if (!showing) { layoutRenderHelp(); }
+  });
+  document.getElementById("tplCloseBtn").addEventListener("click", function () { layoutCloseTemplates(); });
+  document.getElementById("tplGrid").addEventListener("click", function (ev) {
+    var t = ev.target;
+    while (t && !(t.classList && t.classList.contains("tplCard"))) { t = t.parentNode; }
+    if (t) { layoutCreateFromTemplate(t.getAttribute("data-tpl")); }
+  });
+  document.getElementById("pageSizeSel").addEventListener("change", function () {
+    var page = layoutActivePage();
+    if (!page) { return; }
+    page.size = this.value === "square" ? "square" : "letter";
+    layoutTouch(); layoutSaveNow(); layoutRenderAll();
+  });
+  document.getElementById("addTextBtn").addEventListener("click", function () { layoutAddBlock("text"); });
+  document.getElementById("addBoxBtn").addEventListener("click", function () { layoutAddBlock("box"); });
+
+  var stage = document.getElementById("pageStage");
+  stage.addEventListener("click", function (ev) {
+    var el = ev.target;
+    if (!el.classList || !el.classList.contains("pageBlock")) { return; }
+    layoutSelIdx = parseInt(el.getAttribute("data-idx"), 10) || 0;
+    layoutRenderAll();
+  });
+  stage.addEventListener("pointerdown", function (ev) {
+    var el = ev.target;
+    if (!el.classList || !el.classList.contains("pageBlock")) { return; }
+    var page = layoutActivePage();
+    var idx = parseInt(el.getAttribute("data-idx"), 10);
+    if (!page || !page.blocks[idx]) { return; }
+    layoutSelIdx = idx;
+    var rect = stage.getBoundingClientRect();
+    if (!rect || !rect.width) { return; } /* no layout engine (jsdom): drag is inert there, tap-select + the editor still work */
+    layoutDrag = { idx: idx, startX: ev.clientX, startY: ev.clientY, origX: page.blocks[idx].x, origY: page.blocks[idx].y, rectW: rect.width, rectH: rect.height, moved: false };
+  });
+  document.addEventListener("pointermove", function (ev) {
+    if (!layoutDrag) { return; }
+    var page = layoutActivePage();
+    if (!page || !page.blocks[layoutDrag.idx]) { layoutDrag = null; return; }
+    var dx = (ev.clientX - layoutDrag.startX) / layoutDrag.rectW * 100;
+    var dy = (ev.clientY - layoutDrag.startY) / layoutDrag.rectH * 100;
+    if (Math.abs(ev.clientX - layoutDrag.startX) + Math.abs(ev.clientY - layoutDrag.startY) > 3) { layoutDrag.moved = true; }
+    var blk = page.blocks[layoutDrag.idx];
+    blk.x = layoutDrag.origX + dx;
+    blk.y = layoutDrag.origY + dy;
+    layoutClampBlock(blk);
+    layoutRenderStageOnly();
+  });
+  document.addEventListener("pointerup", function () {
+    if (!layoutDrag) { return; }
+    var wasMoved = layoutDrag.moved;
+    layoutDrag = null;
+    if (wasMoved) { layoutTouch(); layoutSaveNow(); }
+    layoutRenderAll();
+  });
+  document.getElementById("expHtmlBtn").addEventListener("click", function () {
+    var page = layoutActivePage();
+    if (page) { layoutDownload(layoutSafeName(page.name) + ".html", layoutExportHtmlString(page), "text/html;charset=utf-8"); }
+  });
+  document.getElementById("printBtn").addEventListener("click", function () {
+    layoutRenderAll();
+    try { window.print(); } catch (err) { /* print area still rendered */ }
+  });
+  document.getElementById("backupFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (file) { layoutImportBackup(file); }
+  });
+}
+function layoutAddBlock(kind) {
+  var page = layoutActivePage();
+  if (!page) { return; }
+  if (page.blocks.length >= LAYOUT_MAX_BLOCKS) { layoutToast(tr("blockCap")); return; }
+  var blk;
+  if (kind === "box") {
+    blk = { id: layoutUid(), kind: "box", x: 15, y: 40, w: 70, h: 12, text: "", scale: 2, bold: true, align: "c", ink: "#26221c", fill: "#ffb347" };
+  } else {
+    blk = { id: layoutUid(), kind: "text", x: 10, y: 45, w: 80, h: 12, text: "", scale: 2, bold: false, align: "l", ink: "#26221c", fill: "none" };
+  }
+  page.blocks.push(blk);
+  layoutSelIdx = page.blocks.length - 1;
+  layoutTouch(); layoutSaveNow(); layoutRenderAll();
+}
+layoutInit();
+</script>
+</body>
+</html>

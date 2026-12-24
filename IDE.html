@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDE</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f3e8; color: #26221c; }
+  header.appBar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fffdf6; border-bottom: 1px solid #ddd5c3; position: sticky; top: 0; z-index: 20; }
+  .appTitle { font-size: 20px; font-weight: 700; flex: 1; }
+  .iconBtn { min-height: 44px; padding: 8px 13px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 10px; cursor: pointer; color: #26221c; }
+  .iconBtn:active { background: #e2efdb; }
+  main { max-width: 900px; margin: 0 auto; padding: 14px 12px 40px; }
+  .card { background: #fff; border: 1px solid #ddd5c3; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .fLabel { display: block; font-size: 13.5px; font-weight: 650; margin: 10px 0 5px; color: #4c463a; }
+  .fInput { width: 100%; min-height: 46px; padding: 9px 11px; font-size: 16px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 9px; background: #fff; color: #26221c; }
+  .bigBtn { display: block; width: 100%; min-height: 52px; margin: 8px 0; padding: 12px 14px; font-size: 16.5px; font-weight: 650; font-family: inherit; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; color: #fff; }
+  .ghostBtn { display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px; font-size: 15.5px; font-weight: 600; font-family: inherit; background: #fff; border: 2px solid #b9ae97; border-radius: 12px; cursor: pointer; color: #26221c; }
+  .btnRow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btnRow > * { flex: 1; min-width: 96px; }
+  .secTitle { font-size: 17px; font-weight: 700; margin: 6px 0 8px; }
+  .toastMsg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px); background: #26221c; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15.5px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 90; max-width: 92vw; text-align: center; }
+  .toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #langChooser { max-width: 900px; margin: 14px auto 0; padding: 0 12px; }
+  .docTools { display: flex; gap: 8px; align-items: stretch; }
+  .docTools select { flex: 1; }
+  .smallBtn { min-height: 46px; padding: 8px 12px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 9px; cursor: pointer; color: #26221c; white-space: nowrap; }
+  .smallBtn:active { background: #e2efdb; }
+  .smallBtn.dangerBtn { border-color: #b3392e; color: #b3392e; }
+  .kindChip { display: inline-block; background: #dcebd8; color: #24551f; border-radius: 999px; padding: 3px 11px; font-size: 13.5px; font-weight: 700; margin-left: 8px; }
+  .editorWrap { display: flex; border: 1.5px solid #b9ae97; border-radius: 10px; overflow: hidden; background: #1d2126; }
+  #ideGutter { margin: 0; padding: 12px 8px 12px 12px; text-align: right; color: #8a93a0; background: #1d2126; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.5; overflow: hidden; user-select: none; flex: none; }
+  #ideEditor { flex: 1; min-height: 320px; padding: 12px; border: 0; outline: none; resize: vertical; background: #1d2126; color: #f5efe0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.5; }
+  .statusLine { font-size: 14px; color: #4c463a; margin: 8px 2px 0; font-variant-numeric: tabular-nums; }
+  .checkRow { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 15.5px; font-weight: 600; }
+  .checkRow input { width: 24px; height: 24px; }
+  .helpTopic { margin-bottom: 14px; }
+  .helpTopic h3 { font-size: 16px; margin: 0 0 4px; }
+  .helpTopic p { font-size: 15px; line-height: 1.5; margin: 0; color: #3c382e; }
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff; }
+    header.appBar, main, #langChooser, .toastMsg { display: none !important; }
+    #printArea { display: block; }
+    #printArea pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; white-space: pre-wrap; word-break: break-word; }
+  }
+</style>
+</head>
+<body>
+<header class="appBar">
+  <div class="appTitle">IDE</div>
+  <button type="button" class="iconBtn" id="helpBtn"></button>
+  <button type="button" class="iconBtn" id="settingsBtn" aria-label="Settings">&#9881;</button>
+</header>
+
+<div id="langChooser" style="display:none">
+  <div class="card">
+    <p class="secTitle">Language / Idioma</p>
+    <div class="btnRow">
+      <button type="button" class="bigBtn" id="langPickEn">English</button>
+      <button type="button" class="bigBtn" id="langPickEs">Espa&ntilde;ol</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="settingsPanel" style="display:none"><div class="card"><div id="settingsBody"></div></div></section>
+  <section id="helpPanel" style="display:none"><div class="card"><div id="helpBody"></div></div></section>
+
+  <div class="card">
+    <label class="fLabel" for="fileSel" id="fileSelLabel"></label>
+    <div class="docTools">
+      <select class="fInput" id="fileSel"></select>
+      <button type="button" class="smallBtn" id="fileNewBtn"></button>
+      <button type="button" class="smallBtn dangerBtn" id="fileDelBtn"></button>
+    </div>
+    <label class="fLabel" for="fileNameInput" id="fileNameLabel"></label>
+    <input class="fInput" id="fileNameInput" type="text" maxlength="80">
+  </div>
+
+  <div class="card">
+    <div class="editorWrap">
+      <pre id="ideGutter" aria-hidden="true">1</pre>
+      <textarea id="ideEditor" spellcheck="false" wrap="off"></textarea>
+    </div>
+    <p class="statusLine" id="ideStatus"></p>
+    <label class="checkRow"><input type="checkbox" id="wrapChk"> <span id="wrapLabel"></span></label>
+    <div class="btnRow">
+      <button type="button" class="ghostBtn" id="fontMinusBtn">A−</button>
+      <button type="button" class="ghostBtn" id="fontPlusBtn">A+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="fLabel" for="findInput" id="findLabel"></label>
+    <input class="fInput" id="findInput" type="text">
+    <label class="fLabel" for="replaceInput" id="replaceLabel"></label>
+    <input class="fInput" id="replaceInput" type="text">
+    <p class="statusLine" id="findInfo"></p>
+    <div class="btnRow">
+      <button type="button" class="ghostBtn" id="replaceOneBtn"></button>
+      <button type="button" class="ghostBtn" id="replaceAllBtn"></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="btnRow">
+      <button type="button" class="ghostBtn" id="downloadBtn"></button>
+      <button type="button" class="ghostBtn" id="importBtn"></button>
+      <button type="button" class="ghostBtn" id="printBtn"></button>
+    </div>
+  </div>
+</main>
+
+<div id="printArea"><pre id="printPre"></pre></div>
+<div class="toastMsg" id="appToast"></div>
+<input type="file" id="importFile" accept=".txt,.html,.htm,.js,.css,.md,.json,text/plain" style="display:none">
+<input type="file" id="backupFile" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+/* ================= Basalt IDE v1 =================
+   Single-file plain code editor. Own store: ide_data_v1.
+   The editor stores code; it never runs it (no dynamic code
+   execution anywhere in this file — see IDE_SPEC.md §7.13).
+   No assistant character (Wicho, Dec 23): plain static Help only. */
+var IDE_LS_KEY = "ide_data_v1";
+var IDE_MAX_FILES = 30, IDE_MAX_CHARS = 200000, IDE_FONT_SIZES = [13, 15, 17];
+
+var I18N = {
+  en: {
+    help: "Help", settings: "Settings", language: "Language",
+    file: "File", newFile: "New", deleteFile: "Delete", fileName: "File name",
+    untitledFile: "untitled.txt",
+    confirmDeleteFile: "Delete this file for good?",
+    fileCap: "You have reached the limit of 30 files. Delete one first.",
+    wrap: "Wrap long lines",
+    find: "Find", replace: "Replace", replaceOne: "Replace", replaceAll: "Replace all",
+    matches: "{n} matches", noMatches: "No matches",
+    replacedAll: "Replaced {n}.",
+    lineCol: "Line {l}, Col {c}", chars: "characters", kindText: "text",
+    download: "Download file", importFile: "Import file", printFile: "Print",
+    imported: "Imported as a new file.",
+    importTooBig: "That file is bigger than the 200,000 character limit, so it was not imported. Nothing was changed.",
+    importBad: "That file could not be read as text.",
+    typeCap: "This file reached the 200,000 character limit.",
+    storageFull: "Storage is full. Export a backup copy soon.",
+    previewMode: "Preview mode — changes won't be saved here",
+    backupExport: "Save a backup copy", backupImport: "Restore from a backup",
+    backupDone: "Backup copy saved.", backupRestored: "Backup restored. Everything is back.",
+    backupBad: "That file is not a valid backup copy.",
+    downloadFailed: "The download could not start on this device.",
+    helpTitle: "How the IDE works",
+    h1t: "Files live here", h1b: "Your files live on this device, inside the IDE, in its own storage. They are copies you control: the IDE never reaches into Basalt's other apps or changes anything outside itself.",
+    h2t: "Editing", h2b: "The Tab key types two spaces and stays in the editor. The numbers at the left are line numbers. Find counts matches in the current file; Replace changes the next one after the cursor, Replace all changes every one.",
+    h3t: "Getting code in and out", h3b: "Download saves the current file under its real name, ready to use or ship. Import brings a text file in as a new file and never replaces one you have. A backup copy of everything is in Settings.",
+    h4t: "Saving", h4b: "The IDE saves by itself as you type. There is no account and nothing leaves the device unless you download or export it.",
+    h5t: "The honest limits", h5b: "No syntax coloring yet, and the IDE does not run or preview code: it is an editor, not an engine. Up to 30 files, 200,000 characters each. A file that is too big is refused whole, never cut in silence."
+  },
+  es: {
+    help: "Ayuda", settings: "Ajustes", language: "Idioma",
+    file: "Archivo", newFile: "Nuevo", deleteFile: "Borrar", fileName: "Nombre del archivo",
+    untitledFile: "sin-titulo.txt",
+    confirmDeleteFile: "¿Borrar este archivo para siempre?",
+    fileCap: "Llegaste al límite de 30 archivos. Borra uno primero.",
+    wrap: "Ajustar líneas largas",
+    find: "Buscar", replace: "Reemplazar", replaceOne: "Reemplazar", replaceAll: "Reemplazar todo",
+    matches: "{n} coincidencias", noMatches: "Sin coincidencias",
+    replacedAll: "Se reemplazaron {n}.",
+    lineCol: "Línea {l}, Columna {c}", chars: "caracteres", kindText: "texto",
+    download: "Descargar archivo", importFile: "Importar archivo", printFile: "Imprimir",
+    imported: "Importado como archivo nuevo.",
+    importTooBig: "Ese archivo supera el límite de 200,000 caracteres, así que no se importó. Nada cambió.",
+    importBad: "Ese archivo no se pudo leer como texto.",
+    typeCap: "Este archivo llegó al límite de 200,000 caracteres.",
+    storageFull: "El almacenamiento está lleno. Exporta una copia de respaldo pronto.",
+    previewMode: "Modo vista previa: los cambios no se guardarán aquí",
+    backupExport: "Guardar una copia de respaldo", backupImport: "Restaurar una copia",
+    backupDone: "Copia de respaldo guardada.", backupRestored: "Copia restaurada. Todo volvió.",
+    backupBad: "Ese archivo no es una copia válida.",
+    downloadFailed: "La descarga no pudo empezar en este dispositivo.",
+    helpTitle: "Cómo funciona el IDE",
+    h1t: "Los archivos viven aquí", h1b: "Tus archivos viven en este dispositivo, dentro del IDE, en su propio almacenamiento. Son copias que tú controlas: el IDE nunca se mete en las otras apps de Basalt ni cambia nada fuera de sí mismo.",
+    h2t: "Editar", h2b: "La tecla Tab escribe dos espacios y se queda en el editor. Los números a la izquierda son los números de línea. Buscar cuenta las coincidencias en el archivo actual; Reemplazar cambia la siguiente después del cursor, Reemplazar todo cambia todas.",
+    h3t: "Sacar y meter código", h3b: "Descargar guarda el archivo actual con su nombre real, listo para usar o enviar. Importar trae un archivo de texto como archivo nuevo y nunca reemplaza uno que tienes. Una copia de respaldo de todo está en Ajustes.",
+    h4t: "Guardado", h4b: "El IDE guarda solo mientras escribes. No hay cuenta y nada sale del dispositivo a menos que lo descargues o exportes.",
+    h5t: "Los límites honestos", h5b: "Sin colores de sintaxis todavía, y el IDE no ejecuta ni previsualiza código: es un editor, no un motor. Hasta 30 archivos, 200,000 caracteres cada uno. Un archivo demasiado grande se rechaza completo, nunca se corta en silencio."
+  }
+};
+
+var ideData = null;
+var ideSaveTimer = null;
+var ideLastQuotaToastAt = 0;
+var ideLastCapToastAt = 0;
+
+var IDE_HELLO = "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>Hello</title>\n</head>\n<body>\n<h1>Hello from your IDE</h1>\n<p>Edit this file, or make a new one.</p>\n</body>\n</html>\n";
+
+function ideUid() { return "f" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function ideLang() { return ideData && ideData.lang === "es" ? "es" : "en"; }
+function tr(key) { var d = I18N[ideLang()]; return d[key] !== undefined ? d[key] : (I18N.en[key] || key); }
+function ideEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function ideDefaultData() {
+  var fileId = ideUid();
+  return { version: 1, lang: null, activeFileId: fileId, wrap: false, fontStep: 1,
+    files: [ { id: fileId, name: "hello.html", createdAt: Date.now(), modifiedAt: Date.now(), content: IDE_HELLO } ] };
+}
+function ideInheritSuiteLang() {
+  try {
+    var raw = localStorage.getItem("suite_data_v1");
+    if (!raw) { return null; }
+    var s = JSON.parse(raw);
+    if (s && s.settings && (s.settings.lang === "en" || s.settings.lang === "es")) { return s.settings.lang; }
+  } catch (err) { /* read-only anyway */ }
+  return null;
+}
+function ideLoad() {
+  var loaded = null;
+  try {
+    var raw = localStorage.getItem(IDE_LS_KEY);
+    if (raw) { loaded = JSON.parse(raw); }
+  } catch (err) { loaded = null; }
+  if (!loaded || loaded.version !== 1 || !Array.isArray(loaded.files) || loaded.files.length === 0) {
+    ideData = ideDefaultData();
+  } else {
+    ideData = loaded;
+  }
+  if (typeof ideData.wrap !== "boolean") { ideData.wrap = false; }
+  if (typeof ideData.fontStep !== "number") { ideData.fontStep = 1; }
+  if (!ideData.lang) {
+    var inherited = ideInheritSuiteLang();
+    if (inherited) { ideData.lang = inherited; }
+  }
+  if (!ideActiveFile()) { ideData.activeFileId = ideData.files[0].id; }
+  ideSaveNow();
+}
+/* Storage fails two different ways and the message must not lie:
+   - unavailable: nothing can be written at all (e.g. the file is open
+     inside a sandboxed preview where localStorage is blocked). A probe
+     write tells this apart from a full store before any data exists.
+   - full: storage works, but a real save hit the quota. (Same fix as Sheets.) */
+var ideStorageState = null;
+var idePreviewToastShown = false;
+function ideProbeStorage() {
+  if (ideStorageState !== null) { return ideStorageState; }
+  try {
+    var probeKey = IDE_LS_KEY + "__probe";
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    ideStorageState = "ok";
+  } catch (err) { ideStorageState = "unavailable"; }
+  return ideStorageState;
+}
+function ideNoteStorageUnavailable() {
+  if (idePreviewToastShown) { return; }
+  idePreviewToastShown = true;
+  ideToast(tr("previewMode"));
+}
+function ideSaveNow() {
+  if (!ideData) { return; }
+  if (ideProbeStorage() === "unavailable") { ideNoteStorageUnavailable(); return; }
+  try {
+    localStorage.setItem(IDE_LS_KEY, JSON.stringify(ideData));
+  } catch (err) {
+    var now = Date.now();
+    if (now - ideLastQuotaToastAt > 4000) { ideLastQuotaToastAt = now; ideToast(tr("storageFull")); }
+  }
+}
+function ideSave() {
+  if (ideSaveTimer) { clearTimeout(ideSaveTimer); }
+  ideSaveTimer = setTimeout(ideSaveNow, 300);
+}
+function ideToast(msg) {
+  var t = document.getElementById("appToast");
+  t.textContent = msg;
+  t.classList.add("showToast");
+  setTimeout(function () { t.classList.remove("showToast"); }, 2600);
+}
+function ideConfirm(msg) {
+  try { return !!window.confirm(msg); } catch (err) { return false; }
+}
+function ideActiveFile() {
+  for (var i = 0; i < ideData.files.length; i++) {
+    if (ideData.files[i].id === ideData.activeFileId) { return ideData.files[i]; }
+  }
+  return null;
+}
+function ideKindOf(fileName) {
+  var m = String(fileName || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+  if (!m) { return "txt"; }
+  var ext = m[1];
+  if (ext === "html" || ext === "htm") { return "html"; }
+  if (ext === "js") { return "js"; }
+  if (ext === "css") { return "css"; }
+  if (ext === "md") { return "md"; }
+  if (ext === "json") { return "json"; }
+  return "txt";
+}
+function ideMimeOf(fileName) {
+  var kind = ideKindOf(fileName);
+  if (kind === "html") { return "text/html;charset=utf-8"; }
+  if (kind === "js") { return "text/javascript;charset=utf-8"; }
+  if (kind === "css") { return "text/css;charset=utf-8"; }
+  if (kind === "md") { return "text/markdown;charset=utf-8"; }
+  if (kind === "json") { return "application/json;charset=utf-8"; }
+  return "text/plain;charset=utf-8";
+}
+function ideDownload(fname, text, mime) {
+  try {
+    var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    var url = null;
+    if (typeof URL !== "undefined" && URL.createObjectURL) { url = URL.createObjectURL(blob); }
+    if (!url) { url = "data:" + (mime || "text/plain") + ";charset=utf-8," + encodeURIComponent(text); }
+    var a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (url.indexOf("blob:") === 0 && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+    }
+  } catch (err) { ideToast(tr("downloadFailed")); }
+}
+
+/* ---------- Find & replace ---------- */
+function ideCountOccurrences(haystack, needle) {
+  if (!needle) { return 0; }
+  var count = 0, pos = 0;
+  while (true) {
+    var found = haystack.indexOf(needle, pos);
+    if (found === -1) { break; }
+    count++;
+    pos = found + needle.length;
+  }
+  return count;
+}
+function ideRenderFindInfo() {
+  var file = ideActiveFile();
+  var needle = document.getElementById("findInput").value;
+  var info = document.getElementById("findInfo");
+  if (!file || !needle) { info.textContent = ""; return; }
+  var n = ideCountOccurrences(file.content, needle);
+  info.textContent = n === 0 ? tr("noMatches") : tr("matches").replace("{n}", String(n));
+}
+
+/* ---------- Rendering ---------- */
+function ideApplyLang() {
+  document.documentElement.setAttribute("lang", ideLang());
+  document.getElementById("helpBtn").textContent = "❓ " + tr("help");
+  document.getElementById("fileSelLabel").textContent = tr("file");
+  document.getElementById("fileNewBtn").textContent = tr("newFile");
+  document.getElementById("fileDelBtn").textContent = tr("deleteFile");
+  document.getElementById("fileNameLabel").textContent = tr("fileName");
+  document.getElementById("wrapLabel").textContent = tr("wrap");
+  document.getElementById("findLabel").textContent = tr("find");
+  document.getElementById("replaceLabel").textContent = tr("replace");
+  document.getElementById("replaceOneBtn").textContent = tr("replaceOne");
+  document.getElementById("replaceAllBtn").textContent = tr("replaceAll");
+  document.getElementById("downloadBtn").textContent = tr("download");
+  document.getElementById("importBtn").textContent = tr("importFile");
+  document.getElementById("printBtn").textContent = tr("printFile");
+  document.getElementById("langChooser").style.display = ideData.lang ? "none" : "block";
+}
+function ideRenderSettings() {
+  var host = document.getElementById("settingsBody");
+  var html = "";
+  html += '<label class="fLabel" for="setLangSel">' + ideEsc(tr("language")) + '</label>';
+  html += '<select class="fInput" id="setLangSel"><option value="en"' + (ideLang() === "en" ? " selected" : "") + '>English</option><option value="es"' + (ideLang() === "es" ? " selected" : "") + '>Español</option></select>';
+  html += '<h2 class="secTitle">' + ideEsc(tr("backupExport")) + ' / ' + ideEsc(tr("backupImport")) + '</h2>';
+  html += '<button type="button" class="bigBtn" id="setExportBtn">' + ideEsc(tr("backupExport")) + '</button>';
+  html += '<button type="button" class="ghostBtn" id="setImportBtn">' + ideEsc(tr("backupImport")) + '</button>';
+  host.innerHTML = html;
+  document.getElementById("setLangSel").addEventListener("change", function () {
+    ideData.lang = this.value === "es" ? "es" : "en";
+    ideSaveNow(); ideApplyLang(); ideRenderSettings(); ideRenderAll();
+  });
+  document.getElementById("setExportBtn").addEventListener("click", function () { ideExportBackup(); });
+  document.getElementById("setImportBtn").addEventListener("click", function () { document.getElementById("backupFile").click(); });
+}
+function ideRenderHelp() {
+  var host = document.getElementById("helpBody");
+  var html = '<h2 class="secTitle">' + ideEsc(tr("helpTitle")) + '</h2>';
+  var topics = ["h1", "h2", "h3", "h4", "h5"];
+  for (var i = 0; i < topics.length; i++) {
+    html += '<div class="helpTopic"><h3>' + ideEsc(tr(topics[i] + "t")) + '</h3><p>' + ideEsc(tr(topics[i] + "b")) + '</p></div>';
+  }
+  host.innerHTML = html;
+}
+function ideLineCol(text, pos) {
+  var upto = text.slice(0, pos);
+  var line = upto.split("\n").length;
+  var col = pos - upto.lastIndexOf("\n");
+  return { line: line, col: col };
+}
+function ideRenderEditor() {
+  var file = ideActiveFile();
+  var ta = document.getElementById("ideEditor");
+  var gutter = document.getElementById("ideGutter");
+  if (!file) { ta.value = ""; gutter.textContent = "1"; return; }
+  if (ta.value !== file.content) { ta.value = file.content; }
+  var lineCount = file.content.split("\n").length;
+  var nums = [];
+  for (var i = 1; i <= lineCount; i++) { nums.push(i); }
+  gutter.textContent = nums.join("\n");
+  var size = IDE_FONT_SIZES[Math.max(0, Math.min(2, ideData.fontStep))];
+  ta.style.fontSize = size + "px";
+  gutter.style.fontSize = size + "px";
+  ta.wrap = ideData.wrap ? "soft" : "off";
+  ta.style.whiteSpace = ideData.wrap ? "pre-wrap" : "pre";
+  document.getElementById("wrapChk").checked = !!ideData.wrap;
+  ideRenderStatus();
+  document.getElementById("printPre").textContent = file.content;
+}
+function ideRenderStatus() {
+  var file = ideActiveFile();
+  var statusEl = document.getElementById("ideStatus");
+  if (!file) { statusEl.textContent = ""; return; }
+  var ta = document.getElementById("ideEditor");
+  var pos = typeof ta.selectionStart === "number" ? ta.selectionStart : 0;
+  var lc = ideLineCol(file.content, pos);
+  statusEl.textContent = tr("lineCol").replace("{l}", String(lc.line)).replace("{c}", String(lc.col)) +
+    " · " + file.content.length + " " + tr("chars");
+}
+function ideRenderAll() {
+  var sel = document.getElementById("fileSel");
+  var html = "";
+  for (var i = 0; i < ideData.files.length; i++) {
+    var f = ideData.files[i];
+    html += '<option value="' + ideEsc(f.id) + '"' + (f.id === ideData.activeFileId ? " selected" : "") + '>' + ideEsc(f.name) + '</option>';
+  }
+  sel.innerHTML = html;
+  var file = ideActiveFile();
+  var nameInput = document.getElementById("fileNameInput");
+  nameInput.value = file ? file.name : "";
+  var label = document.getElementById("fileNameLabel");
+  label.innerHTML = ideEsc(tr("fileName")) + (file ? '<span class="kindChip">' + ideEsc(ideKindOf(file.name)) + "</span>" : "");
+  ideRenderEditor();
+  ideRenderFindInfo();
+}
+
+/* ---------- Backup ---------- */
+function ideExportBackup() {
+  var payload = JSON.stringify({ ideBackup: 1, version: 1, exportedAt: new Date().toISOString(), data: ideData }, null, 2);
+  ideDownload("ide-backup.json", payload, "application/json");
+  ideToast(tr("backupDone"));
+}
+function ideImportBackup(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result || ""));
+      if (!parsed || parsed.ideBackup !== 1 || !parsed.data || parsed.data.version !== 1 || !Array.isArray(parsed.data.files) || parsed.data.files.length === 0) {
+        ideToast(tr("backupBad")); return;
+      }
+      ideData = parsed.data;
+      if (typeof ideData.wrap !== "boolean") { ideData.wrap = false; }
+      if (typeof ideData.fontStep !== "number") { ideData.fontStep = 1; }
+      if (!ideActiveFile()) { ideData.activeFileId = ideData.files[0].id; }
+      ideSaveNow(); ideApplyLang(); ideRenderAll();
+      ideToast(tr("backupRestored"));
+    } catch (err) { ideToast(tr("backupBad")); }
+  };
+  reader.onerror = function () { ideToast(tr("backupBad")); };
+  reader.readAsText(file);
+}
+
+/* ---------- Wiring ---------- */
+function ideInit() {
+  ideLoad();
+  ideApplyLang();
+  ideRenderAll();
+
+  document.getElementById("langPickEn").addEventListener("click", function () { ideData.lang = "en"; ideSaveNow(); ideApplyLang(); ideRenderAll(); });
+  document.getElementById("langPickEs").addEventListener("click", function () { ideData.lang = "es"; ideSaveNow(); ideApplyLang(); ideRenderAll(); });
+  document.getElementById("settingsBtn").addEventListener("click", function () {
+    var p = document.getElementById("settingsPanel");
+    var showing = p.style.display === "block";
+    p.style.display = showing ? "none" : "block";
+    if (!showing) { ideRenderSettings(); }
+  });
+  document.getElementById("helpBtn").addEventListener("click", function () {
+    var p = document.getElementById("helpPanel");
+    var showing = p.style.display === "block";
+    p.style.display = showing ? "none" : "block";
+    if (!showing) { ideRenderHelp(); }
+  });
+  document.getElementById("fileSel").addEventListener("change", function () {
+    ideData.activeFileId = this.value;
+    ideSaveNow(); ideRenderAll();
+  });
+  document.getElementById("fileNewBtn").addEventListener("click", function () {
+    if (ideData.files.length >= IDE_MAX_FILES) { ideToast(tr("fileCap")); return; }
+    var id = ideUid();
+    ideData.files.push({ id: id, name: tr("untitledFile"), createdAt: Date.now(), modifiedAt: Date.now(), content: "" });
+    ideData.activeFileId = id;
+    ideSaveNow(); ideRenderAll();
+  });
+  document.getElementById("fileDelBtn").addEventListener("click", function () {
+    var file = ideActiveFile();
+    if (!file) { return; }
+    if (!ideConfirm(tr("confirmDeleteFile"))) { return; }
+    ideData.files = ideData.files.filter(function (f) { return f.id !== file.id; });
+    if (ideData.files.length === 0) {
+      var fresh = ideDefaultData();
+      if (ideData.lang) { fresh.lang = ideData.lang; }
+      ideData = fresh;
+    } else {
+      ideData.activeFileId = ideData.files[0].id;
+    }
+    ideSaveNow(); ideRenderAll();
+  });
+  document.getElementById("fileNameInput").addEventListener("input", function () {
+    var file = ideActiveFile();
+    if (!file) { return; }
+    file.name = this.value.slice(0, 80);
+    file.modifiedAt = Date.now();
+    ideSave();
+    var sel = document.getElementById("fileSel");
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === file.id) { sel.options[i].textContent = file.name; }
+    }
+    ideRenderAllSoft();
+  });
+
+  var ta = document.getElementById("ideEditor");
+  ta.addEventListener("input", function () {
+    var file = ideActiveFile();
+    if (!file) { return; }
+    var v = ta.value;
+    if (v.length > IDE_MAX_CHARS) {
+      v = v.slice(0, IDE_MAX_CHARS);
+      ta.value = v;
+      var now = Date.now();
+      if (now - ideLastCapToastAt > 4000) { ideLastCapToastAt = now; ideToast(tr("typeCap")); }
+    }
+    file.content = v;
+    file.modifiedAt = Date.now();
+    ideSave();
+    ideRenderEditor();
+    ideRenderFindInfo();
+  });
+  ta.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Tab") { return; }
+    ev.preventDefault();
+    var file = ideActiveFile();
+    if (!file) { return; }
+    var s = typeof ta.selectionStart === "number" ? ta.selectionStart : ta.value.length;
+    var e = typeof ta.selectionEnd === "number" ? ta.selectionEnd : s;
+    ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + 2;
+    file.content = ta.value;
+    file.modifiedAt = Date.now();
+    ideSave();
+    ideRenderEditor();
+  });
+  ta.addEventListener("keyup", function () { ideRenderStatus(); });
+  ta.addEventListener("click", function () { ideRenderStatus(); });
+  ta.addEventListener("scroll", function () {
+    document.getElementById("ideGutter").scrollTop = ta.scrollTop;
+  });
+  document.getElementById("wrapChk").addEventListener("change", function () {
+    ideData.wrap = !!this.checked;
+    ideSaveNow(); ideRenderEditor();
+  });
+  document.getElementById("fontMinusBtn").addEventListener("click", function () {
+    ideData.fontStep = Math.max(0, ideData.fontStep - 1);
+    ideSaveNow(); ideRenderEditor();
+  });
+  document.getElementById("fontPlusBtn").addEventListener("click", function () {
+    ideData.fontStep = Math.min(2, ideData.fontStep + 1);
+    ideSaveNow(); ideRenderEditor();
+  });
+  document.getElementById("findInput").addEventListener("input", function () { ideRenderFindInfo(); });
+  document.getElementById("replaceOneBtn").addEventListener("click", function () {
+    var file = ideActiveFile();
+    var needle = document.getElementById("findInput").value;
+    var replacement = document.getElementById("replaceInput").value;
+    if (!file || !needle) { return; }
+    var from = typeof ta.selectionStart === "number" ? ta.selectionStart : 0;
+    var at = file.content.indexOf(needle, from);
+    if (at === -1) { at = file.content.indexOf(needle); }
+    if (at === -1) { ideRenderFindInfo(); return; }
+    file.content = file.content.slice(0, at) + replacement + file.content.slice(at + needle.length);
+    file.modifiedAt = Date.now();
+    ideSaveNow(); ideRenderAll();
+    ta.selectionStart = ta.selectionEnd = at + replacement.length;
+    ideRenderStatus();
+  });
+  document.getElementById("replaceAllBtn").addEventListener("click", function () {
+    var file = ideActiveFile();
+    var needle = document.getElementById("findInput").value;
+    var replacement = document.getElementById("replaceInput").value;
+    if (!file || !needle) { return; }
+    var n = ideCountOccurrences(file.content, needle);
+    if (n === 0) { ideRenderFindInfo(); return; }
+    file.content = file.content.split(needle).join(replacement);
+    file.modifiedAt = Date.now();
+    ideSaveNow(); ideRenderAll();
+    ideToast(tr("replacedAll").replace("{n}", String(n)));
+  });
+  document.getElementById("downloadBtn").addEventListener("click", function () {
+    var file = ideActiveFile();
+    if (file) { ideDownload(file.name || "untitled.txt", file.content, ideMimeOf(file.name)); }
+  });
+  document.getElementById("importBtn").addEventListener("click", function () { document.getElementById("importFile").click(); });
+  document.getElementById("importFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) { return; }
+    if (ideData.files.length >= IDE_MAX_FILES) { ideToast(tr("fileCap")); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || "");
+      if (text.length > IDE_MAX_CHARS) { ideToast(tr("importTooBig")); return; }
+      var id = ideUid();
+      ideData.files.push({ id: id, name: String(file.name || "imported.txt").slice(0, 80), createdAt: Date.now(), modifiedAt: Date.now(), content: text });
+      ideData.activeFileId = id;
+      ideSaveNow(); ideRenderAll();
+      ideToast(tr("imported"));
+    };
+    reader.onerror = function () { ideToast(tr("importBad")); };
+    reader.readAsText(file);
+  });
+  document.getElementById("backupFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (file) { ideImportBackup(file); }
+  });
+  document.getElementById("printBtn").addEventListener("click", function () {
+    ideRenderEditor();
+    try { window.print(); } catch (err) { /* print area still rendered */ }
+  });
+}
+/* Refresh the kind chip after a rename without rebuilding the editor. */
+function ideRenderAllSoft() {
+  var file = ideActiveFile();
+  if (!file) { return; }
+  var label = document.getElementById("fileNameLabel");
+  label.innerHTML = ideEsc(tr("fileName")) + '<span class="kindChip">' + ideEsc(ideKindOf(file.name)) + "</span>";
+}
+ideInit();
+</script>
+</body>
+</html>

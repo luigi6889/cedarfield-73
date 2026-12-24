@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f7f3e8; color: #26221c; }
+  header.appBar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fffdf6; border-bottom: 1px solid #ddd5c3; position: sticky; top: 0; z-index: 20; }
+  .appTitle { font-size: 20px; font-weight: 700; flex: none; }
+  .docTitleBar { flex: 1; min-width: 0; border: none; border-bottom: 2px solid transparent; background: transparent; font-size: 16.5px; font-weight: 600; font-family: inherit; color: #26221c; padding: 8px 4px; }
+  .docTitleBar:focus { outline: none; border-bottom-color: #2e7d32; }
+  .iconBtn { min-height: 44px; padding: 8px 13px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 10px; cursor: pointer; color: #26221c; flex: none; }
+  .iconBtn:active { background: #e2efdb; }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 12px 110px; }
+  .card { background: #fff; border: 1px solid #ddd5c3; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .fLabel { display: block; font-size: 13.5px; font-weight: 650; margin: 10px 0 5px; color: #4c463a; }
+  .fInput { width: 100%; min-height: 46px; padding: 9px 11px; font-size: 16px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 9px; background: #fff; color: #26221c; }
+  .bigBtn { display: block; width: 100%; min-height: 52px; margin: 8px 0; padding: 12px 14px; font-size: 16.5px; font-weight: 650; font-family: inherit; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; color: #fff; }
+  .ghostBtn { display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 14px; font-size: 15.5px; font-weight: 600; font-family: inherit; background: #fff; border: 2px solid #b9ae97; border-radius: 12px; cursor: pointer; color: #26221c; }
+  .btnRow { display: flex; gap: 8px; }
+  .btnRow > * { flex: 1; }
+  .secTitle { font-size: 17px; font-weight: 700; margin: 6px 0 8px; }
+  .toastMsg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px); background: #26221c; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15.5px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 400; max-width: 92vw; text-align: center; }
+  .toastMsg.showToast { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #langChooser { max-width: 820px; margin: 14px auto 0; padding: 0 12px; }
+  .docTools { display: flex; gap: 8px; align-items: stretch; }
+  .docTools select { flex: 1; }
+  .smallBtn { min-height: 46px; padding: 8px 12px; font-size: 15px; font-family: inherit; background: #fff; border: 1.5px solid #b9ae97; border-radius: 9px; cursor: pointer; color: #26221c; white-space: nowrap; }
+  .smallBtn:active { background: #e2efdb; }
+  .smallBtn.dangerBtn { border-color: #b3392e; color: #b3392e; }
+  .miniBtn { min-width: 44px; min-height: 44px; font-size: 16px; font-family: inherit; background: #f2eee1; border: 1.5px solid #cfc4ab; border-radius: 8px; cursor: pointer; color: #26221c; }
+  .miniBtn:active { background: #e2efdb; }
+  .miniBtn.dangerBtn { color: #b3392e; border-color: #d8a49e; }
+  .statsLine { font-size: 14px; color: #4c463a; margin: 4px 2px 10px; }
+  .helpTopic { margin-bottom: 14px; }
+  .helpTopic h3 { font-size: 16px; margin: 0 0 4px; }
+  .helpTopic p { font-size: 15px; line-height: 1.5; margin: 0; color: #3c382e; }
+
+  /* ---------- The page is the screen ---------- */
+  #docPage { background: #fff; border: 1px solid #e0d8c4; border-radius: 6px; box-shadow: 0 1px 6px rgba(60,50,20,.10); padding: 34px 30px 46px; min-height: 55vh; cursor: text; }
+  @media (max-width: 640px) { #docPage { padding: 24px 18px 38px; } }
+  .pageBlock { padding: 1px 0; margin: 0 0 7px; cursor: text; border-radius: 3px; font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .pageBlock.st_h1 { font-size: 26px; font-weight: 750; line-height: 1.3; margin: 12px 0 9px; }
+  .pageBlock.st_h2 { font-size: 20.5px; font-weight: 700; line-height: 1.35; margin: 9px 0 7px; }
+  .pageBlock.st_li { padding-left: 26px; position: relative; }
+  .pageBlock.st_li::before { content: "•"; position: absolute; left: 8px; }
+  .pageBlock.al_c { text-align: center; }
+  .pageBlock.al_r { text-align: right; }
+  .blockPh { color: #a89d83; }
+  textarea.pageEdit { display: block; width: 100%; border: none; outline: none; resize: none; overflow: hidden; background: rgba(46,125,50,.05); border-radius: 3px; padding: 1px 0; margin: 0 0 7px; font-family: inherit; color: #26221c; font-size: 16.5px; line-height: 1.55; }
+  textarea.pageEdit.st_h1 { font-size: 26px; font-weight: 750; line-height: 1.3; margin: 12px 0 9px; }
+  textarea.pageEdit.st_h2 { font-size: 20.5px; font-weight: 700; line-height: 1.35; margin: 9px 0 7px; }
+  textarea.pageEdit.st_li { padding-left: 26px; }
+  textarea.pageEdit.al_c { text-align: center; }
+  textarea.pageEdit.al_r { text-align: right; }
+  .addParaBtn { display: block; margin: 12px auto 0; min-height: 44px; padding: 8px 18px; font-size: 15px; font-weight: 600; font-family: inherit; background: transparent; border: none; cursor: pointer; color: #2e7d32; }
+
+  /* ---------- Formatting bar (while editing) ---------- */
+  #fmtBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; background: #fffdf6; border-top: 1.5px solid #ddd5c3; padding: 8px 10px; display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #fmtBar.showBar { display: flex; }
+  #fmtBar select { min-height: 44px; font-size: 15px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 8px; background: #fff; padding: 6px; }
+  #fmtBar .spacer { flex: 1; }
+
+  /* ---------- Slide-over panel (same pattern as Sheets) ---------- */
+  #docMenuBackdrop { position: fixed; inset: 0; z-index: 255; background: rgba(30,28,20,.45); }
+  #docMenuBackdrop.hiddenMenu { display: none; }
+  #docMenu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 260; width: 320px; max-width: 85vw; background: #fff; box-shadow: -6px 0 24px rgba(40,35,20,.28); display: flex; flex-direction: column; overflow-y: auto; transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
+  #docMenu.hiddenMenu { transform: translateX(106%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
+  .menuHead { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 8px 10px; border-bottom: 2px solid #2e7d32; background: #f8f5ee; }
+  .menuCloseBtn { min-width: 44px; min-height: 44px; font-size: 18px; font-weight: 700; background: #fff; color: #33302a; border: 1.5px solid #cfc4ab; border-radius: 9px; cursor: pointer; }
+  .menuCloseBtn:active { filter: brightness(.93); }
+  #panelBody { padding: 6px 14px 20px; }
+
+  /* ---------- Help overlay ---------- */
+  #helpPanel { position: fixed; inset: 0; z-index: 300; background: #f7f3e8; overflow-y: auto; padding: 16px 12px 40px; }
+  #helpPanel .card { max-width: 760px; margin: 0 auto; }
+
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff; }
+    header.appBar, main, #langChooser, #fmtBar, #docMenu, #docMenuBackdrop, #helpPanel, .toastMsg { display: none !important; }
+    #printArea { display: block; font-size: 14.5px; color: #000; padding: 12px; }
+    #printArea h1 { font-size: 24px; } #printArea h2 { font-size: 19px; }
+    #printArea p { line-height: 1.5; margin: 0 0 10px; }
+    #printArea ul { margin: 0 0 10px; }
+  }
+</style>
+</head>
+<body>
+<header class="appBar">
+  <div class="appTitle">Docs</div>
+  <input class="docTitleBar" id="docTitleInput" type="text" maxlength="120">
+  <button type="button" class="iconBtn" id="helpBtn"></button>
+  <button type="button" class="iconBtn" id="menuBtn" aria-label="Menu">&#8226;&#8226;&#8226;</button>
+</header>
+
+<div id="langChooser" style="display:none">
+  <div class="card">
+    <p class="secTitle" id="langChooserTitle">Language / Idioma</p>
+    <div class="btnRow">
+      <button type="button" class="bigBtn" id="langPickEn">English</button>
+      <button type="button" class="bigBtn" id="langPickEs">Espa&ntilde;ol</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div id="docPage">
+    <div id="blockList"></div>
+  </div>
+  <button type="button" class="addParaBtn" id="blockAddBtn"></button>
+</main>
+
+<div id="fmtBar">
+  <select id="fmtStyleSel" aria-label="style"></select>
+  <select id="fmtAlignSel" aria-label="align"></select>
+  <button type="button" class="miniBtn" id="fmtUpBtn" aria-label="Move up">&#8593;</button>
+  <button type="button" class="miniBtn" id="fmtDownBtn" aria-label="Move down">&#8595;</button>
+  <button type="button" class="miniBtn" id="fmtAddBtn" aria-label="Add below">&#65291;</button>
+  <button type="button" class="miniBtn dangerBtn" id="fmtDelBtn" aria-label="Delete block">&#128465;</button>
+  <span class="spacer"></span>
+  <button type="button" class="smallBtn" id="fmtDoneBtn"></button>
+</div>
+
+<div id="docMenuBackdrop" class="hiddenMenu"></div>
+<aside id="docMenu" class="hiddenMenu">
+  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;</button></div>
+  <div id="panelBody"></div>
+</aside>
+
+<section id="helpPanel" style="display:none"><div class="card"><div id="helpBody"></div></div></section>
+
+<div id="printArea"></div>
+<div class="toastMsg" id="appToast"></div>
+<input type="file" id="importFile" accept=".txt,text/plain" style="display:none">
+<input type="file" id="backupFile" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+/* ================= Basalt Docs v2 =================
+   Single-file word processor. Own store: docs_data_v1 (format unchanged).
+   The page is the screen: blocks flow on one clean page, tap to edit in
+   place, formatting bar while editing, management in a slide-over panel.
+   No assistant character (Wicho, Dec 23): plain static Help only. */
+var DOCS_LS_KEY = "docs_data_v1";
+var DOCS_MAX_DOCS = 50, DOCS_MAX_BLOCKS = 1000, DOCS_MAX_BLOCK_CHARS = 20000;
+
+var I18N = {
+  en: {
+    help: "Help", settings: "Settings", language: "Language", menu: "Menu", menuClose: "Close", done: "Done",
+    document: "Document", newDoc: "New", deleteDoc: "Delete", docTitle: "Title",
+    untitled: "Untitled document", addBlock: "Add paragraph",
+    style_p: "Normal", style_h1: "Heading 1", style_h2: "Heading 2", style_li: "Bullet",
+    align_l: "Left", align_c: "Center", align_r: "Right",
+    blockUp: "Move up", blockDown: "Move down", blockAddBelow: "Add below", blockDelete: "Delete block",
+    blockPh: "Write here...",
+    words: "words", chars: "characters",
+    expTxt: "Export .txt", expHtml: "Export .html", impTxt: "Import .txt", printDoc: "Print",
+    confirmDeleteDoc: "Delete this document for good?",
+    confirmDeleteBlock: "Delete this paragraph?",
+    docCap: "You have reached the limit of 50 documents. Delete one first.",
+    blockCap: "You have reached the limit of 1,000 paragraphs in one document.",
+    imported: "Imported as a new document.",
+    importTruncated: "The file was longer than the limits, so the import was shortened.",
+    importBad: "That file could not be read as text.",
+    storageFull: "Storage is full. Export a backup copy soon.",
+    previewMode: "Preview mode — changes won't be saved here",
+    backupExport: "Save a backup copy", backupImport: "Restore from a backup",
+    backupDone: "Backup copy saved.", backupRestored: "Backup restored. Everything is back.",
+    backupBad: "That file is not a valid backup copy.",
+    downloadFailed: "The download could not start on this device.",
+    helpTitle: "How Docs works",
+    h1t: "Paragraphs and styles", h1b: "Tap a paragraph to write in it, right on the page. While you write, a bar at the bottom holds the paragraph's style (Normal, Heading 1, Heading 2, Bullet), its alignment, and arrows to move it up or down. Enter starts a new paragraph.",
+    h2t: "Saving", h2b: "Docs saves by itself as you write. Everything lives on this device, inside Docs. There is no account and nothing leaves the device unless you export it.",
+    h3t: "Printing and sending a document out", h3b: "Print gives you a clean copy with none of the buttons. Export .txt makes a plain text file any program can open. Export .html makes one file that keeps the headings and bullets, and Word and Google Docs can open it.",
+    h4t: "Bringing writing in", h4b: "Import .txt turns a plain text file into a new document. Blank lines separate paragraphs, and lines that start with a bullet become Bullet paragraphs. Importing never replaces a document you already have.",
+    h5t: "The honest limits", h5b: "Formatting is per paragraph: there is no bold inside a sentence, and no pictures yet. Docs does not read or write .docx files; .txt and .html are the way in and out. Up to 50 documents, 1,000 paragraphs each."
+  },
+  es: {
+    help: "Ayuda", settings: "Ajustes", language: "Idioma", menu: "Menú", menuClose: "Cerrar", done: "Listo",
+    document: "Documento", newDoc: "Nuevo", deleteDoc: "Borrar", docTitle: "Título",
+    untitled: "Documento sin título", addBlock: "Agregar párrafo",
+    style_p: "Normal", style_h1: "Título 1", style_h2: "Título 2", style_li: "Viñeta",
+    align_l: "Izquierda", align_c: "Centro", align_r: "Derecha",
+    blockUp: "Subir", blockDown: "Bajar", blockAddBelow: "Agregar abajo", blockDelete: "Borrar párrafo",
+    blockPh: "Escribe aquí...",
+    words: "palabras", chars: "caracteres",
+    expTxt: "Exportar .txt", expHtml: "Exportar .html", impTxt: "Importar .txt", printDoc: "Imprimir",
+    confirmDeleteDoc: "¿Borrar este documento para siempre?",
+    confirmDeleteBlock: "¿Borrar este párrafo?",
+    docCap: "Llegaste al límite de 50 documentos. Borra uno primero.",
+    blockCap: "Llegaste al límite de 1,000 párrafos en un documento.",
+    imported: "Importado como documento nuevo.",
+    importTruncated: "El archivo era más largo que los límites, así que la importación se acortó.",
+    importBad: "Ese archivo no se pudo leer como texto.",
+    storageFull: "El almacenamiento está lleno. Exporta una copia de respaldo pronto.",
+    previewMode: "Modo vista previa: los cambios no se guardarán aquí",
+    backupExport: "Guardar una copia de respaldo", backupImport: "Restaurar una copia",
+    backupDone: "Copia de respaldo guardada.", backupRestored: "Copia restaurada. Todo volvió.",
+    backupBad: "Ese archivo no es una copia válida.",
+    downloadFailed: "La descarga no pudo empezar en este dispositivo.",
+    helpTitle: "Cómo funciona Docs",
+    h1t: "Párrafos y estilos", h1b: "Toca un párrafo para escribir en él, directo en la página. Mientras escribes, una barra abajo tiene el estilo del párrafo (Normal, Título 1, Título 2, Viñeta), su alineación, y flechas para subirlo o bajarlo. Enter empieza un párrafo nuevo.",
+    h2t: "Guardado", h2b: "Docs guarda solo mientras escribes. Todo vive en este dispositivo, dentro de Docs. No hay cuenta y nada sale del dispositivo a menos que lo exportes.",
+    h3t: "Imprimir y enviar un documento", h3b: "Imprimir te da una copia limpia, sin botones. Exportar .txt crea un archivo de texto plano que abre cualquier programa. Exportar .html crea un archivo que conserva encabezados y viñetas, y Word y Google Docs lo pueden abrir.",
+    h4t: "Traer texto de afuera", h4b: "Importar .txt convierte un archivo de texto plano en un documento nuevo. Las líneas en blanco separan párrafos, y las líneas que empiezan con viñeta se vuelven párrafos de Viñeta. Importar nunca reemplaza un documento que ya tienes.",
+    h5t: "Los límites honestos", h5b: "El formato es por párrafo: no hay negritas dentro de una oración, ni imágenes todavía. Docs no lee ni escribe archivos .docx; .txt y .html son la entrada y la salida. Hasta 50 documentos, 1,000 párrafos cada uno."
+  }
+};
+
+var docsData = null;
+var docsSaveTimer = null;
+var docsLastQuotaToastAt = 0;
+var docsEditingIdx = -1;
+
+function docsUid() { return "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function docsLang() { return docsData && docsData.lang === "es" ? "es" : "en"; }
+function tr(key) { var d = I18N[docsLang()]; return d[key] !== undefined ? d[key] : (I18N.en[key] || key); }
+function docsEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function docsDefaultData() {
+  var docId = docsUid();
+  return { version: 1, lang: null, activeDocId: docId,
+    documents: [ { id: docId, title: "", createdAt: Date.now(), modifiedAt: Date.now(),
+      blocks: [ { style: "p", align: "l", text: "" } ] } ] };
+}
+function docsInheritSuiteLang() {
+  try {
+    var raw = localStorage.getItem("suite_data_v1");
+    if (!raw) { return null; }
+    var s = JSON.parse(raw);
+    if (s && s.settings && (s.settings.lang === "en" || s.settings.lang === "es")) { return s.settings.lang; }
+  } catch (err) { /* suite store unreadable: ignore, read-only anyway */ }
+  return null;
+}
+function docsLoad() {
+  var loaded = null;
+  try {
+    var raw = localStorage.getItem(DOCS_LS_KEY);
+    if (raw) { loaded = JSON.parse(raw); }
+  } catch (err) { loaded = null; }
+  if (!loaded || loaded.version !== 1 || !Array.isArray(loaded.documents) || loaded.documents.length === 0) {
+    docsData = docsDefaultData();
+  } else {
+    docsData = loaded;
+  }
+  if (!docsData.lang) {
+    var inherited = docsInheritSuiteLang();
+    if (inherited) { docsData.lang = inherited; }
+  }
+  if (!docsActiveDoc()) { docsData.activeDocId = docsData.documents[0].id; }
+  docsSaveNow();
+}
+/* Storage fails two different ways and the message must not lie:
+   - unavailable: nothing can be written at all (e.g. the file is open
+     inside a sandboxed preview where localStorage is blocked). A probe
+     write tells this apart from a full store before any data exists.
+   - full: storage works, but a real save hit the quota. (Same fix as Sheets.) */
+var docsStorageState = null;
+var docsPreviewToastShown = false;
+function docsProbeStorage() {
+  if (docsStorageState !== null) { return docsStorageState; }
+  try {
+    var probeKey = DOCS_LS_KEY + "__probe";
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    docsStorageState = "ok";
+  } catch (err) { docsStorageState = "unavailable"; }
+  return docsStorageState;
+}
+function docsNoteStorageUnavailable() {
+  if (docsPreviewToastShown) { return; }
+  docsPreviewToastShown = true;
+  docsToast(tr("previewMode"));
+}
+function docsSaveNow() {
+  if (!docsData) { return; }
+  if (docsProbeStorage() === "unavailable") { docsNoteStorageUnavailable(); return; }
+  try {
+    localStorage.setItem(DOCS_LS_KEY, JSON.stringify(docsData));
+  } catch (err) {
+    var now = Date.now();
+    if (now - docsLastQuotaToastAt > 4000) { docsLastQuotaToastAt = now; docsToast(tr("storageFull")); }
+  }
+}
+function docsSave() {
+  if (docsSaveTimer) { clearTimeout(docsSaveTimer); }
+  docsSaveTimer = setTimeout(docsSaveNow, 300);
+}
+function docsToast(msg) {
+  var t = document.getElementById("appToast");
+  t.textContent = msg;
+  t.classList.add("showToast");
+  setTimeout(function () { t.classList.remove("showToast"); }, 2600);
+}
+function docsConfirm(msg) {
+  try { return !!window.confirm(msg); } catch (err) { return false; }
+}
+function docsActiveDoc() {
+  for (var i = 0; i < docsData.documents.length; i++) {
+    if (docsData.documents[i].id === docsData.activeDocId) { return docsData.documents[i]; }
+  }
+  return null;
+}
+function docsTouch(doc) { doc.modifiedAt = Date.now(); }
+
+/* ---------- Downloads / files ---------- */
+function docsDownload(fname, text, mime) {
+  try {
+    var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    var url = null;
+    if (typeof URL !== "undefined" && URL.createObjectURL) { url = URL.createObjectURL(blob); }
+    if (!url) { url = "data:" + (mime || "text/plain") + ";charset=utf-8," + encodeURIComponent(text); }
+    var a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (url.indexOf("blob:") === 0 && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 600);
+    }
+  } catch (err) { docsToast(tr("downloadFailed")); }
+}
+function docsSafeName(title) {
+  var s = String(title || "").trim().replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").slice(0, 60);
+  return s || tr("untitled");
+}
+
+/* ---------- Export builders ---------- */
+function docsExportTxtString(doc) {
+  var parts = [];
+  for (var i = 0; i < doc.blocks.length; i++) {
+    var b = doc.blocks[i];
+    parts.push(b.style === "li" ? "• " + b.text : b.text);
+  }
+  return parts.join("\n\n") + "\n";
+}
+function docsBlockHtml(b) {
+  var t = docsEsc(b.text).replace(/\n/g, "<br>");
+  var alignAttr = b.align === "c" ? ' style="text-align:center"' : (b.align === "r" ? ' style="text-align:right"' : "");
+  if (b.style === "h1") { return "<h1" + alignAttr + ">" + t + "</h1>"; }
+  if (b.style === "h2") { return "<h2" + alignAttr + ">" + t + "</h2>"; }
+  if (b.style === "li") { return "<ul><li" + alignAttr + ">" + t + "</li></ul>"; }
+  return "<p" + alignAttr + ">" + t + "</p>";
+}
+function docsExportHtmlString(doc) {
+  var body = "";
+  for (var i = 0; i < doc.blocks.length; i++) { body += docsBlockHtml(doc.blocks[i]) + "\n"; }
+  return "<!DOCTYPE html>\n<html lang=\"" + docsLang() + "\"><head><meta charset=\"utf-8\"><title>" +
+    docsEsc(doc.title || tr("untitled")) + "</title></head><body>\n" + body + "</body></html>\n";
+}
+function docsPrintHtml(doc) {
+  var body = "";
+  for (var i = 0; i < doc.blocks.length; i++) { body += docsBlockHtml(doc.blocks[i]) + "\n"; }
+  return body;
+}
+
+/* ---------- Import ---------- */
+function docsParseTxt(text) {
+  var lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+  var blocks = [], para = [], truncated = false;
+  function flushPara() {
+    if (para.length) {
+      blocks.push({ style: "p", align: "l", text: para.join(" ") });
+      para = [];
+    }
+  }
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (/^\s*$/.test(line)) { flushPara(); continue; }
+    var m = line.match(/^\s*(?:•|-)\s+(.*)$/);
+    if (m) { flushPara(); blocks.push({ style: "li", align: "l", text: m[1] }); }
+    else { para.push(line.trim()); }
+  }
+  flushPara();
+  if (blocks.length === 0) { blocks.push({ style: "p", align: "l", text: "" }); }
+  for (var j = 0; j < blocks.length; j++) {
+    if (blocks[j].text.length > DOCS_MAX_BLOCK_CHARS) { blocks[j].text = blocks[j].text.slice(0, DOCS_MAX_BLOCK_CHARS); truncated = true; }
+  }
+  if (blocks.length > DOCS_MAX_BLOCKS) { blocks = blocks.slice(0, DOCS_MAX_BLOCKS); truncated = true; }
+  return { blocks: blocks, truncated: truncated };
+}
+
+/* ---------- Panel (slide-over) ---------- */
+function docsShowMenu() {
+  document.getElementById("docMenu").classList.remove("hiddenMenu");
+  document.getElementById("docMenuBackdrop").classList.remove("hiddenMenu");
+}
+function docsHideMenu() {
+  document.getElementById("docMenu").classList.add("hiddenMenu");
+  document.getElementById("docMenuBackdrop").classList.add("hiddenMenu");
+}
+function docsRenderPanel() {
+  var host = document.getElementById("panelBody");
+  var html = "";
+  html += '<label class="fLabel" for="docSel">' + docsEsc(tr("document")) + '</label>';
+  html += '<div class="docTools"><select class="fInput" id="docSel">';
+  for (var i = 0; i < docsData.documents.length; i++) {
+    var d = docsData.documents[i];
+    html += '<option value="' + docsEsc(d.id) + '"' + (d.id === docsData.activeDocId ? " selected" : "") + ">" + docsEsc(d.title || tr("untitled")) + "</option>";
+  }
+  html += "</select>";
+  html += '<button type="button" class="smallBtn" id="docNewBtn">' + docsEsc(tr("newDoc")) + "</button>";
+  html += '<button type="button" class="smallBtn dangerBtn" id="docDelBtn">' + docsEsc(tr("deleteDoc")) + "</button></div>";
+  html += '<p class="statsLine" id="docStats"></p>';
+  html += '<label class="fLabel" for="setLangSel">' + docsEsc(tr("language")) + "</label>";
+  html += '<select class="fInput" id="setLangSel"><option value="en"' + (docsLang() === "en" ? " selected" : "") + '>English</option><option value="es"' + (docsLang() === "es" ? " selected" : "") + ">Español</option></select>";
+  html += '<h2 class="secTitle">' + docsEsc(tr("expTxt")) + " / " + docsEsc(tr("expHtml")) + "</h2>";
+  html += '<button type="button" class="ghostBtn" id="expTxtBtn">' + docsEsc(tr("expTxt")) + "</button>";
+  html += '<button type="button" class="ghostBtn" id="expHtmlBtn">' + docsEsc(tr("expHtml")) + "</button>";
+  html += '<button type="button" class="ghostBtn" id="impTxtBtn">' + docsEsc(tr("impTxt")) + "</button>";
+  html += '<button type="button" class="ghostBtn" id="printBtn">' + docsEsc(tr("printDoc")) + "</button>";
+  html += '<h2 class="secTitle">' + docsEsc(tr("backupExport")) + " / " + docsEsc(tr("backupImport")) + "</h2>";
+  html += '<button type="button" class="bigBtn" id="setExportBtn">' + docsEsc(tr("backupExport")) + "</button>";
+  html += '<button type="button" class="ghostBtn" id="setImportBtn">' + docsEsc(tr("backupImport")) + "</button>";
+  host.innerHTML = html;
+
+  document.getElementById("docSel").addEventListener("change", function () {
+    docsData.activeDocId = this.value;
+    docsEditingIdx = -1;
+    docsSaveNow(); docsRenderAll();
+  });
+  document.getElementById("docNewBtn").addEventListener("click", function () { docsNewDoc(); });
+  document.getElementById("docDelBtn").addEventListener("click", function () { docsDeleteDoc(); });
+  document.getElementById("setLangSel").addEventListener("change", function () {
+    docsData.lang = this.value === "es" ? "es" : "en";
+    docsSaveNow(); docsApplyLang(); docsRenderAll();
+  });
+  document.getElementById("expTxtBtn").addEventListener("click", function () {
+    var doc = docsActiveDoc();
+    if (doc) { docsDownload(docsSafeName(doc.title) + ".txt", docsExportTxtString(doc), "text/plain;charset=utf-8"); }
+  });
+  document.getElementById("expHtmlBtn").addEventListener("click", function () {
+    var doc = docsActiveDoc();
+    if (doc) { docsDownload(docsSafeName(doc.title) + ".html", docsExportHtmlString(doc), "text/html;charset=utf-8"); }
+  });
+  document.getElementById("impTxtBtn").addEventListener("click", function () { document.getElementById("importFile").click(); });
+  document.getElementById("printBtn").addEventListener("click", function () {
+    docsRenderPrint();
+    try { window.print(); } catch (err) { /* jsdom / blocked: print area is still rendered */ }
+  });
+  document.getElementById("setExportBtn").addEventListener("click", function () { docsExportBackup(); });
+  document.getElementById("setImportBtn").addEventListener("click", function () { document.getElementById("backupFile").click(); });
+  docsRenderStats();
+}
+function docsNewDoc() {
+  if (docsData.documents.length >= DOCS_MAX_DOCS) { docsToast(tr("docCap")); return; }
+  var id = docsUid();
+  docsData.documents.push({ id: id, title: "", createdAt: Date.now(), modifiedAt: Date.now(), blocks: [ { style: "p", align: "l", text: "" } ] });
+  docsData.activeDocId = id;
+  docsEditingIdx = -1;
+  docsSaveNow(); docsRenderAll();
+}
+function docsDeleteDoc() {
+  var doc = docsActiveDoc();
+  if (!doc) { return; }
+  if (!docsConfirm(tr("confirmDeleteDoc"))) { return; }
+  docsData.documents = docsData.documents.filter(function (d) { return d.id !== doc.id; });
+  if (docsData.documents.length === 0) {
+    var fresh = docsDefaultData();
+    if (docsData.lang) { fresh.lang = docsData.lang; }
+    docsData = fresh;
+  } else {
+    docsData.activeDocId = docsData.documents[0].id;
+  }
+  docsEditingIdx = -1;
+  docsSaveNow(); docsRenderAll();
+}
+
+/* ---------- Rendering ---------- */
+function docsApplyLang() {
+  document.documentElement.setAttribute("lang", docsLang());
+  document.getElementById("helpBtn").textContent = "❓ " + tr("help");
+  document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
+  document.getElementById("menuCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  document.getElementById("docTitleInput").setAttribute("placeholder", tr("untitled"));
+  document.getElementById("blockAddBtn").textContent = "+ " + tr("addBlock");
+  document.getElementById("fmtDoneBtn").textContent = tr("done");
+  var chooser = document.getElementById("langChooser");
+  chooser.style.display = docsData.lang ? "none" : "block";
+  docsRenderPanel();
+}
+function docsRenderHelp() {
+  var host = document.getElementById("helpBody");
+  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + docsEsc(tr("menuClose")) + '">&#10005;</button></div>';
+  html += '<h2 class="secTitle">' + docsEsc(tr("helpTitle")) + "</h2>";
+  var topics = ["h1", "h2", "h3", "h4", "h5"];
+  for (var i = 0; i < topics.length; i++) {
+    html += '<div class="helpTopic"><h3>' + docsEsc(tr(topics[i] + "t")) + "</h3><p>" + docsEsc(tr(topics[i] + "b")) + "</p></div>";
+  }
+  host.innerHTML = html;
+  document.getElementById("helpCloseBtn").addEventListener("click", function () {
+    document.getElementById("helpPanel").style.display = "none";
+  });
+}
+function docsSyncTitle() {
+  var doc = docsActiveDoc();
+  document.getElementById("docTitleInput").value = doc ? (doc.title || "") : "";
+}
+function docsRenderBlocks() {
+  var doc = docsActiveDoc();
+  var host = document.getElementById("blockList");
+  if (!doc) { host.innerHTML = ""; docsSyncFmtBar(); return; }
+  if (docsEditingIdx >= doc.blocks.length) { docsEditingIdx = -1; }
+  var html = "";
+  for (var i = 0; i < doc.blocks.length; i++) {
+    var b = doc.blocks[i];
+    if (i === docsEditingIdx) {
+      html += '<textarea class="pageEdit st_' + b.style + " al_" + b.align + '" data-idx="' + i + '" placeholder="' + docsEsc(tr("blockPh")) + '">' + docsEsc(b.text) + "</textarea>";
+    } else if (b.text === "") {
+      html += '<div class="pageBlock st_' + b.style + " al_" + b.align + '" data-idx="' + i + '"><span class="blockPh">' + docsEsc(tr("blockPh")) + "</span></div>";
+    } else {
+      html += '<div class="pageBlock st_' + b.style + " al_" + b.align + '" data-idx="' + i + '">' + docsEsc(b.text).replace(/\n/g, "<br>") + "</div>";
+    }
+  }
+  host.innerHTML = html;
+  if (docsEditingIdx >= 0) {
+    var ta = host.querySelector("textarea.pageEdit");
+    if (ta) {
+      var lines = String(ta.value).split("\n").length;
+      var rows = Math.max(2, Math.min(14, lines + Math.ceil(ta.value.length / 70)));
+      ta.setAttribute("rows", String(rows));
+      try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (err) { /* focus is best-effort */ }
+    }
+  }
+  docsSyncFmtBar();
+}
+function docsSyncFmtBar() {
+  var bar = document.getElementById("fmtBar");
+  var doc = docsActiveDoc();
+  var b = doc && docsEditingIdx >= 0 ? doc.blocks[docsEditingIdx] : null;
+  if (!b) { bar.classList.remove("showBar"); return; }
+  bar.classList.add("showBar");
+  var styleSel = document.getElementById("fmtStyleSel");
+  var styles = ["p", "h1", "h2", "li"];
+  var html = "";
+  for (var s = 0; s < styles.length; s++) {
+    html += '<option value="' + styles[s] + '"' + (b.style === styles[s] ? " selected" : "") + ">" + docsEsc(tr("style_" + styles[s])) + "</option>";
+  }
+  styleSel.innerHTML = html;
+  var alignSel = document.getElementById("fmtAlignSel");
+  var aligns = ["l", "c", "r"];
+  var ahtml = "";
+  for (var a = 0; a < aligns.length; a++) {
+    ahtml += '<option value="' + aligns[a] + '"' + (b.align === aligns[a] ? " selected" : "") + ">" + docsEsc(tr("align_" + aligns[a])) + "</option>";
+  }
+  alignSel.innerHTML = ahtml;
+  document.getElementById("fmtUpBtn").setAttribute("aria-label", tr("blockUp"));
+  document.getElementById("fmtDownBtn").setAttribute("aria-label", tr("blockDown"));
+  document.getElementById("fmtAddBtn").setAttribute("aria-label", tr("blockAddBelow"));
+  document.getElementById("fmtDelBtn").setAttribute("aria-label", tr("blockDelete"));
+}
+function docsRenderStats() {
+  var host = document.getElementById("docStats");
+  if (!host) { return; }
+  var doc = docsActiveDoc();
+  var words = 0, chars = 0;
+  if (doc) {
+    for (var i = 0; i < doc.blocks.length; i++) {
+      var t = doc.blocks[i].text;
+      chars += t.length;
+      var m = t.match(/\S+/g);
+      if (m) { words += m.length; }
+    }
+  }
+  host.textContent = words + " " + tr("words") + " · " + chars + " " + tr("chars");
+}
+function docsRenderPrint() {
+  var doc = docsActiveDoc();
+  document.getElementById("printArea").innerHTML = doc ? docsPrintHtml(doc) : "";
+}
+function docsRenderAll() {
+  docsRenderPanel();
+  docsSyncTitle();
+  docsRenderBlocks();
+  docsRenderStats();
+  docsRenderPrint();
+}
+
+/* ---------- Editing on the page ---------- */
+function docsStartEdit(idx) {
+  var doc = docsActiveDoc();
+  if (!doc || !doc.blocks[idx]) { return; }
+  docsEditingIdx = idx;
+  docsRenderBlocks();
+}
+function docsFinishEdit() {
+  if (docsEditingIdx < 0) { return; }
+  docsEditingIdx = -1;
+  docsSaveNow();
+  docsRenderBlocks();
+  docsRenderPrint();
+}
+function docsInsertBlockBelow(idx) {
+  var doc = docsActiveDoc();
+  if (!doc) { return; }
+  if (doc.blocks.length >= DOCS_MAX_BLOCKS) { docsToast(tr("blockCap")); return; }
+  var style = doc.blocks[idx] && doc.blocks[idx].style === "li" ? "li" : "p";
+  doc.blocks.splice(idx + 1, 0, { style: style, align: "l", text: "" });
+  docsTouch(doc);
+  docsEditingIdx = idx + 1;
+  docsSaveNow(); docsRenderBlocks(); docsRenderStats(); docsRenderPrint();
+}
+function docsMoveEditing(delta) {
+  var doc = docsActiveDoc();
+  if (!doc || docsEditingIdx < 0) { return; }
+  var target = docsEditingIdx + delta;
+  if (target < 0 || target >= doc.blocks.length) { return; }
+  var tmp = doc.blocks[target];
+  doc.blocks[target] = doc.blocks[docsEditingIdx];
+  doc.blocks[docsEditingIdx] = tmp;
+  docsEditingIdx = target;
+  docsTouch(doc); docsSaveNow(); docsRenderBlocks(); docsRenderPrint();
+}
+function docsDeleteEditing() {
+  var doc = docsActiveDoc();
+  if (!doc || docsEditingIdx < 0) { return; }
+  if (!docsConfirm(tr("confirmDeleteBlock"))) { return; }
+  doc.blocks.splice(docsEditingIdx, 1);
+  if (doc.blocks.length === 0) { doc.blocks.push({ style: "p", align: "l", text: "" }); }
+  docsEditingIdx = -1;
+  docsTouch(doc); docsSaveNow(); docsRenderBlocks(); docsRenderStats(); docsRenderPrint();
+}
+function docsBlockElFromTarget(target) {
+  var el = target;
+  while (el && el !== document.getElementById("blockList")) {
+    if (el.classList && el.classList.contains("pageBlock")) { return el; }
+    el = el.parentNode;
+  }
+  return null;
+}
+
+/* ---------- Backup ---------- */
+function docsExportBackup() {
+  var payload = JSON.stringify({ docsBackup: 1, version: 1, exportedAt: new Date().toISOString(), data: docsData }, null, 2);
+  docsDownload("docs-backup.json", payload, "application/json");
+  docsToast(tr("backupDone"));
+}
+function docsImportBackup(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result || ""));
+      if (!parsed || parsed.docsBackup !== 1 || !parsed.data || parsed.data.version !== 1 || !Array.isArray(parsed.data.documents) || parsed.data.documents.length === 0) {
+        docsToast(tr("backupBad")); return;
+      }
+      docsData = parsed.data;
+      if (!docsActiveDoc()) { docsData.activeDocId = docsData.documents[0].id; }
+      docsEditingIdx = -1;
+      docsSaveNow(); docsApplyLang(); docsRenderAll();
+      docsToast(tr("backupRestored"));
+    } catch (err) { docsToast(tr("backupBad")); }
+  };
+  reader.onerror = function () { docsToast(tr("backupBad")); };
+  reader.readAsText(file);
+}
+
+/* ---------- Wiring ---------- */
+function docsInit() {
+  docsLoad();
+  docsApplyLang();
+  docsRenderAll();
+
+  document.getElementById("langPickEn").addEventListener("click", function () { docsData.lang = "en"; docsSaveNow(); docsApplyLang(); docsRenderAll(); });
+  document.getElementById("langPickEs").addEventListener("click", function () { docsData.lang = "es"; docsSaveNow(); docsApplyLang(); docsRenderAll(); });
+  document.getElementById("menuBtn").addEventListener("click", function () {
+    if (document.getElementById("docMenu").classList.contains("hiddenMenu")) { docsShowMenu(); } else { docsHideMenu(); }
+  });
+  document.getElementById("menuCloseBtn").addEventListener("click", function () { docsHideMenu(); });
+  document.getElementById("docMenuBackdrop").addEventListener("click", function () { docsHideMenu(); });
+  document.getElementById("helpBtn").addEventListener("click", function () {
+    var p = document.getElementById("helpPanel");
+    var showing = p.style.display === "block";
+    p.style.display = showing ? "none" : "block";
+    if (!showing) { docsRenderHelp(); }
+  });
+  document.getElementById("docTitleInput").addEventListener("input", function () {
+    var doc = docsActiveDoc();
+    if (!doc) { return; }
+    doc.title = this.value.slice(0, 120);
+    docsTouch(doc); docsSaveNow();
+    var sel = document.getElementById("docSel");
+    if (sel) {
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === doc.id) { sel.options[i].textContent = doc.title || tr("untitled"); }
+      }
+    }
+  });
+
+  var blockList = document.getElementById("blockList");
+  blockList.addEventListener("click", function (ev) {
+    var el = docsBlockElFromTarget(ev.target);
+    if (!el) { return; }
+    docsStartEdit(parseInt(el.getAttribute("data-idx"), 10) || 0);
+  });
+  blockList.addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (!el.classList || !el.classList.contains("pageEdit")) { return; }
+    var doc = docsActiveDoc();
+    var idx = parseInt(el.getAttribute("data-idx"), 10);
+    if (!doc || !doc.blocks[idx]) { return; }
+    doc.blocks[idx].text = el.value.slice(0, DOCS_MAX_BLOCK_CHARS);
+    docsTouch(doc); docsSaveNow(); docsRenderStats(); docsRenderPrint();
+  });
+  blockList.addEventListener("keydown", function (ev) {
+    var el = ev.target;
+    if (!el.classList || !el.classList.contains("pageEdit")) { return; }
+    if (ev.key !== "Enter" || ev.shiftKey) { return; }
+    if (ev.preventDefault) { ev.preventDefault(); }
+    var idx = parseInt(el.getAttribute("data-idx"), 10);
+    if (!isNaN(idx)) { docsInsertBlockBelow(idx); }
+  });
+  document.getElementById("docPage").addEventListener("click", function (ev) {
+    if (ev.target !== this && ev.target !== blockList) { return; }
+    var doc = docsActiveDoc();
+    if (!doc || doc.blocks.length === 0) { return; }
+    var last = doc.blocks.length - 1;
+    if (doc.blocks[last].text === "") { docsStartEdit(last); }
+    else { docsInsertBlockBelow(last); }
+  });
+  document.getElementById("blockAddBtn").addEventListener("click", function () {
+    var doc = docsActiveDoc();
+    if (!doc) { return; }
+    if (doc.blocks.length >= DOCS_MAX_BLOCKS) { docsToast(tr("blockCap")); return; }
+    doc.blocks.push({ style: "p", align: "l", text: "" });
+    docsTouch(doc);
+    docsEditingIdx = doc.blocks.length - 1;
+    docsSaveNow(); docsRenderBlocks(); docsRenderStats(); docsRenderPrint();
+  });
+
+  var fmtBar = document.getElementById("fmtBar");
+  fmtBar.addEventListener("mousedown", function (ev) { if (ev.preventDefault) { ev.preventDefault(); } });
+  document.getElementById("fmtStyleSel").addEventListener("change", function () {
+    var doc = docsActiveDoc();
+    if (!doc || docsEditingIdx < 0 || !doc.blocks[docsEditingIdx]) { return; }
+    doc.blocks[docsEditingIdx].style = this.value;
+    docsTouch(doc); docsSaveNow(); docsRenderBlocks(); docsRenderPrint();
+  });
+  document.getElementById("fmtAlignSel").addEventListener("change", function () {
+    var doc = docsActiveDoc();
+    if (!doc || docsEditingIdx < 0 || !doc.blocks[docsEditingIdx]) { return; }
+    doc.blocks[docsEditingIdx].align = this.value;
+    docsTouch(doc); docsSaveNow(); docsRenderBlocks(); docsRenderPrint();
+  });
+  document.getElementById("fmtUpBtn").addEventListener("click", function () { docsMoveEditing(-1); });
+  document.getElementById("fmtDownBtn").addEventListener("click", function () { docsMoveEditing(1); });
+  document.getElementById("fmtAddBtn").addEventListener("click", function () { if (docsEditingIdx >= 0) { docsInsertBlockBelow(docsEditingIdx); } });
+  document.getElementById("fmtDelBtn").addEventListener("click", function () { docsDeleteEditing(); });
+  document.getElementById("fmtDoneBtn").addEventListener("click", function () { docsFinishEdit(); });
+
+  document.getElementById("importFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) { return; }
+    if (docsData.documents.length >= DOCS_MAX_DOCS) { docsToast(tr("docCap")); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = docsParseTxt(String(reader.result || ""));
+      var id = docsUid();
+      var title = String(file.name || "").replace(/\.txt$/i, "").slice(0, 120);
+      docsData.documents.push({ id: id, title: title, createdAt: Date.now(), modifiedAt: Date.now(), blocks: parsed.blocks });
+      docsData.activeDocId = id;
+      docsEditingIdx = -1;
+      docsSaveNow(); docsRenderAll();
+      docsToast(parsed.truncated ? tr("importTruncated") : tr("imported"));
+    };
+    reader.onerror = function () { docsToast(tr("importBad")); };
+    reader.readAsText(file);
+  });
+  document.getElementById("backupFile").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (file) { docsImportBackup(file); }
+  });
+}
+docsInit();
+</script>
+</body>
+</html>
