@@ -55,12 +55,26 @@
   textarea.pageEdit.st_li { padding-left: 26px; }
   textarea.pageEdit.al_c { text-align: center; }
   textarea.pageEdit.al_r { text-align: right; }
+  /* ---------- Form blocks: fill-in lines, notes boxes, choices, page break ---------- */
+  .fldLabel { font-weight: 650; }
+  .pageBlock.st_field { display: flex; align-items: baseline; gap: 9px; }
+  .fldInput { flex: 1; min-width: 0; border: none; border-bottom: 1.5px solid #b9ae97; background: transparent; font: inherit; color: #26221c; padding: 1px 2px; border-radius: 0; }
+  .fldInput:focus { outline: none; border-bottom-color: #2e7d32; }
+  .fldArea { display: block; width: 100%; margin-top: 5px; border: 1.5px solid #b9ae97; border-radius: 8px; background: #fffefa; font: inherit; color: #26221c; padding: 8px 10px; resize: vertical; }
+  .fldArea:focus { outline: none; border-color: #2e7d32; }
+  .choiceOpt { min-height: 38px; margin: 2px 5px 2px 0; padding: 5px 13px; font: inherit; font-size: 15.5px; background: #fff; border: 1.5px solid #b9ae97; border-radius: 999px; cursor: pointer; color: #26221c; }
+  .choiceOpt:active { background: #e2efdb; }
+  .choiceOpt.selOpt { border-color: #2e7d32; background: #e2efdb; font-weight: 650; }
+  .pageBlock.st_break { border-top: 2px dashed #cfc4ab; margin: 14px 0 10px; padding-top: 5px; text-align: center; font-size: 12.5px; color: #a89d83; }
+  .pageBlock.editingNow { outline: 2px solid rgba(46,125,50,.45); outline-offset: 2px; }
+
   .addParaBtn { display: block; margin: 12px auto 0; min-height: 44px; padding: 8px 18px; font-size: 15px; font-weight: 600; font-family: inherit; background: transparent; border: none; cursor: pointer; color: #2e7d32; }
 
   /* ---------- Formatting bar (while editing) ---------- */
   #fmtBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; background: #fffdf6; border-top: 1.5px solid #ddd5c3; padding: 8px 10px; display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
   #fmtBar.showBar { display: flex; }
   #fmtBar select { min-height: 44px; font-size: 15px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 8px; background: #fff; padding: 6px; }
+  #fmtBar input[type="text"] { min-height: 44px; flex: 1 1 150px; font-size: 15px; font-family: inherit; border: 1.5px solid #b9ae97; border-radius: 8px; background: #fff; padding: 6px 9px; color: #26221c; }
   #fmtBar .spacer { flex: 1; }
 
   /* ---------- Slide-over panel (same pattern as Sheets) ---------- */
@@ -116,6 +130,8 @@
 <div id="fmtBar">
   <select id="fmtStyleSel" aria-label="style"></select>
   <select id="fmtAlignSel" aria-label="align"></select>
+  <input type="text" id="fmtLabelInput" style="display:none">
+  <input type="text" id="fmtOptsInput" style="display:none">
   <button type="button" class="miniBtn" id="fmtUpBtn" aria-label="Move up">&#8593;</button>
   <button type="button" class="miniBtn" id="fmtDownBtn" aria-label="Move down">&#8595;</button>
   <button type="button" class="miniBtn" id="fmtAddBtn" aria-label="Add below">&#65291;</button>
@@ -153,6 +169,8 @@ var I18N = {
     document: "Document", newDoc: "New", deleteDoc: "Delete", docTitle: "Title",
     untitled: "Untitled document", addBlock: "Add paragraph",
     style_p: "Normal", style_h1: "Heading 1", style_h2: "Heading 2", style_li: "Bullet",
+    style_field: "Fill-in line", style_area: "Notes box", style_choice: "Choices (pick one)", style_break: "Page break",
+    labelCap: "Label", optionsCap: "Options, separated by |", defOptions: "Yes|No",
     align_l: "Left", align_c: "Center", align_r: "Right",
     blockUp: "Move up", blockDown: "Move down", blockAddBelow: "Add below", blockDelete: "Delete block",
     blockPh: "Write here...",
@@ -172,17 +190,20 @@ var I18N = {
     backupBad: "That file is not a valid backup copy.",
     downloadFailed: "The download could not start on this device.",
     helpTitle: "How Docs works",
-    h1t: "Paragraphs and styles", h1b: "Tap a paragraph to write in it, right on the page. While you write, a bar at the bottom holds the paragraph's style (Normal, Heading 1, Heading 2, Bullet), its alignment, and arrows to move it up or down. Enter starts a new paragraph.",
+    h1t: "Paragraphs and styles", h1b: "Tap a paragraph to write in it, right on the page. While you write, a bar at the bottom holds the paragraph's style (Normal, Heading 1, Heading 2, Bullet, and the form styles below), its alignment, and arrows to move it up or down. Enter starts a new paragraph.",
     h2t: "Saving", h2b: "Docs saves by itself as you write. Everything lives on this device, inside Docs. There is no account and nothing leaves the device unless you export it.",
     h3t: "Printing and sending a document out", h3b: "Print gives you a clean copy with none of the buttons. Export .txt makes a plain text file any program can open. Export .html makes one file that keeps the headings and bullets, and Word and Google Docs can open it.",
     h4t: "Bringing writing in", h4b: "Import .txt turns a plain text file into a new document. Blank lines separate paragraphs, and lines that start with a bullet become Bullet paragraphs. Importing never replaces a document you already have.",
-    h5t: "The honest limits", h5b: "Formatting is per paragraph: there is no bold inside a sentence, and no pictures yet. Docs does not read or write .docx files; .txt and .html are the way in and out. Up to 50 documents, 1,000 paragraphs each."
+    h5t: "The honest limits", h5b: "Formatting is per paragraph: there is no bold inside a sentence, and no pictures yet. Docs does not read or write .docx files; .txt and .html are the way in and out. Up to 50 documents, 1,000 paragraphs each.",
+    h6t: "Forms", h6b: "Three styles make a document fillable. A Fill-in line is a label with a blank someone types into. A Notes box leaves room for sentences. Choices shows tap-one-answer buttons; while you edit the block, the bar at the bottom holds its label and its options, separated by |. A Page break starts a new page when printed. Answers are saved in the document like any other text. Export .html keeps the blanks and choices fillable in any browser, so a person can fill the form in and print it back to you; Print gives a paper copy with the answers on it."
   },
   es: {
     help: "Ayuda", settings: "Ajustes", language: "Idioma", menu: "Menú", menuClose: "Cerrar", done: "Listo",
     document: "Documento", newDoc: "Nuevo", deleteDoc: "Borrar", docTitle: "Título",
     untitled: "Documento sin título", addBlock: "Agregar párrafo",
     style_p: "Normal", style_h1: "Título 1", style_h2: "Título 2", style_li: "Viñeta",
+    style_field: "Línea para llenar", style_area: "Cuadro de notas", style_choice: "Opciones (elige una)", style_break: "Salto de página",
+    labelCap: "Etiqueta", optionsCap: "Opciones, separadas por |", defOptions: "Sí|No",
     align_l: "Izquierda", align_c: "Centro", align_r: "Derecha",
     blockUp: "Subir", blockDown: "Bajar", blockAddBelow: "Agregar abajo", blockDelete: "Borrar párrafo",
     blockPh: "Escribe aquí...",
@@ -202,11 +223,12 @@ var I18N = {
     backupBad: "Ese archivo no es una copia válida.",
     downloadFailed: "La descarga no pudo empezar en este dispositivo.",
     helpTitle: "Cómo funciona Docs",
-    h1t: "Párrafos y estilos", h1b: "Toca un párrafo para escribir en él, directo en la página. Mientras escribes, una barra abajo tiene el estilo del párrafo (Normal, Título 1, Título 2, Viñeta), su alineación, y flechas para subirlo o bajarlo. Enter empieza un párrafo nuevo.",
+    h1t: "Párrafos y estilos", h1b: "Toca un párrafo para escribir en él, directo en la página. Mientras escribes, una barra abajo tiene el estilo del párrafo (Normal, Título 1, Título 2, Viñeta, y los estilos de formulario de abajo), su alineación, y flechas para subirlo o bajarlo. Enter empieza un párrafo nuevo.",
     h2t: "Guardado", h2b: "Docs guarda solo mientras escribes. Todo vive en este dispositivo, dentro de Docs. No hay cuenta y nada sale del dispositivo a menos que lo exportes.",
     h3t: "Imprimir y enviar un documento", h3b: "Imprimir te da una copia limpia, sin botones. Exportar .txt crea un archivo de texto plano que abre cualquier programa. Exportar .html crea un archivo que conserva encabezados y viñetas, y Word y Google Docs lo pueden abrir.",
     h4t: "Traer texto de afuera", h4b: "Importar .txt convierte un archivo de texto plano en un documento nuevo. Las líneas en blanco separan párrafos, y las líneas que empiezan con viñeta se vuelven párrafos de Viñeta. Importar nunca reemplaza un documento que ya tienes.",
-    h5t: "Los límites honestos", h5b: "El formato es por párrafo: no hay negritas dentro de una oración, ni imágenes todavía. Docs no lee ni escribe archivos .docx; .txt y .html son la entrada y la salida. Hasta 50 documentos, 1,000 párrafos cada uno."
+    h5t: "Los límites honestos", h5b: "El formato es por párrafo: no hay negritas dentro de una oración, ni imágenes todavía. Docs no lee ni escribe archivos .docx; .txt y .html son la entrada y la salida. Hasta 50 documentos, 1,000 párrafos cada uno.",
+    h6t: "Formularios", h6b: "Tres estilos hacen que un documento se pueda llenar. Una Línea para llenar es una etiqueta con un espacio donde alguien escribe. Un Cuadro de notas deja espacio para oraciones. Opciones muestra botones de una sola respuesta; mientras editas el bloque, la barra de abajo guarda su etiqueta y sus opciones, separadas por |. Un Salto de página empieza una página nueva al imprimir. Las respuestas se guardan en el documento como cualquier texto. Exportar .html conserva los espacios y las opciones para llenarlos en cualquier navegador, así una persona puede llenar el formulario e imprimirlo de vuelta para ti; Imprimir da una copia en papel con las respuestas puestas."
   }
 };
 
@@ -219,6 +241,54 @@ function docsUid() { return "d" + Date.now().toString(36) + Math.floor(Math.rand
 function docsLang() { return docsData && docsData.lang === "es" ? "es" : "en"; }
 function tr(key) { var d = I18N[docsLang()]; return d[key] !== undefined ? d[key] : (I18N.en[key] || key); }
 function docsEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+/* ---------- Form blocks (v2.1): field / area / choice / break ----------
+   A field block's text is its label; its answer lives in `value`.
+   A choice block's text is its label; `options` is the list, `sel` the
+   picked index (-1 = none). Old documents carry none of this: every block
+   is normalized on load, so v1 data keeps working untouched. */
+var DOCS_TEXT_STYLES = { p: 1, h1: 1, h2: 1, li: 1 };
+var DOCS_FORM_STYLES = { field: 1, area: 1, choice: 1, break: 1 };
+function docsIsFormStyle(style) { return !!DOCS_FORM_STYLES[style]; }
+function docsParseOptions(raw) {
+  var out = [];
+  var parts = String(raw == null ? "" : raw).split("|");
+  for (var i = 0; i < parts.length; i++) {
+    var t = parts[i].trim();
+    if (t) { out.push(t.slice(0, 60)); }
+  }
+  return out;
+}
+function docsDefaultOptions() { return docsParseOptions(tr("defOptions")); }
+function docsNormalizeBlock(b) {
+  if (!b || typeof b !== "object") { b = {}; }
+  if (!DOCS_TEXT_STYLES[b.style] && !DOCS_FORM_STYLES[b.style]) { b.style = "p"; }
+  if (b.align !== "c" && b.align !== "r") { b.align = "l"; }
+  if (typeof b.text !== "string") { b.text = b.text == null ? "" : String(b.text); }
+  if (b.style === "field" || b.style === "area") {
+    if (typeof b.value !== "string") { b.value = b.value == null ? "" : String(b.value); }
+  }
+  if (b.style === "choice") {
+    var opts = [];
+    if (Array.isArray(b.options)) {
+      for (var i = 0; i < b.options.length; i++) {
+        var o = String(b.options[i] == null ? "" : b.options[i]).slice(0, 60);
+        if (o) { opts.push(o); }
+      }
+    }
+    b.options = opts.length ? opts : docsDefaultOptions();
+    if (typeof b.sel !== "number" || b.sel < -1 || b.sel >= b.options.length) { b.sel = -1; }
+  }
+  return b;
+}
+function docsNormalizeData() {
+  if (!docsData || !Array.isArray(docsData.documents)) { return; }
+  for (var i = 0; i < docsData.documents.length; i++) {
+    var doc = docsData.documents[i];
+    if (!Array.isArray(doc.blocks) || doc.blocks.length === 0) { doc.blocks = [ { style: "p", align: "l", text: "" } ]; }
+    for (var j = 0; j < doc.blocks.length; j++) { doc.blocks[j] = docsNormalizeBlock(doc.blocks[j]); }
+  }
+}
 
 function docsDefaultData() {
   var docId = docsUid();
@@ -251,6 +321,7 @@ function docsLoad() {
     if (inherited) { docsData.lang = inherited; }
   }
   if (!docsActiveDoc()) { docsData.activeDocId = docsData.documents[0].id; }
+  docsNormalizeData();
   docsSaveNow();
 }
 /* Storage fails two different ways and the message must not lie:
@@ -327,31 +398,78 @@ function docsSafeName(title) {
 }
 
 /* ---------- Export builders ---------- */
+function docsLabelText(b) {
+  var t = String(b.text || "");
+  if (t && !/:\s*$/.test(t)) { t += ":"; }
+  return t;
+}
+function docsBlockTxt(b) {
+  var i;
+  if (b.style === "li") { return "• " + b.text; }
+  if (b.style === "field") { return docsLabelText(b) + " " + (b.value ? b.value : "________________"); }
+  if (b.style === "area") { return docsLabelText(b) + "\n" + (b.value ? b.value : "________________\n________________"); }
+  if (b.style === "choice") {
+    var opts = Array.isArray(b.options) ? b.options : [];
+    var parts = [];
+    for (i = 0; i < opts.length; i++) { parts.push((b.sel === i ? "(•) " : "( ) ") + opts[i]); }
+    return (b.text ? b.text + "  " : "") + parts.join("   ");
+  }
+  if (b.style === "break") { return "----------------------------------------"; }
+  return b.text;
+}
 function docsExportTxtString(doc) {
   var parts = [];
-  for (var i = 0; i < doc.blocks.length; i++) {
-    var b = doc.blocks[i];
-    parts.push(b.style === "li" ? "• " + b.text : b.text);
-  }
+  for (var i = 0; i < doc.blocks.length; i++) { parts.push(docsBlockTxt(doc.blocks[i])); }
   return parts.join("\n\n") + "\n";
 }
-function docsBlockHtml(b) {
+/* fillable=true is the .html export: real inputs/radios, so the file a
+   tester receives can be filled in any browser and printed back.
+   fillable=false is the in-app print copy: answers as plain text. */
+function docsBlockHtml(b, idx, fillable) {
   var t = docsEsc(b.text).replace(/\n/g, "<br>");
   var alignAttr = b.align === "c" ? ' style="text-align:center"' : (b.align === "r" ? ' style="text-align:right"' : "");
   if (b.style === "h1") { return "<h1" + alignAttr + ">" + t + "</h1>"; }
   if (b.style === "h2") { return "<h2" + alignAttr + ">" + t + "</h2>"; }
   if (b.style === "li") { return "<ul><li" + alignAttr + ">" + t + "</li></ul>"; }
+  if (b.style === "break") { return '<div style="page-break-after:always"></div>'; }
+  if (b.style === "field") {
+    var fl = docsEsc(docsLabelText(b));
+    if (fillable) {
+      return "<p><label><b>" + fl + "</b> <input type=\"text\" name=\"field" + idx + "\" value=\"" + docsEsc(b.value || "") + "\"></label></p>";
+    }
+    return "<p><b>" + fl + "</b> " + (b.value ? docsEsc(b.value) : "________________") + "</p>";
+  }
+  if (b.style === "area") {
+    var al = docsEsc(docsLabelText(b));
+    if (fillable) {
+      return "<p><b>" + al + "</b><br><textarea name=\"area" + idx + "\" rows=\"3\" cols=\"64\">" + docsEsc(b.value || "") + "</textarea></p>";
+    }
+    return "<p><b>" + al + "</b><br>" + (b.value ? docsEsc(b.value).replace(/\n/g, "<br>") : "________________<br>________________") + "</p>";
+  }
+  if (b.style === "choice") {
+    var opts = Array.isArray(b.options) ? b.options : [];
+    var j, out = "<p>";
+    if (b.text) { out += "<b>" + t + "</b> &nbsp; "; }
+    if (fillable) {
+      for (j = 0; j < opts.length; j++) {
+        out += "<label><input type=\"radio\" name=\"choice" + idx + "\" value=\"" + docsEsc(opts[j]) + "\"" + (b.sel === j ? " checked" : "") + "> " + docsEsc(opts[j]) + "</label> &nbsp; ";
+      }
+    } else {
+      for (j = 0; j < opts.length; j++) { out += (b.sel === j ? "● " : "○ ") + docsEsc(opts[j]) + " &nbsp; "; }
+    }
+    return out + "</p>";
+  }
   return "<p" + alignAttr + ">" + t + "</p>";
 }
 function docsExportHtmlString(doc) {
   var body = "";
-  for (var i = 0; i < doc.blocks.length; i++) { body += docsBlockHtml(doc.blocks[i]) + "\n"; }
+  for (var i = 0; i < doc.blocks.length; i++) { body += docsBlockHtml(doc.blocks[i], i, true) + "\n"; }
   return "<!DOCTYPE html>\n<html lang=\"" + docsLang() + "\"><head><meta charset=\"utf-8\"><title>" +
-    docsEsc(doc.title || tr("untitled")) + "</title></head><body>\n" + body + "</body></html>\n";
+    docsEsc(doc.title || tr("untitled")) + "</title><style>body{font-family:sans-serif;line-height:1.5}input[type=\"text\"]{border:none;border-bottom:1px solid #888;font:inherit;min-width:230px}textarea{font:inherit;border:1px solid #aaa;border-radius:4px;max-width:100%}</style></head><body>\n" + body + "</body></html>\n";
 }
 function docsPrintHtml(doc) {
   var body = "";
-  for (var i = 0; i < doc.blocks.length; i++) { body += docsBlockHtml(doc.blocks[i]) + "\n"; }
+  for (var i = 0; i < doc.blocks.length; i++) { body += docsBlockHtml(doc.blocks[i], i, false) + "\n"; }
   return body;
 }
 
@@ -484,7 +602,7 @@ function docsRenderHelp() {
   var host = document.getElementById("helpBody");
   var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + docsEsc(tr("menuClose")) + '">&#10005;</button></div>';
   html += '<h2 class="secTitle">' + docsEsc(tr("helpTitle")) + "</h2>";
-  var topics = ["h1", "h2", "h3", "h4", "h5"];
+  var topics = ["h1", "h2", "h3", "h4", "h5", "h6"];
   for (var i = 0; i < topics.length; i++) {
     html += '<div class="helpTopic"><h3>' + docsEsc(tr(topics[i] + "t")) + "</h3><p>" + docsEsc(tr(topics[i] + "b")) + "</p></div>";
   }
@@ -497,6 +615,29 @@ function docsSyncTitle() {
   var doc = docsActiveDoc();
   document.getElementById("docTitleInput").value = doc ? (doc.title || "") : "";
 }
+function docsFormBlockHtml(b, i, editing) {
+  var cls = "pageBlock st_" + b.style + (editing ? " editingNow" : "");
+  if (b.style === "break") {
+    return '<div class="' + cls + '" data-idx="' + i + '">' + docsEsc(tr("style_break")) + "</div>";
+  }
+  if (b.style === "field") {
+    return '<div class="' + cls + '" data-idx="' + i + '"><span class="fldLabel">' + docsEsc(docsLabelText(b)) +
+      '</span><input type="text" class="fldInput" data-fill-idx="' + i + '" value="' + docsEsc(b.value || "") + '"></div>';
+  }
+  if (b.style === "area") {
+    return '<div class="' + cls + '" data-idx="' + i + '"><span class="fldLabel">' + docsEsc(docsLabelText(b)) +
+      '</span><textarea class="fldArea" rows="3" data-fill-idx="' + i + '">' + docsEsc(b.value || "") + "</textarea></div>";
+  }
+  /* choice */
+  var html = '<div class="' + cls + '" data-idx="' + i + '">';
+  if (b.text) { html += '<span class="fldLabel">' + docsEsc(b.text) + "</span> "; }
+  var opts = Array.isArray(b.options) ? b.options : [];
+  for (var j = 0; j < opts.length; j++) {
+    html += '<button type="button" class="choiceOpt' + (b.sel === j ? " selOpt" : "") + '" data-choice-idx="' + i + '" data-opt="' + j + '">' +
+      (b.sel === j ? "● " : "○ ") + docsEsc(opts[j]) + "</button>";
+  }
+  return html + "</div>";
+}
 function docsRenderBlocks() {
   var doc = docsActiveDoc();
   var host = document.getElementById("blockList");
@@ -505,8 +646,12 @@ function docsRenderBlocks() {
   var html = "";
   for (var i = 0; i < doc.blocks.length; i++) {
     var b = doc.blocks[i];
-    if (i === docsEditingIdx) {
+    if (i === docsEditingIdx && docsIsFormStyle(b.style)) {
+      html += docsFormBlockHtml(b, i, true);
+    } else if (i === docsEditingIdx) {
       html += '<textarea class="pageEdit st_' + b.style + " al_" + b.align + '" data-idx="' + i + '" placeholder="' + docsEsc(tr("blockPh")) + '">' + docsEsc(b.text) + "</textarea>";
+    } else if (docsIsFormStyle(b.style)) {
+      html += docsFormBlockHtml(b, i, false);
     } else if (b.text === "") {
       html += '<div class="pageBlock st_' + b.style + " al_" + b.align + '" data-idx="' + i + '"><span class="blockPh">' + docsEsc(tr("blockPh")) + "</span></div>";
     } else {
@@ -529,10 +674,17 @@ function docsSyncFmtBar() {
   var bar = document.getElementById("fmtBar");
   var doc = docsActiveDoc();
   var b = doc && docsEditingIdx >= 0 ? doc.blocks[docsEditingIdx] : null;
-  if (!b) { bar.classList.remove("showBar"); return; }
+  var labelInput = document.getElementById("fmtLabelInput");
+  var optsInput = document.getElementById("fmtOptsInput");
+  if (!b) {
+    bar.classList.remove("showBar");
+    labelInput.style.display = "none";
+    optsInput.style.display = "none";
+    return;
+  }
   bar.classList.add("showBar");
   var styleSel = document.getElementById("fmtStyleSel");
-  var styles = ["p", "h1", "h2", "li"];
+  var styles = ["p", "h1", "h2", "li", "field", "area", "choice", "break"];
   var html = "";
   for (var s = 0; s < styles.length; s++) {
     html += '<option value="' + styles[s] + '"' + (b.style === styles[s] ? " selected" : "") + ">" + docsEsc(tr("style_" + styles[s])) + "</option>";
@@ -549,6 +701,19 @@ function docsSyncFmtBar() {
   document.getElementById("fmtDownBtn").setAttribute("aria-label", tr("blockDown"));
   document.getElementById("fmtAddBtn").setAttribute("aria-label", tr("blockAddBelow"));
   document.getElementById("fmtDelBtn").setAttribute("aria-label", tr("blockDelete"));
+  var isForm = docsIsFormStyle(b.style) && b.style !== "break";
+  labelInput.style.display = isForm ? "" : "none";
+  optsInput.style.display = b.style === "choice" ? "" : "none";
+  if (isForm) {
+    labelInput.value = b.text || "";
+    labelInput.setAttribute("placeholder", tr("labelCap"));
+    labelInput.setAttribute("aria-label", tr("labelCap"));
+    if (b.style === "choice") {
+      optsInput.value = (Array.isArray(b.options) ? b.options : []).join(" | ");
+      optsInput.setAttribute("placeholder", tr("optionsCap"));
+      optsInput.setAttribute("aria-label", tr("optionsCap"));
+    }
+  }
 }
 function docsRenderStats() {
   var host = document.getElementById("docStats");
@@ -557,7 +722,8 @@ function docsRenderStats() {
   var words = 0, chars = 0;
   if (doc) {
     for (var i = 0; i < doc.blocks.length; i++) {
-      var t = doc.blocks[i].text;
+      var fb = doc.blocks[i];
+      var t = fb.text + " " + (fb.value || "") + " " + (Array.isArray(fb.options) ? fb.options.join(" ") : "");
       chars += t.length;
       var m = t.match(/\S+/g);
       if (m) { words += m.length; }
@@ -646,6 +812,7 @@ function docsImportBackup(file) {
       }
       docsData = parsed.data;
       if (!docsActiveDoc()) { docsData.activeDocId = docsData.documents[0].id; }
+      docsNormalizeData();
       docsEditingIdx = -1;
       docsSaveNow(); docsApplyLang(); docsRenderAll();
       docsToast(tr("backupRestored"));
@@ -689,12 +856,32 @@ function docsInit() {
 
   var blockList = document.getElementById("blockList");
   blockList.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.classList && t.classList.contains("choiceOpt")) {
+      var cdoc = docsActiveDoc();
+      var bi = parseInt(t.getAttribute("data-choice-idx"), 10);
+      var oi = parseInt(t.getAttribute("data-opt"), 10);
+      if (cdoc && cdoc.blocks[bi] && cdoc.blocks[bi].style === "choice") {
+        cdoc.blocks[bi].sel = oi;
+        docsTouch(cdoc); docsSaveNow(); docsRenderBlocks(); docsRenderStats(); docsRenderPrint();
+      }
+      return;
+    }
+    if (t.classList && (t.classList.contains("fldInput") || t.classList.contains("fldArea"))) { return; }
     var el = docsBlockElFromTarget(ev.target);
     if (!el) { return; }
     docsStartEdit(parseInt(el.getAttribute("data-idx"), 10) || 0);
   });
   blockList.addEventListener("input", function (ev) {
     var el = ev.target;
+    if (el.classList && (el.classList.contains("fldInput") || el.classList.contains("fldArea"))) {
+      var fdoc = docsActiveDoc();
+      var fi = parseInt(el.getAttribute("data-fill-idx"), 10);
+      if (!fdoc || !fdoc.blocks[fi]) { return; }
+      fdoc.blocks[fi].value = el.value.slice(0, DOCS_MAX_BLOCK_CHARS);
+      docsTouch(fdoc); docsSaveNow(); docsRenderStats(); docsRenderPrint();
+      return;
+    }
     if (!el.classList || !el.classList.contains("pageEdit")) { return; }
     var doc = docsActiveDoc();
     var idx = parseInt(el.getAttribute("data-idx"), 10);
@@ -734,7 +921,25 @@ function docsInit() {
     var doc = docsActiveDoc();
     if (!doc || docsEditingIdx < 0 || !doc.blocks[docsEditingIdx]) { return; }
     doc.blocks[docsEditingIdx].style = this.value;
+    docsNormalizeBlock(doc.blocks[docsEditingIdx]);
     docsTouch(doc); docsSaveNow(); docsRenderBlocks(); docsRenderPrint();
+  });
+  document.getElementById("fmtLabelInput").addEventListener("input", function () {
+    var doc = docsActiveDoc();
+    if (!doc || docsEditingIdx < 0 || !doc.blocks[docsEditingIdx]) { return; }
+    doc.blocks[docsEditingIdx].text = this.value.slice(0, DOCS_MAX_BLOCK_CHARS);
+    docsTouch(doc); docsSaveNow(); docsRenderBlocks(); docsRenderPrint();
+  });
+  document.getElementById("fmtOptsInput").addEventListener("input", function () {
+    var doc = docsActiveDoc();
+    if (!doc || docsEditingIdx < 0 || !doc.blocks[docsEditingIdx]) { return; }
+    var b = doc.blocks[docsEditingIdx];
+    if (b.style !== "choice") { return; }
+    var parsed = docsParseOptions(this.value);
+    if (parsed.length === 0) { return; }
+    b.options = parsed;
+    if (b.sel >= parsed.length) { b.sel = -1; }
+    docsTouch(doc); docsSaveNow(); docsRenderPrint();
   });
   document.getElementById("fmtAlignSel").addEventListener("change", function () {
     var doc = docsActiveDoc();

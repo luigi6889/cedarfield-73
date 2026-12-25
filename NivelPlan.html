@@ -525,6 +525,7 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
         return "DIMS";
       case "roomlabel":
       case "textbox":
+      case "leader":
         return "TEXT";
       case "revcloud":
       case "delta":
@@ -720,6 +721,24 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
           return { ...pr, pts: pr.pts.map(T) };
         case "text":
           return { ...pr, p: T(pr.p) };
+      }
+    });
+  }
+  function scalePrims(prims, s) {
+    return prims.map((pr) => {
+      switch (pr.k) {
+        case "line":
+          return { ...pr, a: { x: pr.a.x * s, y: pr.a.y * s }, b: { x: pr.b.x * s, y: pr.b.y * s } };
+        case "rect":
+          return { ...pr, x: pr.x * s, y: pr.y * s, w: pr.w * s, h: pr.h * s };
+        case "circle":
+          return { ...pr, c: { x: pr.c.x * s, y: pr.c.y * s }, r: pr.r * s };
+        case "arc":
+          return { ...pr, c: { x: pr.c.x * s, y: pr.c.y * s }, r: pr.r * s };
+        case "poly":
+          return { ...pr, pts: pr.pts.map((p) => ({ x: p.x * s, y: p.y * s })) };
+        case "text":
+          return { ...pr, p: { x: pr.p.x * s, y: pr.p.y * s }, size: pr.size * s };
       }
     });
   }
@@ -973,9 +992,129 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
     bomUnit: "ea",
     draw: () => [circ(0, 0, 1), circ(0, 0, 0.82), text(0, 0.09, "WH", 0.34, "center")]
   });
+  def({
+    id: "tree",
+    category: "site",
+    nameKey: "blk.tree",
+    w: 2,
+    d: 2,
+    bomKey: "blk.tree",
+    bomUnit: "ea",
+    draw: () => {
+      const out = [circ(0, 0, 1), circ(0, 0, 0.68), circ(0, 0, 0.07, true)];
+      for (let i = 0; i < 3; i++) {
+        const a = i / 3 * Math.PI * 2 + 0.5;
+        out.push(line(0, 0, Math.cos(a) * 0.92, Math.sin(a) * 0.92));
+      }
+      return out;
+    }
+  });
+  def({
+    id: "palm",
+    category: "site",
+    nameKey: "blk.palm",
+    w: 2,
+    d: 2,
+    bomKey: "blk.palm",
+    bomUnit: "ea",
+    draw: () => {
+      const out = [circ(0, 0, 0.09, true)];
+      for (let i = 0; i < 7; i++) {
+        const a = i / 7 * Math.PI * 2;
+        out.push({ k: "poly", pts: [{ x: 0, y: 0 }, { x: Math.cos(a) * 0.55, y: Math.sin(a) * 0.55 }, { x: Math.cos(a) * 1.0, y: Math.sin(a) * 1.0 - 0.18 }], closed: false });
+      }
+      return out;
+    }
+  });
+  def({
+    id: "agave",
+    category: "site",
+    nameKey: "blk.agave",
+    w: 2,
+    d: 2,
+    bomKey: "blk.agave",
+    bomUnit: "ea",
+    draw: () => {
+      const out = [circ(0, 0, 0.15)];
+      for (let i = 0; i < 10; i++) {
+        const a = i / 10 * Math.PI * 2, w2 = 0.16;
+        out.push({ k: "poly", pts: [
+          { x: Math.cos(a - w2) * 0.3, y: Math.sin(a - w2) * 0.3 },
+          { x: Math.cos(a) * 1.0, y: Math.sin(a) * 1.0 },
+          { x: Math.cos(a + w2) * 0.3, y: Math.sin(a + w2) * 0.3 }
+        ], closed: true });
+      }
+      return out;
+    }
+  });
+  def({
+    id: "shrub",
+    category: "site",
+    nameKey: "blk.shrub",
+    w: 2,
+    d: 2,
+    bomKey: "blk.shrub",
+    bomUnit: "ea",
+    draw: () => {
+      const pts = [];
+      for (let i = 0; i < 32; i++) {
+        const a = i / 32 * Math.PI * 2;
+        const r = i % 2 === 0 ? 1.0 : 0.8;
+        pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+      }
+      return [{ k: "poly", pts, closed: true }, circ(0, 0, 0.08, true)];
+    }
+  });
+  def({
+    id: "groundcover",
+    category: "site",
+    nameKey: "blk.groundcover",
+    w: 2,
+    d: 2,
+    bomKey: "blk.groundcover",
+    bomUnit: "ea",
+    draw: () => {
+      const out = [circ(0, 0, 1)];
+      const spots = [[0, 0], [-0.5, 0.4], [0.5, 0.4], [-0.45, -0.45], [0.45, -0.45]];
+      for (const [sx, sy] of spots) {
+        out.push(line(sx - 0.13, sy, sx + 0.13, sy), line(sx, sy - 0.13, sx, sy + 0.13));
+      }
+      return out;
+    }
+  });
+  def({
+    id: "boulder",
+    category: "site",
+    nameKey: "blk.boulder",
+    w: 2,
+    d: 2,
+    bomKey: "blk.boulder",
+    bomUnit: "ea",
+    draw: () => [
+      { k: "poly", pts: [{ x: -0.9, y: -0.3 }, { x: -0.55, y: -0.75 }, { x: 0.1, y: -0.9 }, { x: 0.75, y: -0.55 }, { x: 0.95, y: 0.15 }, { x: 0.6, y: 0.7 }, { x: -0.1, y: 0.85 }, { x: -0.7, y: 0.55 }], closed: true },
+      { k: "poly", pts: [{ x: -0.4, y: 0.1 }, { x: 0.05, y: -0.25 }, { x: 0.45, y: 0.2 }], closed: false }
+    ]
+  });
+  def({
+    id: "tuft",
+    category: "site",
+    nameKey: "blk.tuft",
+    w: 1,
+    d: 1,
+    bomKey: "blk.tuft",
+    bomUnit: "ea",
+    draw: () => {
+      const out = [line(-0.4, -0.45, 0.4, -0.45)];
+      for (let i = 0; i < 5; i++) {
+        const tx = -0.36 + i * 0.18;
+        out.push(line(0, -0.45, tx, 0.45 - Math.abs(tx) * 0.35));
+      }
+      return out;
+    }
+  });
   var BLOCKS = Object.values(B);
   var BLOCK_MAP = B;
-  var CATEGORIES = ["bath", "kitchen", "laundry", "furniture", "signage"];
+  var CATEGORIES = ["bath", "kitchen", "laundry", "furniture", "signage", "site"];
 
   // dist/entityprims.js
   function stairsLocalPrims(stype) {
@@ -1149,24 +1288,59 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
       // drawn with its wall
       case "line":
         return [line(e.a.x, e.a.y, e.b.x, e.b.y)];
-      case "rect":
-        return [rect(Math.min(e.a.x, e.b.x), Math.min(e.a.y, e.b.y), Math.abs(e.b.x - e.a.x), Math.abs(e.b.y - e.a.y))];
-      case "circle":
-        return [circ(e.c.x, e.c.y, e.r)];
+      case "rect": {
+        const rx = Math.min(e.a.x, e.b.x), ry = Math.min(e.a.y, e.b.y), rw = Math.abs(e.b.x - e.a.x), rh = Math.abs(e.b.y - e.a.y);
+        const out = [];
+        if (e.fill) {
+          const f = rect(rx, ry, rw, rh, true);
+          f.alpha = 0.16;
+          out.push(f);
+        }
+        out.push(rect(rx, ry, rw, rh));
+        return out;
+      }
+      case "circle": {
+        const out = [];
+        if (e.fill) {
+          const f = circ(e.c.x, e.c.y, e.r, true);
+          f.alpha = 0.16;
+          out.push(f);
+        }
+        out.push(circ(e.c.x, e.c.y, e.r));
+        return out;
+      }
       case "arc":
         return [{ k: "arc", c: e.c, r: e.r, a1: e.a1, a2: e.a2 }];
       case "polyline": {
         const out = [];
+        if (e.fill && e.closed && e.pts.length > 2) {
+          const f = poly(e.pts.map((p) => ({ ...p })), true, true);
+          f.alpha = 0.16;
+          out.push(f);
+        }
         for (let i = 0; i < e.pts.length - 1; i++)
           out.push(line(e.pts[i].x, e.pts[i].y, e.pts[i + 1].x, e.pts[i + 1].y));
         if (e.closed && e.pts.length > 2)
           out.push(line(e.pts[e.pts.length - 1].x, e.pts[e.pts.length - 1].y, e.pts[0].x, e.pts[0].y));
         return out;
       }
+      case "curve": {
+        const sampled = sampleCurvePts(e.pts, e.closed);
+        const out = [];
+        if (e.fill && e.closed && e.pts.length > 2) {
+          const f = poly(sampled, true, true);
+          f.alpha = 0.16;
+          out.push(f);
+        }
+        out.push(poly(sampled, !!e.closed));
+        return out;
+      }
       case "block": {
         const def2 = BLOCK_MAP[e.blockId];
-        if (def2)
-          return xform(def2.draw(), e.pos, e.angle);
+        if (def2) {
+          const drawn = def2.draw();
+          return xform(e.scale && e.scale !== 1 ? scalePrims(drawn, e.scale) : drawn, e.pos, e.angle);
+        }
         const half = Math.max(0.5, Math.abs(e.scale ?? 1));
         const label = e.name ?? e.blockId;
         return xform([
@@ -1182,8 +1356,27 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
         return dimensionPrims(e.p1, e.p2, e.through);
       case "roomlabel":
         return [text(e.pos.x, e.pos.y + 0.3, e.text.toUpperCase(), 0.85, "center", true)];
-      case "textbox":
-        return [text(e.pos.x, e.pos.y, e.text, 0.7, "left")];
+      case "textbox": {
+        const size = e.size ?? 0.7;
+        const ang = e.angle ?? 0;
+        const lines = String(e.text).split("\n");
+        return lines.map((ln, i) => {
+          const off = { x: 0, y: -i * size * 1.3 };
+          const rp = ang ? { x: off.x * Math.cos(ang) - off.y * Math.sin(ang), y: off.x * Math.sin(ang) + off.y * Math.cos(ang) } : off;
+          const pr = text(e.pos.x + rp.x, e.pos.y + rp.y, ln, size, "left");
+          if (ang)
+            pr.angle = ang;
+          return pr;
+        });
+      }
+      case "leader": {
+        const align = e.b.x >= e.a.x ? "left" : "right";
+        const tx = e.b.x + (align === "left" ? 0.3 : -0.3);
+        return [
+          line(e.a.x, e.a.y, e.b.x, e.b.y),
+          text(tx, e.b.y + 0.22, e.text, 0.62, align)
+        ];
+      }
       case "revcloud":
         return e.pts && e.pts.length >= 3 ? revCloudPathPrims(e.pts) : revCloudPrims(e.a, e.b);
       case "callout": {
@@ -1218,6 +1411,8 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
         return Math.PI * e.r * e.r;
       case "polyline":
         return e.closed && e.pts.length >= 3 ? polygonArea(e.pts) : null;
+      case "curve":
+        return e.closed && e.pts.length >= 3 ? polygonArea(sampleCurvePts(e.pts, true)) : null;
       case "revcloud":
         return e.pts && e.pts.length >= 3 ? polygonArea(e.pts) : Math.abs((e.b.x - e.a.x) * (e.b.y - e.a.y));
       default:
@@ -1368,6 +1563,36 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
     }
     return pts;
   }
+  /* Catmull-Rom spline through the control points, sampled to a polyline.
+     Closed curves wrap around; open curves clamp at the ends. */
+  function sampleCurvePts(pts, closed) {
+    if (!pts || pts.length < 2)
+      return pts ? pts.map((p) => ({ ...p })) : [];
+    if (pts.length === 2)
+      return [{ ...pts[0] }, { ...pts[1] }];
+    const P = (i) => {
+      if (closed) {
+        const n = pts.length;
+        return pts[((i % n) + n) % n];
+      }
+      return pts[Math.max(0, Math.min(pts.length - 1, i))];
+    };
+    const out = [];
+    const segs = closed ? pts.length : pts.length - 1;
+    for (let i = 0; i < segs; i++) {
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      const steps = 10;
+      for (let j = 0; j < steps; j++) {
+        const t2 = j / steps, t22 = t2 * t2, t23 = t22 * t2;
+        out.push({
+          x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t2 + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t22 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t23),
+          y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t2 + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t22 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t23)
+        });
+      }
+    }
+    out.push({ ...P(segs) });
+    return out;
+  }
   var PdfPage = class {
     constructor(wPt, hPt) {
       this.wPt = wPt;
@@ -1383,13 +1608,13 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
     line(a, b) {
       this.ops.push(`${this.n(a.x)} ${this.n(a.y)} m ${this.n(b.x)} ${this.n(b.y)} l S`);
     }
-    path(pts, close = false) {
+    path(pts, close = false, fill = false) {
       if (pts.length < 2)
         return;
       let s = `${this.n(pts[0].x)} ${this.n(pts[0].y)} m`;
       for (let i = 1; i < pts.length; i++)
         s += ` ${this.n(pts[i].x)} ${this.n(pts[i].y)} l`;
-      this.ops.push(s + (close ? " h S" : " S"));
+      this.ops.push(s + (fill ? (close ? " h f" : " f") : close ? " h S" : " S"));
     }
     rect(x, y, w, h, fill = false) {
       this.ops.push(`${this.n(x)} ${this.n(y)} ${this.n(w)} ${this.n(h)} re ${fill ? "f" : "S"}`);
@@ -1405,10 +1630,17 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
         fill ? "f" : "S"
       ].join(" "));
     }
-    text(p, str2, sizePt, align = "left", bold = false) {
+    text(p, str2, sizePt, align = "left", bold = false, angle = 0) {
       const w = str2.length * sizePt * 0.52;
-      const x = align === "center" ? p.x - w / 2 : align === "right" ? p.x - w : p.x;
-      this.ops.push(`BT /${bold ? "F2" : "F1"} ${this.n(sizePt)} Tf ${this.n(x)} ${this.n(p.y)} Td (${esc(str2)}) Tj ET`);
+      const off = align === "center" ? -w / 2 : align === "right" ? -w : 0;
+      if (angle) {
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const tx = p.x + off * c, ty = p.y + off * s;
+        this.ops.push(`BT /${bold ? "F2" : "F1"} ${this.n(sizePt)} Tf ${this.n(c)} ${this.n(s)} ${this.n(-s)} ${this.n(c)} ${this.n(tx)} ${this.n(ty)} Tm (${esc(str2)}) Tj ET`);
+      } else {
+        const x = p.x + off;
+        this.ops.push(`BT /${bold ? "F2" : "F1"} ${this.n(sizePt)} Tf ${this.n(x)} ${this.n(p.y)} Td (${esc(str2)}) Tj ET`);
+      }
     }
     /** Draw prims through a mapping from world coords to page points. */
     drawPrims(prims, map, scalePtPerFt) {
@@ -1422,12 +1654,20 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
             const a = map({ x: pr.x, y: pr.y });
             const b = map({ x: pr.x + pr.w, y: pr.y + pr.h });
             this.lineWidth(0.8);
+            if (pr.fill && pr.alpha != null)
+              this.ops.push("0.88 g");
             this.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y), pr.fill);
+            if (pr.fill && pr.alpha != null)
+              this.ops.push("0 g");
             break;
           }
           case "circle":
             this.lineWidth(0.8);
+            if (pr.fill && pr.alpha != null)
+              this.ops.push("0.88 g");
             this.circle(map(pr.c), pr.r * scalePtPerFt, pr.fill);
+            if (pr.fill && pr.alpha != null)
+              this.ops.push("0 g");
             break;
           case "arc":
             this.lineWidth(0.8);
@@ -1435,10 +1675,15 @@ body.markup-on #canvasWrap { outline: 3px solid #d43a2a; outline-offset: -3px; }
             break;
           case "poly":
             this.lineWidth(0.8);
-            this.path(pr.pts.map(map), pr.closed);
+            if (pr.fill && pr.alpha != null) {
+              this.ops.push("0.88 g");
+              this.path(pr.pts.map(map), pr.closed, true);
+              this.ops.push("0 g");
+            } else
+              this.path(pr.pts.map(map), pr.closed);
             break;
           case "text":
-            this.text(map(pr.p), pr.str, pr.size * scalePtPerFt, pr.align, pr.bold);
+            this.text(map(pr.p), pr.str, pr.size * scalePtPerFt, pr.align, pr.bold, pr.angle ?? 0);
             break;
         }
       }
@@ -1570,6 +1815,8 @@ ${xrefPos}
     "tool.circle": { en: "Circle", es: "C\xEDrculo" },
     "tool.arc": { en: "Arc", es: "Arco" },
     "tool.polyline": { en: "Polyline", es: "Polil\xEDnea" },
+    "tool.curve": { en: "Curve", es: "Curva" },
+    "tool.leader": { en: "Leader", es: "Directriz" },
     "tool.doors": { en: "Doors", es: "Puertas" },
     "tool.doorSingle": { en: "Single Door", es: "Puerta sencilla" },
     "tool.doorDouble": { en: "Double Door", es: "Puerta doble" },
@@ -1699,6 +1946,7 @@ ${xrefPos}
     "cat.laundry": { en: "Laundry", es: "Lavander\xEDa" },
     "cat.furniture": { en: "Furniture", es: "Muebles" },
     "cat.signage": { en: "Signage", es: "Se\xF1alizaci\xF3n" },
+    "cat.site": { en: "Site & Landscape", es: "Sitio y paisaje" },
     "blk.toilet": { en: "Toilet", es: "Inodoro" },
     "blk.vanity": { en: "Vanity Sink", es: "Lavamanos con mueble" },
     "blk.tub": { en: "Bathtub 5'", es: "Tina 5'" },
@@ -1716,6 +1964,18 @@ ${xrefPos}
     "blk.table": { en: "Table", es: "Mesa" },
     "blk.sign": { en: "Exit Sign", es: "Letrero de salida" },
     "blk.waterheater": { en: "Water Heater", es: "Calentador de agua" },
+    "blk.tree": { en: "Tree", es: "\xC1rbol" },
+    "blk.palm": { en: "Palm", es: "Palmera" },
+    "blk.agave": { en: "Agave", es: "Agave" },
+    "blk.shrub": { en: "Shrub", es: "Arbusto" },
+    "blk.groundcover": { en: "Groundcover", es: "Cubresuelo" },
+    "blk.boulder": { en: "Boulder", es: "Roca" },
+    "blk.tuft": { en: "Grass Tuft", es: "Mata de pasto" },
+    "ui.fill": { en: "Fill (tint)", es: "Relleno (tinte)" },
+    "ui.textSize": { en: "Text height (ft)", es: "Altura de texto (pies)" },
+    "ui.angle": { en: "Angle (deg)", es: "\xC1ngulo (grados)" },
+    "hint.curve": { en: "Curve: click points and the line bends smoothly through them. Click the first point to close the shape; Enter or double-click finishes it open.", es: "Curva: haga clic en puntos y la l\xEDnea se curva suavemente por ellos. Haga clic en el primer punto para cerrar la forma; Enter o doble clic la termina abierta." },
+    "hint.leader": { en: "Leader: click the object, then click where the label goes, and type the label.", es: "Directriz: haga clic en el objeto, luego donde va el r\xF3tulo, y escriba el r\xF3tulo." },
     // BOM item names (interface language; sheets stay English)
     "bom.toilet": { en: "Toilet", es: "Inodoro" },
     "bom.vanity": { en: "Vanity sink", es: "Lavamanos con mueble" },
@@ -1862,7 +2122,7 @@ ${xrefPos}
 
   // dist/sheets.js
   function scaleLabel(scaleInPerFt) {
-    const map = { 0.125: "1/8", 0.1875: "3/16", 0.25: "1/4", 0.375: "3/8", 0.5: "1/2", 0.75: "3/4", 1: "1" };
+    const map = { 0.0625: "1/16", 0.09375: "3/32", 0.125: "1/8", 0.1875: "3/16", 0.25: "1/4", 0.375: "3/8", 0.5: "1/2", 0.75: "3/4", 1: "1" };
     const f = map[scaleInPerFt];
     return f ? `${f}" = 1'-0"` : `${scaleInPerFt}" = 1'-0"`;
   }
@@ -2023,6 +2283,7 @@ ${xrefPos}
     dimreposition: "DIMS",
     roomlabel: "TEXT",
     textbox: "TEXT",
+    leader: "TEXT",
     revcloud: "MARKUP",
     callout: "MARKUP",
     delta: "MARKUP"
@@ -2225,7 +2486,7 @@ ${xrefPos}
       if (!this.snapOn)
         return p;
       const tol = 9 / this.cam.scale;
-      const drawing = (this.tool === "wall" || this.tool === "line" || this.tool === "polyline" || this.tool === "arc") && this.pts.length >= 1;
+      const drawing = (this.tool === "wall" || this.tool === "line" || this.tool === "polyline" || this.tool === "curve" || this.tool === "leader" || this.tool === "arc") && this.pts.length >= 1;
       const hit = findObjectSnap(p, this.snapShapes(), tol, drawing ? this.pts[0] : void 0);
       if (hit) {
         this.snapHit = hit;
@@ -2260,7 +2521,7 @@ ${xrefPos}
       return null;
     }
     hitEntity(e, p, tol) {
-      if (e.kind === "block" || e.kind === "stairs" || e.kind === "roomlabel" || e.kind === "delta" || e.kind === "textbox") {
+      if (e.kind === "block" || e.kind === "stairs" || e.kind === "roomlabel" || e.kind === "delta" || e.kind === "textbox" || e.kind === "leader") {
         const b = entityBounds(e, this.doc);
         return p.x >= b.x0 - tol && p.x <= b.x1 + tol && p.y >= b.y0 - tol && p.y <= b.y1 + tol;
       }
@@ -2478,6 +2739,8 @@ ${xrefPos}
           return;
         if (this.tool === "polyline")
           this.finishPolyline();
+        if (this.tool === "curve")
+          this.finishCurve(false);
         if (this.tool === "revcloud" && this.cloudMethod === "poly")
           this.finishCloudPoly();
         if (this.tool === "select" && this.viewMode === "plan") {
@@ -2633,9 +2896,23 @@ ${xrefPos}
           return;
         }
         case "polyline":
-          this.pts.push(p);
+          if (this.pts.length >= 3 && dist(p, this.pts[0]) < 9 / this.cam.scale) {
+            this.commit();
+            this.doc.add({ id: this.newEntityId(), kind: "polyline", pts: [...this.pts], closed: true });
+            this.pts = [];
+            this.afterChange();
+          } else
+            this.pts.push(p);
           this.render();
           return;
+        case "curve": {
+          if (this.pts.length >= 3 && dist(p, this.pts[0]) < 9 / this.cam.scale)
+            this.finishCurve(true);
+          else
+            this.pts.push(p);
+          this.render();
+          return;
+        }
         case "block": {
           if (!this.pendingBlock)
             return;
@@ -2731,6 +3008,20 @@ ${xrefPos}
             if (txt) {
               this.commit();
               this.doc.add({ id: this.newEntityId(), kind: "callout", anchor: this.pts[0], box: this.pts[1], text: txt });
+              this.afterChange();
+            }
+            this.pts = [];
+          }
+          this.render();
+          return;
+        }
+        case "leader": {
+          this.pts.push(p);
+          if (this.pts.length === 2) {
+            const txt = window.prompt(t("tool.leader") + ":") ?? "";
+            if (txt) {
+              this.commit();
+              this.doc.add({ id: this.newEntityId(), kind: "leader", a: this.pts[0], b: this.pts[1], text: txt });
               this.afterChange();
             }
             this.pts = [];
@@ -2893,6 +3184,15 @@ ${xrefPos}
       this.pts = [];
       this.render();
     }
+    finishCurve(closed) {
+      if (this.pts.length >= 2) {
+        this.commit();
+        this.doc.add({ id: this.newEntityId(), kind: "curve", pts: [...this.pts], closed: !!closed && this.pts.length >= 3 });
+        this.afterChange();
+      }
+      this.pts = [];
+      this.render();
+    }
     newEntityId() {
       return "e" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-2);
     }
@@ -3005,6 +3305,8 @@ ${xrefPos}
       }
       if (ev.key === "Enter" && this.tool === "polyline")
         this.finishPolyline();
+      if (ev.key === "Enter" && this.tool === "curve")
+        this.finishCurve(false);
       if (ev.key === "Enter" && this.tool === "revcloud" && this.cloudMethod === "poly") {
         this.finishCloudPoly();
         this.render();
@@ -3057,7 +3359,7 @@ ${xrefPos}
         const k = ev.key.toLowerCase();
         if (k === "h" && this.flipSelectedOpening())
           return;
-        const toolKeys = { v: "select", w: "wall", l: "line", r: "rect", c: "circle", a: "arc", p: "polyline", d: "dimension", m: "move", o: "copy", g: "rotate", i: "mirror", t: "trim", x: "extend", e: "erase" };
+        const toolKeys = { v: "select", w: "wall", l: "line", r: "rect", c: "circle", a: "arc", p: "polyline", u: "curve", d: "dimension", m: "move", o: "copy", g: "rotate", i: "mirror", t: "trim", x: "extend", e: "erase" };
         if (k === "f") {
           this.fit();
           this.render();
@@ -3116,16 +3418,24 @@ ${xrefPos}
           ctx.stroke();
         } else if (pr.k === "rect") {
           const a = this.toScreen({ x: pr.x, y: pr.y + pr.h }), b = this.toScreen({ x: pr.x + pr.w, y: pr.y });
-          if (pr.fill)
+          if (pr.fill) {
+            ctx.save();
+            if (pr.alpha != null)
+              ctx.globalAlpha = pr.alpha;
             ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
-          else
+            ctx.restore();
+          } else
             ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
         } else if (pr.k === "circle") {
           const c = this.toScreen(pr.c);
           ctx.arc(c.x, c.y, pr.r * this.cam.scale, 0, Math.PI * 2);
-          if (pr.fill)
+          if (pr.fill) {
+            ctx.save();
+            if (pr.alpha != null)
+              ctx.globalAlpha = pr.alpha;
             ctx.fill();
-          else
+            ctx.restore();
+          } else
             ctx.stroke();
         } else if (pr.k === "arc") {
           const pts = sampleArc(pr.c, pr.r, pr.a1, pr.a2).map((p) => this.toScreen(p));
@@ -3138,16 +3448,27 @@ ${xrefPos}
           });
           if (pr.closed)
             ctx.closePath();
-          if (pr.fill)
+          if (pr.fill) {
+            ctx.save();
+            if (pr.alpha != null)
+              ctx.globalAlpha = pr.alpha;
             ctx.fill();
-          else
+            ctx.restore();
+          } else
             ctx.stroke();
         } else if (pr.k === "text") {
           const s = this.toScreen(pr.p);
           const px = this.viewMode === "sheet" ? Math.max(1, pr.size * this.cam.scale) : Math.max(7, pr.size * this.cam.scale);
           ctx.font = `${pr.bold ? "bold " : ""}${px}px Arial, sans-serif`;
           ctx.textAlign = pr.align ?? "left";
-          ctx.fillText(pr.str, s.x, s.y);
+          if (pr.angle) {
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(-pr.angle);
+            ctx.fillText(pr.str, 0, 0);
+            ctx.restore();
+          } else
+            ctx.fillText(pr.str, s.x, s.y);
         }
       }
     }
@@ -3225,6 +3546,22 @@ ${xrefPos}
         });
         const s = sp(m);
         ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+      }
+      if (this.tool === "curve" && this.pts.length) {
+        const sampled = sampleCurvePts([...this.pts, m], false);
+        ctx.beginPath();
+        sampled.forEach((p, i) => {
+          const s2 = sp(p);
+          i === 0 ? ctx.moveTo(s2.x, s2.y) : ctx.lineTo(s2.x, s2.y);
+        });
+        ctx.stroke();
+      }
+      if (this.tool === "leader" && this.pts.length === 1) {
+        const a = sp(this.pts[0]), b = sp(m);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
         ctx.stroke();
       }
       if (this.tool === "arc" && this.pts.length) {
@@ -3538,7 +3875,10 @@ ${xrefPos}
       case "arc":
         return [e.c];
       case "polyline":
+      case "curve":
         return e.pts;
+      case "leader":
+        return [e.a, e.b];
       case "block":
       case "stairs":
         return [e.pos];
@@ -3579,7 +3919,12 @@ ${xrefPos}
         mv(e.c);
         break;
       case "polyline":
+      case "curve":
         e.pts.forEach(mv);
+        break;
+      case "leader":
+        mv(e.a);
+        mv(e.b);
         break;
       case "block":
       case "stairs":
@@ -3634,7 +3979,16 @@ ${xrefPos}
           e.pts.forEach(rp);
         break;
       case "polyline":
+      case "curve":
         e.pts.forEach(rp);
+        break;
+      case "leader":
+        rp(e.a);
+        rp(e.b);
+        break;
+      case "textbox":
+        rp(e.pos);
+        e.angle = (e.angle ?? 0) + ang;
         break;
       case "dimension":
         rp(e.p1);
@@ -3683,7 +4037,16 @@ ${xrefPos}
           e.pts.forEach(refl);
         break;
       case "polyline":
+      case "curve":
         e.pts.forEach(refl);
+        break;
+      case "leader":
+        refl(e.a);
+        refl(e.b);
+        break;
+      case "textbox":
+        refl(e.pos);
+        e.angle = 2 * axis - (e.angle ?? 0);
         break;
       case "circle":
         refl(e.c);
@@ -3730,6 +4093,16 @@ ${xrefPos}
           out.push([e.pts[i], e.pts[i + 1]]);
         return out;
       }
+      case "curve": {
+        const s = sampleCurvePts(e.pts, e.closed);
+        const out = [];
+        const n = e.closed ? s.length : s.length - 1;
+        for (let i = 0; i < n; i++)
+          out.push([s[i], s[(i + 1) % s.length]]);
+        return out;
+      }
+      case "leader":
+        return [[e.a, e.b]];
       default:
         return [];
     }
@@ -4439,7 +4812,7 @@ ${xrefPos}
       if (!sh)
         return;
       const sizeOpts = Object.keys(SHEET_SIZES).map((id) => `<option value="${id}" ${id === sh.sizeId ? "selected" : ""}>${SHEET_SIZES[id].label}${id === "archd" ? " \u2605 (city standard)" : ""}</option>`).join("");
-      const scales = [0.125, 0.1875, 0.25, 0.375, 0.5, 0.75, 1].map((s) => `<option value="${s}" ${s === sh.scale ? "selected" : ""}>${scaleLabel(s)}</option>`).join("");
+      const scales = [0.0625, 0.09375, 0.125, 0.1875, 0.25, 0.375, 0.5, 0.75, 1].map((s) => `<option value="${s}" ${s === sh.scale ? "selected" : ""}>${scaleLabel(s)}</option>`).join("");
       const box = showModal(`<h3>${t("sh.setup")}</h3>
       <label>${t("ui.project")}</label><input id="ssProj" value="${sh.projectName}">
       <label>Sheet #</label><input id="ssName" value="${sh.name}">
@@ -4479,7 +4852,7 @@ ${xrefPos}
       <div class="mrow"><button onclick="document.getElementById('modalBackdrop').classList.add('hidden')">OK</button></div>`);
     },
     fastKeys() {
-      const rows = [["V", "tool.select"], ["W", "tool.wall"], ["L", "tool.line"], ["R", "tool.rect"], ["C", "tool.circle"], ["A", "tool.arc"], ["P", "tool.polyline"], ["D", "tool.dimension"], ["M", "tool.move"], ["O", "tool.copy"], ["G", "tool.rotate"], ["I", "tool.mirror"], ["T", "tool.trim"], ["X", "tool.extend"], ["E", "tool.erase"]];
+      const rows = [["V", "tool.select"], ["W", "tool.wall"], ["L", "tool.line"], ["R", "tool.rect"], ["C", "tool.circle"], ["A", "tool.arc"], ["P", "tool.polyline"], ["U", "tool.curve"], ["D", "tool.dimension"], ["M", "tool.move"], ["O", "tool.copy"], ["G", "tool.rotate"], ["I", "tool.mirror"], ["T", "tool.trim"], ["X", "tool.extend"], ["E", "tool.erase"]];
       const body = rows.map(([k, lk]) => `<tr><td><b>${k}</b></td><td>${t(lk)}</td></tr>`).join("");
       showModal(`<h3>${t("mi.fastkeys")}</h3>
       <table style="border-collapse:collapse">${body}
@@ -4660,13 +5033,15 @@ ${xrefPos}
         { label: t("tool.rect"), act: () => setToolTab("rect", "plan") },
         { label: t("tool.circle"), act: () => setToolTab("circle", "plan") },
         { label: t("tool.arc"), act: () => setToolTab("arc", "plan") },
-        { label: t("tool.polyline"), act: () => setToolTab("polyline", "plan") }
+        { label: t("tool.polyline"), act: () => setToolTab("polyline", "plan") },
+        { label: t("tool.curve"), act: () => setToolTab("curve", "plan") }
       ] },
       { label: t("menu.annotate"), items: [
         { label: t("tool.dimension"), act: () => setToolTab("dimension", "annotate") },
         { label: t("tool.roomlabel"), act: () => setToolTab("roomlabel", "annotate") },
         { label: t("tool.revcloud"), act: () => setToolTab("revcloud", "annotate") },
         { label: t("tool.callout"), act: () => setToolTab("callout", "annotate") },
+        { label: t("tool.leader"), act: () => setToolTab("leader", "annotate") },
         { label: t("tool.delta"), act: () => setToolTab("delta", "annotate") }
       ] },
       { label: t("menu.help"), items: [{ label: t("mi.fastkeys"), act: actions.fastKeys }, { label: t("mi.about"), act: actions.about }] }
@@ -4772,7 +5147,8 @@ ${xrefPos}
           { icon: "\u25A2", labelKey: "tool.rect", tool: "rect" },
           { icon: "\u25CB", labelKey: "tool.circle", tool: "circle" },
           { icon: "\u2312", labelKey: "tool.arc", drop: arcDrop, activeFn: () => editor.tool === "arc" },
-          { icon: "\u2301", labelKey: "tool.polyline", tool: "polyline" }
+          { icon: "\u2301", labelKey: "tool.polyline", tool: "polyline" },
+          { icon: "\u223F", labelKey: "tool.curve", tool: "curve" }
         ] },
         { labelKey: "grp.openings", btns: [
           { icon: "\u{1F6AA}", labelKey: "tool.doors", drop: doorDrop, activeFn: () => editor.tool === "opening" && editor.pendingOpening.startsWith("door") },
@@ -4813,7 +5189,8 @@ ${xrefPos}
         ] },
         { labelKey: "grp.textlabels", btns: [
           { icon: "\u{1F3F7}", labelKey: "tool.roomlabel", drop: roomDrop, activeFn: () => editor.tool === "roomlabel" },
-          { icon: "T", labelKey: "tool.textbox", tool: "textbox" }
+          { icon: "T", labelKey: "tool.textbox", tool: "textbox" },
+          { icon: "\u2197", labelKey: "tool.leader", tool: "leader" }
         ] },
         { labelKey: "grp.review", btns: [
           { icon: "\u2601", labelKey: "tool.revcloud", drop: cloudDrop, activeFn: () => editor.tool === "revcloud" },
@@ -4901,6 +5278,10 @@ ${xrefPos}
     buildRibbon();
     if (tool === "wall")
       setHint("hint.wall");
+    else if (tool === "curve")
+      setHint("hint.curve");
+    else if (tool === "leader")
+      setHint("hint.leader");
     else if (tool === "dimension")
       setHint("hint.dimension");
     else if (tool === "opening")
@@ -5157,15 +5538,23 @@ ${xrefPos}
         ctx.stroke();
       } else if (pr.k === "rect") {
         const x = X(pr.x), y = Y(pr.y + pr.h), w = pr.w * scale, h = pr.h * scale;
-        if (pr.fill)
+        if (pr.fill) {
+          ctx.save();
+          if (pr.alpha != null)
+            ctx.globalAlpha = pr.alpha;
           ctx.fillRect(x, y, w, h);
-        else
+          ctx.restore();
+        } else
           ctx.strokeRect(x, y, w, h);
       } else if (pr.k === "circle") {
         ctx.arc(X(pr.c.x), Y(pr.c.y), pr.r * scale, 0, Math.PI * 2);
-        if (pr.fill)
+        if (pr.fill) {
+          ctx.save();
+          if (pr.alpha != null)
+            ctx.globalAlpha = pr.alpha;
           ctx.fill();
-        else
+          ctx.restore();
+        } else
           ctx.stroke();
       } else if (pr.k === "arc") {
         sampleArc(pr.c, pr.r, pr.a1, pr.a2).forEach((q, i) => i === 0 ? ctx.moveTo(X(q.x), Y(q.y)) : ctx.lineTo(X(q.x), Y(q.y)));
@@ -5174,13 +5563,27 @@ ${xrefPos}
         pr.pts.forEach((q, i) => i === 0 ? ctx.moveTo(X(q.x), Y(q.y)) : ctx.lineTo(X(q.x), Y(q.y)));
         if (pr.closed)
           ctx.closePath();
-        ctx.stroke();
+        if (pr.fill) {
+          ctx.save();
+          if (pr.alpha != null)
+            ctx.globalAlpha = pr.alpha;
+          ctx.fill();
+          ctx.restore();
+        } else
+          ctx.stroke();
       } else if (pr.k === "text") {
         const px = pr.size * scale;
         if (px >= 3.5) {
           ctx.font = `${pr.bold ? "bold " : ""}${px}px Arial`;
           ctx.textAlign = pr.align ?? "left";
-          ctx.fillText(pr.str, X(pr.p.x), Y(pr.p.y));
+          if (pr.angle) {
+            ctx.save();
+            ctx.translate(X(pr.p.x), Y(pr.p.y));
+            ctx.rotate(-pr.angle);
+            ctx.fillText(pr.str, 0, 0);
+            ctx.restore();
+          } else
+            ctx.fillText(pr.str, X(pr.p.x), Y(pr.p.y));
         }
       }
     }
@@ -5296,6 +5699,78 @@ ${xrefPos}
     lab.appendChild(selEl);
     body.appendChild(kind);
     body.appendChild(lab);
+    if ((e.kind === "polyline" || e.kind === "curve") && e.closed || e.kind === "circle" || e.kind === "rect") {
+      const fl = document.createElement("label");
+      fl.className = "props-lab";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!e.fill;
+      cb.addEventListener("change", () => {
+        editor.commit();
+        e.fill = cb.checked;
+        editor.afterChange();
+      });
+      fl.appendChild(cb);
+      fl.appendChild(document.createTextNode(" " + t("ui.fill")));
+      body.appendChild(fl);
+    }
+    if (e.kind === "block") {
+      const sl = document.createElement("label");
+      sl.className = "props-lab";
+      sl.textContent = t("ui.scale");
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "0.1";
+      inp.step = "0.5";
+      inp.value = String(e.scale ?? 1);
+      inp.addEventListener("change", () => {
+        const v = parseFloat(inp.value);
+        if (isFinite(v) && v > 0) {
+          editor.commit();
+          e.scale = v;
+          editor.afterChange();
+        }
+      });
+      sl.appendChild(inp);
+      body.appendChild(sl);
+    }
+    if (e.kind === "textbox") {
+      const sl = document.createElement("label");
+      sl.className = "props-lab";
+      sl.textContent = t("ui.textSize");
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "0.2";
+      inp.step = "0.1";
+      inp.value = String(e.size ?? 0.7);
+      inp.addEventListener("change", () => {
+        const v = parseFloat(inp.value);
+        if (isFinite(v) && v > 0) {
+          editor.commit();
+          e.size = v;
+          editor.afterChange();
+        }
+      });
+      sl.appendChild(inp);
+      body.appendChild(sl);
+      const al = document.createElement("label");
+      al.className = "props-lab";
+      al.textContent = t("ui.angle");
+      const ainp = document.createElement("input");
+      ainp.type = "number";
+      ainp.step = "5";
+      ainp.value = String(Math.round((e.angle ?? 0) * 180 / Math.PI));
+      ainp.addEventListener("change", () => {
+        const v = parseFloat(ainp.value);
+        if (isFinite(v)) {
+          editor.commit();
+          e.angle = v * Math.PI / 180;
+          editor.afterChange();
+        }
+      });
+      al.appendChild(ainp);
+      body.appendChild(al);
+    }
   }
   function refreshMaterials() {
     $("materialsTitle").textContent = t("ui.materials");

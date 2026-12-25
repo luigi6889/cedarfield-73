@@ -37,12 +37,23 @@
   #pageStage { position: relative; width: 100%; margin: 0 auto; border: 1.5px solid #b9ae97; border-radius: 4px; overflow: hidden; container-type: inline-size; touch-action: none; }
   #pageStage.size_letter { aspect-ratio: 8.5 / 11; max-width: 560px; }
   #pageStage.size_square { aspect-ratio: 1 / 1; max-width: 620px; }
+  #pageStage.size_poster { aspect-ratio: 3 / 4; max-width: 620px; }
   .pageBlock { position: absolute; padding: 1.2% 1.6%; overflow: hidden; cursor: pointer; line-height: 1.25; white-space: pre-wrap; word-break: break-word; }
   .pageBlock.blockSelected { outline: 3px solid #2e7d32; outline-offset: -1px; }
   .pageBlock.scale1 { font-size: 14px; font-size: 3cqw; }
   .pageBlock.scale2 { font-size: 19px; font-size: 4.2cqw; }
   .pageBlock.scale3 { font-size: 26px; font-size: 5.8cqw; }
   .pageBlock.scale4 { font-size: 36px; font-size: 8cqw; }
+  .pageBlock.scale5 { font-size: 46px; font-size: 10.5cqw; }
+  .pageBlock.scale6 { font-size: 60px; font-size: 14cqw; }
+  .pageBlock.font_serif { font-family: Georgia, "Times New Roman", Times, serif; }
+  .blkHl { font-weight: 750; }
+  /* Chess board blocks: a square diagram rendered from a FEN string */
+  .pageBlock.kindBoard { padding: 0; background: transparent; aspect-ratio: 1 / 1; }
+  .boardGrid { display: grid; width: 100%; height: 100%; font-size: 20px; }
+  .boardGrid .bsq { display: flex; align-items: center; justify-content: center; line-height: 1; overflow: hidden; font-size: 1em; }
+  .boardGrid .blab { display: flex; align-items: center; justify-content: center; line-height: 1; overflow: hidden; font-size: 0.34em; font-weight: 700; }
+  .boardBad { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 8px; text-align: center; font-size: 14px; background: #f2eee1; border: 1.5px dashed #b3392e; color: #b3392e; }
   .helpTopic { margin-bottom: 14px; }
   .helpTopic h3 { font-size: 16px; margin: 0 0 4px; }
   .helpTopic p { font-size: 15px; line-height: 1.5; margin: 0; color: #3c382e; }
@@ -82,6 +93,13 @@
     .printPage { position: relative; overflow: hidden; margin: 0 auto; }
     .printPage.size_letter { width: 8.5in; height: 11in; }
     .printPage.size_square { width: 8in; height: 8in; }
+    .printPage.size_poster { width: 18in; height: 24in; container-type: inline-size; }
+    .printPage.size_poster .scale1 { font-size: 20pt; }
+    .printPage.size_poster .scale2 { font-size: 28pt; }
+    .printPage.size_poster .scale3 { font-size: 40pt; }
+    .printPage.size_poster .scale4 { font-size: 58pt; }
+    .printPage.size_poster .scale5 { font-size: 80pt; }
+    .printPage.size_poster .scale6 { font-size: 110pt; }
     .printPage .pageBlock { cursor: default; }
   }
 </style>
@@ -107,9 +125,10 @@
   <div id="layoutToolbar">
     <button type="button" class="ghostBtn" id="addTextBtn"></button>
     <button type="button" class="ghostBtn" id="addBoxBtn"></button>
+    <button type="button" class="ghostBtn" id="addBoardBtn"></button>
     <div class="sizeField">
       <label class="fLabel" for="pageSizeSel" id="pageSizeLabel"></label>
-      <select class="fInput" id="pageSizeSel"><option value="letter"></option><option value="square"></option></select>
+      <select class="fInput" id="pageSizeSel"><option value="letter"></option><option value="square"></option><option value="poster"></option></select>
     </div>
     <button type="button" class="ghostBtn" id="expHtmlBtn"></button>
     <button type="button" class="ghostBtn" id="printBtn"></button>
@@ -155,20 +174,27 @@
    No assistant character (Wicho, Dec 23): plain static Help only. */
 var LAYOUT_LS_KEY = "layout_data_v1";
 var LAYOUT_MAX_PAGES = 20, LAYOUT_MAX_BLOCKS = 40, LAYOUT_MAX_TEXT = 2000;
-var LAYOUT_COLORS = ["#26221c", "#ffffff", "#ffb347", "#2e7d32", "#2b4a6f", "#b3392e"];
+var LAYOUT_COLORS = ["#26221c", "#ffffff", "#ffb347", "#2e7d32", "#2b4a6f", "#b3392e", "#C9A227", "#F5EFE0", "#C2410C"];
+var LAYOUT_BOARD_LIGHT = "#FFF8E7", LAYOUT_BOARD_DARK = "#B08D57", LAYOUT_GOLD = "#C9A227";
+var LAYOUT_GLYPHS = { k: "\u265A", q: "\u265B", r: "\u265C", b: "\u265D", n: "\u265E", p: "\u265F", K: "\u2654", Q: "\u2655", R: "\u2656", B: "\u2657", N: "\u2658", P: "\u2659" };
 
 var I18N = {
   en: {
     help: "Help", settings: "Settings", language: "Language",
     page: "Page", newPage: "New", deletePage: "Delete", pageName: "Page name",
-    untitled: "Untitled page", pageSize: "Page size", size_letter: "Letter (8.5 x 11)", size_square: "Square",
+    untitled: "Untitled page", pageSize: "Page size", size_letter: "Letter (8.5 x 11)", size_square: "Square", size_poster: "Poster (18 x 24)",
     pageBg: "Background", bg_paper: "Paper white", bg_ink: "Dark",
-    addText: "Add text block", addBox: "Add banner box",
+    addText: "Add text block", addBox: "Add banner box", addBoard: "Add chess board",
     blockEdit: "Block", noBlock: "Tap a block on the page to edit it.",
-    blockText: "Text", textSize: "Text size", scale1: "Small", scale2: "Medium", scale3: "Large", scale4: "Extra large",
+    blockText: "Text", textSize: "Text size", scale1: "Small", scale2: "Medium", scale3: "Large", scale4: "Extra large", scale5: "Huge", scale6: "Poster",
     bold: "Bold", align: "Alignment", align_l: "Left", align_c: "Center", align_r: "Right",
+    fontLabel: "Font", fontSans: "Sans", fontSerif: "Serif",
+    hlLabel: "Highlight phrase", hlPh: "Words to make stand out", hlInkLabel: "Highlight color",
+    kindBoard: "Chess board", fenLabel: "Position (FEN)", fenPh: "Paste a FEN position",
+    hlSqLabel: "Gold square (like c4)", coordsLabel: "Show coordinates",
+    fenBad: "That FEN does not parse. Check the position text.",
     inkColor: "Text color", fillColor: "Fill color", fillNone: "No fill",
-    color_26221c: "Ink", color_ffffff: "White", color_ffb347: "Amber", color_2e7d32: "Green", color_2b4a6f: "Navy", color_b3392e: "Red",
+    color_26221c: "Ink", color_ffffff: "White", color_ffb347: "Amber", color_2e7d32: "Green", color_2b4a6f: "Navy", color_b3392e: "Red", color_C9A227: "Gold", color_F5EFE0: "Cream", color_C2410C: "Burnt orange",
     posX: "X %", posY: "Y %", posW: "Width %", posH: "Height %",
     layerUp: "Bring forward", layerDown: "Send backward", blockDup: "Duplicate", blockDelete: "Delete block",
     kindText: "Text block", kindBox: "Banner box",
@@ -193,23 +219,29 @@ var I18N = {
     rentHeadline: "For Rent", rentDetail: "2 bed · 1 bath · Call for details", rentBanner: "Available now",
     lostHeadline: "Lost Dog", lostDetail: "Small brown dog, answers to Coco. Please call if you see him.", lostBanner: "Reward",
     helpTitle: "How Layout works",
-    h1t: "Blocks and layers", h1b: "A page is made of blocks: text blocks and banner boxes. Tap a block on the page to select it, drag it to move it, and use the editor under the page for its text, colors and size. A new flyer can start from a template. Blocks added later sit on top of earlier ones; Bring forward and Send backward change that order.",
+    h1t: "Blocks and layers", h1b: "A page is made of blocks: text blocks, banner boxes and chess boards. Tap a block on the page to select it, drag it to move it, and use the editor under the page for its text, colors and size. A new flyer can start from a template. Blocks added later sit on top of earlier ones; Bring forward and Send backward change that order.",
     h2t: "The percent fields", h2b: "X and Y say where the block's top-left corner sits, as a percent of the page. Width and Height are percents too. 0 is the left or top edge, 100 is the right or bottom edge. Percents mean the page looks the same on any screen and prints at full size.",
     h3t: "A flyer that reads at arm's length", h3b: "One headline big enough to read across a room, one offer, one phone number. If everything shouts, nothing does. The fixed color set is on purpose: any two of these colors look fine together.",
-    h4t: "Printing and sending a page out", h4b: "Print renders only the page, at full Letter or square size. Export .html makes one file with the page inside it that opens in any browser and prints the same.",
-    h5t: "The honest limits", h5b: "Rectangles only: no rotated blocks, one page at a time (longer writing belongs in Docs), and no photos or logos yet. Up to 20 pages, 40 blocks each. Everything lives on this device, inside Layout."
+    h4t: "Printing and sending a page out", h4b: "Print renders only the page, at full Letter, square or Poster (18 x 24) size. Export .html makes one file with the page inside it that opens in any browser and prints the same.",
+    h5t: "The honest limits", h5b: "Rectangles only: no rotated blocks, one page at a time (longer writing belongs in Docs), and no photos or logos yet. Up to 20 pages, 40 blocks each. Everything lives on this device, inside Layout.",
+    h6t: "Chess boards and posters", h6b: "Add a chess board block and paste a FEN position: the board draws itself from the FEN, square for square, so the position on the page is exactly the position in the text. Name one gold square (like c4) to mark the key square. The Highlight phrase in a text block prints those words bold in the highlight color, for the one move or price that matters. For a poster, pick the Poster page size, the Serif font and the two largest text sizes."
   },
   es: {
     help: "Ayuda", settings: "Ajustes", language: "Idioma",
     page: "Página", newPage: "Nueva", deletePage: "Borrar", pageName: "Nombre de la página",
-    untitled: "Página sin título", pageSize: "Tamaño de página", size_letter: "Carta (8.5 x 11)", size_square: "Cuadrada",
+    untitled: "Página sin título", pageSize: "Tamaño de página", size_letter: "Carta (8.5 x 11)", size_square: "Cuadrada", size_poster: "Póster (18 x 24)",
     pageBg: "Fondo", bg_paper: "Blanco papel", bg_ink: "Oscuro",
-    addText: "Agregar bloque de texto", addBox: "Agregar caja de anuncio",
+    addText: "Agregar bloque de texto", addBox: "Agregar caja de anuncio", addBoard: "Agregar tablero de ajedrez",
     blockEdit: "Bloque", noBlock: "Toca un bloque en la página para editarlo.",
-    blockText: "Texto", textSize: "Tamaño del texto", scale1: "Chico", scale2: "Mediano", scale3: "Grande", scale4: "Extra grande",
+    blockText: "Texto", textSize: "Tamaño del texto", scale1: "Chico", scale2: "Mediano", scale3: "Grande", scale4: "Extra grande", scale5: "Enorme", scale6: "Póster",
     bold: "Negrita", align: "Alineación", align_l: "Izquierda", align_c: "Centro", align_r: "Derecha",
+    fontLabel: "Letra", fontSans: "Sin serifa", fontSerif: "Con serifa",
+    hlLabel: "Frase destacada", hlPh: "Palabras para resaltar", hlInkLabel: "Color del destacado",
+    kindBoard: "Tablero de ajedrez", fenLabel: "Posición (FEN)", fenPh: "Pega una posición FEN",
+    hlSqLabel: "Casilla dorada (como c4)", coordsLabel: "Mostrar coordenadas",
+    fenBad: "Ese FEN no se puede leer. Revisa el texto de la posición.",
     inkColor: "Color del texto", fillColor: "Color de relleno", fillNone: "Sin relleno",
-    color_26221c: "Tinta", color_ffffff: "Blanco", color_ffb347: "Ámbar", color_2e7d32: "Verde", color_2b4a6f: "Azul marino", color_b3392e: "Rojo",
+    color_26221c: "Tinta", color_ffffff: "Blanco", color_ffb347: "Ámbar", color_2e7d32: "Verde", color_2b4a6f: "Azul marino", color_b3392e: "Rojo", color_C9A227: "Oro", color_F5EFE0: "Crema", color_C2410C: "Naranja quemado",
     posX: "X %", posY: "Y %", posW: "Ancho %", posH: "Alto %",
     layerUp: "Traer al frente", layerDown: "Enviar atrás", blockDup: "Duplicar", blockDelete: "Borrar bloque",
     kindText: "Bloque de texto", kindBox: "Caja de anuncio",
@@ -234,11 +266,12 @@ var I18N = {
     rentHeadline: "Se renta", rentDetail: "2 cuartos · 1 baño · Llama para detalles", rentBanner: "Disponible ahora",
     lostHeadline: "Perro perdido", lostDetail: "Perro café pequeño, responde a Coco. Por favor llama si lo ves.", lostBanner: "Recompensa",
     helpTitle: "Cómo funciona Layout",
-    h1t: "Bloques y capas", h1b: "Una página está hecha de bloques: bloques de texto y cajas de anuncio. Toca un bloque en la página para seleccionarlo, arrástralo para moverlo, y usa el editor bajo la página para su texto, colores y tamaño. Un volante nuevo puede empezar desde una plantilla. Los bloques agregados después quedan encima de los anteriores; Traer al frente y Enviar atrás cambian ese orden.",
+    h1t: "Bloques y capas", h1b: "Una página está hecha de bloques: bloques de texto, cajas de anuncio y tableros de ajedrez. Toca un bloque en la página para seleccionarlo, arrástralo para moverlo, y usa el editor bajo la página para su texto, colores y tamaño. Un volante nuevo puede empezar desde una plantilla. Los bloques agregados después quedan encima de los anteriores; Traer al frente y Enviar atrás cambian ese orden.",
     h2t: "Los campos de porcentaje", h2b: "X y Y dicen dónde está la esquina superior izquierda del bloque, como porcentaje de la página. Ancho y Alto también son porcentajes. 0 es el borde izquierdo o superior, 100 el derecho o inferior. Con porcentajes la página se ve igual en cualquier pantalla e imprime a tamaño completo.",
     h3t: "Un volante que se lee a un brazo de distancia", h3b: "Un titular lo bastante grande para leerse al otro lado del cuarto, una oferta, un número de teléfono. Si todo grita, nada se escucha. El conjunto fijo de colores es a propósito: dos de estos colores siempre se ven bien juntos.",
-    h4t: "Imprimir y enviar una página", h4b: "Imprimir muestra solo la página, a tamaño Carta completo o cuadrada. Exportar .html crea un archivo con la página adentro que abre en cualquier navegador e imprime igual.",
-    h5t: "Los límites honestos", h5b: "Solo rectángulos: sin bloques girados, una página a la vez (el texto largo va en Docs), y sin fotos ni logos todavía. Hasta 20 páginas, 40 bloques cada una. Todo vive en este dispositivo, dentro de Layout."
+    h4t: "Imprimir y enviar una página", h4b: "Imprimir muestra solo la página, a tamaño Carta completo, cuadrada o Póster (18 x 24). Exportar .html crea un archivo con la página adentro que abre en cualquier navegador e imprime igual.",
+    h5t: "Los límites honestos", h5b: "Solo rectángulos: sin bloques girados, una página a la vez (el texto largo va en Docs), y sin fotos ni logos todavía. Hasta 20 páginas, 40 bloques cada una. Todo vive en este dispositivo, dentro de Layout.",
+    h6t: "Tableros de ajedrez y pósteres", h6b: "Agrega un bloque de tablero y pega una posición FEN: el tablero se dibuja solo desde el FEN, casilla por casilla, así que la posición en la página es exactamente la del texto. Nombra una casilla dorada (como c4) para marcar la casilla clave. La Frase destacada en un bloque de texto imprime esas palabras en negrita con el color del destacado, para la jugada o el precio que importa. Para un póster, elige el tamaño Póster, la letra Con serifa y los dos tamaños de texto más grandes."
   }
 };
 
@@ -257,8 +290,8 @@ function layoutColorName(hex) { return tr("color_" + String(hex).replace("#", ""
 function layoutClampBlock(b) {
   b.x = Math.max(0, Math.min(95, +b.x || 0));
   b.y = Math.max(0, Math.min(95, +b.y || 0));
-  b.w = Math.max(5, Math.min(100, +b.w || 20));
-  b.h = Math.max(5, Math.min(100, +b.h || 10));
+  b.w = Math.max(2, Math.min(100, +b.w || 20));
+  b.h = Math.max(2, Math.min(100, +b.h || 10));
   if (b.x + b.w > 100) { b.w = 100 - b.x; }
   if (b.y + b.h > 100) { b.h = 100 - b.y; }
   return b;
@@ -374,12 +407,80 @@ function layoutSafeName(title) {
 
 /* ---------- Block rendering ---------- */
 function layoutBlockStyleAttr(b) {
+  if (b.kind === "board") {
+    /* A board is square by construction: width rules, aspect-ratio sets the height. */
+    return "left:" + b.x + "%;top:" + b.y + "%;width:" + b.w + "%;color:" + b.ink + ";";
+  }
   return "left:" + b.x + "%;top:" + b.y + "%;width:" + b.w + "%;height:" + b.h + "%;" +
     "color:" + b.ink + ";background:" + (b.fill === "none" ? "transparent" : b.fill) + ";" +
     "font-weight:" + (b.bold ? "750" : "400") + ";text-align:" + (b.align === "c" ? "center" : (b.align === "r" ? "right" : "left")) + ";";
 }
+/* Parse a FEN string into an 8x8 grid of piece letters ("" = empty).
+   Returns null when the placement field is not a legal 8x8 map. */
+function layoutParseFen(fen) {
+  var rows = String(fen || "").trim().split(/\s+/)[0].split("/");
+  if (rows.length !== 8) { return null; }
+  var grid = [];
+  for (var r = 0; r < 8; r++) {
+    var row = [];
+    var s = rows[r];
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch >= "1" && ch <= "8") { for (var k = 0; k < +ch; k++) { row.push(""); } }
+      else if ("pnbrqkPNBRQK".indexOf(ch) >= 0) { row.push(ch); }
+      else { return null; }
+    }
+    if (row.length !== 8) { return null; }
+    grid.push(row);
+  }
+  return grid;
+}
+/* Render a board block from its FEN: alternating house squares, piece
+   glyphs, coordinate labels, and at most one gold highlight square.
+   The position drawn is exactly the position the FEN names. */
+function layoutBoardHtml(b) {
+  var grid = layoutParseFen(b.fen);
+  if (!grid) { return '<div class="boardBad">' + layoutEsc(tr("fenBad")) + "</div>"; }
+  var coords = b.coords !== false;
+  var hlSq = String(b.hlSq || "").toLowerCase();
+  var files = "abcdefgh";
+  var colSpec = coords ? "6% repeat(8, 11.75%)" : "repeat(8, 12.5%)";
+  var rowSpec = coords ? "repeat(8, 11.75%) 6%" : "repeat(8, 12.5%)";
+  var glyphSize = Math.max(2, (b.w || 70) / 8 * 0.72);
+  var out = '<div class="boardGrid" style="font-size:' + glyphSize + 'cqw;grid-template-columns:' + colSpec + ';grid-template-rows:' + rowSpec + '">';
+  for (var r = 0; r < 8; r++) {
+    if (coords) { out += '<div class="blab">' + (8 - r) + "</div>"; }
+    for (var c = 0; c < 8; c++) {
+      var sqName = files[c] + (8 - r);
+      var bg = sqName === hlSq ? LAYOUT_GOLD : (((r + c) % 2 === 0) ? LAYOUT_BOARD_LIGHT : LAYOUT_BOARD_DARK);
+      var piece = grid[r][c];
+      out += '<div class="bsq" data-sq="' + sqName + '" style="background:' + bg + '">' + (piece ? layoutEsc(LAYOUT_GLYPHS[piece]) : "") + "</div>";
+    }
+  }
+  if (coords) {
+    out += '<div class="blab"></div>';
+    for (var f = 0; f < 8; f++) { out += '<div class="blab">' + files[f] + "</div>"; }
+  }
+  return out + "</div>";
+}
+/* Text block inner HTML: the block's highlight phrase (if any) renders
+   bold in the highlight color; everything else is plain escaped text. */
+function layoutBlockTextHtml(b) {
+  var text = String(b.text || "");
+  var hl = String(b.hl || "");
+  if (!hl) { return layoutEsc(text); }
+  var parts = text.split(hl);
+  if (parts.length < 2) { return layoutEsc(text); }
+  var span = '<span class="blkHl" style="color:' + (b.hlInk || LAYOUT_GOLD) + '">' + layoutEsc(hl) + "</span>";
+  return parts.map(function (p) { return layoutEsc(p); }).join(span);
+}
 function layoutBlockHtml(b, idx, forPrint) {
-  return '<div class="pageBlock scale' + b.scale + (idx === layoutSelIdx && !forPrint ? " blockSelected" : "") + '" data-idx="' + idx + '" style="' + layoutBlockStyleAttr(b) + '">' + layoutEsc(b.text) + "</div>";
+  var cls = "pageBlock scale" + b.scale +
+    (b.font === "serif" ? " font_serif" : "") +
+    (b.kind === "board" ? " kindBoard" : "") +
+    (idx === layoutSelIdx && !forPrint ? " blockSelected" : "");
+  var inner = b.kind === "board" ? layoutBoardHtml(b) : layoutBlockTextHtml(b);
+  return '<div class="' + cls + '" data-idx="' + idx + '" style="' + layoutBlockStyleAttr(b) + '">' + inner + "</div>";
 }
 function layoutStageHtml(page) {
   var out = "";
@@ -393,15 +494,22 @@ function layoutPageHtml(page, cls) {
 }
 function layoutExportHtmlString(page) {
   var css = "body{margin:0;background:#e8e2d2;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}" +
-    ".expPage{position:relative;overflow:hidden;margin:18px auto}" +
-    ".expPage.size_letter{width:8.5in;height:11in}.expPage.size_square{width:8in;height:8in}" +
+    ".expPage{position:relative;overflow:hidden;margin:18px auto;container-type:inline-size}" +
+    ".expPage.size_letter{width:8.5in;height:11in}.expPage.size_square{width:8in;height:8in}.expPage.size_poster{width:18in;height:24in}" +
     ".pageBlock{position:absolute;padding:1.2% 1.6%;overflow:hidden;line-height:1.25;white-space:pre-wrap;word-break:break-word;box-sizing:border-box}" +
-    ".scale1{font-size:11pt}.scale2{font-size:15pt}.scale3{font-size:21pt}.scale4{font-size:30pt}" +
+    ".scale1{font-size:11pt}.scale2{font-size:15pt}.scale3{font-size:21pt}.scale4{font-size:30pt}.scale5{font-size:40pt}.scale6{font-size:54pt}" +
+    ".expPage.size_poster .scale1{font-size:20pt}.expPage.size_poster .scale2{font-size:28pt}.expPage.size_poster .scale3{font-size:40pt}" +
+    ".expPage.size_poster .scale4{font-size:58pt}.expPage.size_poster .scale5{font-size:80pt}.expPage.size_poster .scale6{font-size:110pt}" +
+    ".font_serif{font-family:Georgia,'Times New Roman',Times,serif}.blkHl{font-weight:750}" +
+    ".kindBoard{padding:0;background:transparent;aspect-ratio:1/1}" +
+    ".boardGrid{display:grid;width:100%;height:100%;font-size:20px}" +
+    ".boardGrid .bsq{display:flex;align-items:center;justify-content:center;line-height:1;overflow:hidden;font-size:1em}" +
+    ".boardGrid .blab{display:flex;align-items:center;justify-content:center;line-height:1;overflow:hidden;font-size:0.34em;font-weight:700}" +
+    ".boardBad{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:8px;text-align:center;font-size:14px;background:#f2eee1;border:1.5px dashed #b3392e;color:#b3392e}" +
     "@media print{body{background:#fff}.expPage{margin:0}}";
   var blocks = "";
   for (var i = 0; i < page.blocks.length; i++) {
-    var b = page.blocks[i];
-    blocks += '<div class="pageBlock scale' + b.scale + '" style="' + layoutBlockStyleAttr(b) + '">' + layoutEsc(b.text) + "</div>";
+    blocks += layoutBlockHtml(page.blocks[i], i, true);
   }
   return "<!DOCTYPE html>\n<html lang=\"" + layoutLang() + "\"><head><meta charset=\"utf-8\"><title>" +
     layoutEsc(page.name || tr("untitled")) + "</title><style>" + css + "</style></head><body>\n" +
@@ -420,8 +528,10 @@ function layoutApplyLang() {
   var sizeSel = document.getElementById("pageSizeSel");
   sizeSel.options[0].textContent = tr("size_letter");
   sizeSel.options[1].textContent = tr("size_square");
+  sizeSel.options[2].textContent = tr("size_poster");
   document.getElementById("addTextBtn").textContent = "+ " + tr("addText");
   document.getElementById("addBoxBtn").textContent = "+ " + tr("addBox");
+  document.getElementById("addBoardBtn").textContent = "+ " + tr("addBoard");
   document.getElementById("blockFormTitle").textContent = tr("blockEdit");
   document.getElementById("expHtmlBtn").textContent = tr("expHtml");
   document.getElementById("printBtn").textContent = tr("printPage");
@@ -452,17 +562,16 @@ function layoutRenderPanel() {
   html += '<label class="fLabel" for="pageNameInput">' + layoutEsc(tr("pageName")) + "</label>";
   html += '<input class="fInput" id="pageNameInput" type="text" maxlength="120" value="' + layoutEsc(page ? (page.name || "") : "") + '">';
   html += '<label class="fLabel" for="pageBgSel">' + layoutEsc(tr("pageBg")) + "</label>";
-  html += '<select class="fInput" id="pageBgSel">' +
-    '<option value="#ffffff"' + (page && page.bg === "#ffffff" ? " selected" : "") + ">" + layoutEsc(tr("bg_paper")) + "</option>" +
-    '<option value="#26221c"' + (page && page.bg === "#26221c" ? " selected" : "") + ">" + layoutEsc(tr("bg_ink")) + "</option></select>";
+  html += '<select class="fInput" id="pageBgSel">' + layoutColorOptions(page ? page.bg : "#ffffff", false) + "</select>";
   html += '<h2 class="secTitle">' + layoutEsc(tr("layers")) + "</h2>";
   html += '<div id="layerList">';
   if (page) {
     for (var j = page.blocks.length - 1; j >= 0; j--) {
       var b = page.blocks[j];
-      var snippet = String(b.text || "").replace(/\s+/g, " ").slice(0, 26);
+      var snippet = b.kind === "board" ? String(b.fen || "").split(" ")[0].slice(0, 26) : String(b.text || "").replace(/\s+/g, " ").slice(0, 26);
+      var kindName = b.kind === "box" ? tr("kindBox") : (b.kind === "board" ? tr("kindBoard") : tr("kindText"));
       html += '<button type="button" class="layerRow' + (j === layoutSelIdx ? " layerActive" : "") + '" data-idx="' + j + '">' +
-        (j + 1) + ". " + layoutEsc(b.kind === "box" ? tr("kindBox") : tr("kindText")) + " — " + layoutEsc(snippet || tr("emptyBlock")) + "</button>";
+        (j + 1) + ". " + layoutEsc(kindName) + " — " + layoutEsc(snippet || tr("emptyBlock")) + "</button>";
     }
   }
   html += "</div>";
@@ -615,7 +724,7 @@ function layoutRenderHelp() {
   var host = document.getElementById("helpBody");
   var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + layoutEsc(tr("menuClose")) + '">&#10005;</button></div>';
   html += '<h2 class="secTitle">' + layoutEsc(tr("helpTitle")) + '</h2>';
-  var topics = ["h1", "h2", "h3", "h4", "h5"];
+  var topics = ["h1", "h2", "h3", "h4", "h5", "h6"];
   for (var i = 0; i < topics.length; i++) {
     html += '<div class="helpTopic"><h3>' + layoutEsc(tr(topics[i] + "t")) + '</h3><p>' + layoutEsc(tr(topics[i] + "b")) + '</p></div>';
   }
@@ -640,16 +749,31 @@ function layoutRenderForm() {
     return;
   }
   var html = "";
-  html += '<p class="fLabel" style="margin-top:0">' + layoutEsc(b.kind === "box" ? tr("kindBox") : tr("kindText")) + "</p>";
-  html += '<label class="fLabel" for="bfText">' + layoutEsc(tr("blockText")) + '</label>';
-  html += '<textarea class="fInput" id="bfText" maxlength="' + LAYOUT_MAX_TEXT + '">' + layoutEsc(b.text) + "</textarea>";
-  html += '<div class="btnRow"><div><label class="fLabel" for="bfScale">' + layoutEsc(tr("textSize")) + '</label><select class="fInput" id="bfScale">' +
-    [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (b.scale === n ? " selected" : "") + ">" + layoutEsc(tr("scale" + n)) + "</option>"; }).join("") + "</select></div>";
-  html += '<div><label class="fLabel" for="bfAlign">' + layoutEsc(tr("align")) + '</label><select class="fInput" id="bfAlign">' +
-    ["l", "c", "r"].map(function (a) { return '<option value="' + a + '"' + (b.align === a ? " selected" : "") + ">" + layoutEsc(tr("align_" + a)) + "</option>"; }).join("") + "</select></div></div>";
-  html += '<label class="checkRow"><input type="checkbox" id="bfBold"' + (b.bold ? " checked" : "") + "> " + layoutEsc(tr("bold")) + "</label>";
-  html += '<div class="btnRow"><div><label class="fLabel" for="bfInk">' + layoutEsc(tr("inkColor")) + '</label><select class="fInput" id="bfInk">' + layoutColorOptions(b.ink, false) + "</select></div>";
-  html += '<div><label class="fLabel" for="bfFill">' + layoutEsc(tr("fillColor")) + '</label><select class="fInput" id="bfFill">' + layoutColorOptions(b.fill, true) + "</select></div></div>";
+  html += '<p class="fLabel" style="margin-top:0">' + layoutEsc(b.kind === "box" ? tr("kindBox") : (b.kind === "board" ? tr("kindBoard") : tr("kindText"))) + "</p>";
+  if (b.kind === "board") {
+    html += '<label class="fLabel" for="bfFen">' + layoutEsc(tr("fenLabel")) + '</label>';
+    html += '<textarea class="fInput" id="bfFen" placeholder="' + layoutEsc(tr("fenPh")) + '">' + layoutEsc(b.fen || "") + "</textarea>";
+    if (!layoutParseFen(b.fen)) { html += '<p style="color:#b3392e;font-size:14px;margin:6px 0 0">' + layoutEsc(tr("fenBad")) + "</p>"; }
+    html += '<div class="btnRow"><div><label class="fLabel" for="bfHlSq">' + layoutEsc(tr("hlSqLabel")) + '</label><input class="fInput" id="bfHlSq" type="text" maxlength="2" value="' + layoutEsc(b.hlSq || "") + '"></div>';
+    html += '<div><label class="fLabel" for="bfInk">' + layoutEsc(tr("inkColor")) + '</label><select class="fInput" id="bfInk">' + layoutColorOptions(b.ink, false) + "</select></div></div>";
+    html += '<label class="checkRow"><input type="checkbox" id="bfCoords"' + (b.coords !== false ? " checked" : "") + "> " + layoutEsc(tr("coordsLabel")) + "</label>";
+  } else {
+    html += '<label class="fLabel" for="bfText">' + layoutEsc(tr("blockText")) + '</label>';
+    html += '<textarea class="fInput" id="bfText" maxlength="' + LAYOUT_MAX_TEXT + '">' + layoutEsc(b.text) + "</textarea>";
+    html += '<div class="btnRow"><div><label class="fLabel" for="bfScale">' + layoutEsc(tr("textSize")) + '</label><select class="fInput" id="bfScale">' +
+      [1, 2, 3, 4, 5, 6].map(function (n) { return '<option value="' + n + '"' + (b.scale === n ? " selected" : "") + ">" + layoutEsc(tr("scale" + n)) + "</option>"; }).join("") + "</select></div>";
+    html += '<div><label class="fLabel" for="bfAlign">' + layoutEsc(tr("align")) + '</label><select class="fInput" id="bfAlign">' +
+      ["l", "c", "r"].map(function (a) { return '<option value="' + a + '"' + (b.align === a ? " selected" : "") + ">" + layoutEsc(tr("align_" + a)) + "</option>"; }).join("") + "</select></div></div>";
+    html += '<div class="btnRow"><div><label class="fLabel" for="bfFont">' + layoutEsc(tr("fontLabel")) + '</label><select class="fInput" id="bfFont">' +
+      '<option value="sans"' + (b.font !== "serif" ? " selected" : "") + ">" + layoutEsc(tr("fontSans")) + '</option>' +
+      '<option value="serif"' + (b.font === "serif" ? " selected" : "") + ">" + layoutEsc(tr("fontSerif")) + "</option></select></div>";
+    html += '<div><label class="fLabel" for="bfHlInk">' + layoutEsc(tr("hlInkLabel")) + '</label><select class="fInput" id="bfHlInk">' + layoutColorOptions(b.hlInk || LAYOUT_GOLD, false) + "</select></div></div>";
+    html += '<label class="fLabel" for="bfHl">' + layoutEsc(tr("hlLabel")) + '</label>';
+    html += '<input class="fInput" id="bfHl" type="text" maxlength="80" placeholder="' + layoutEsc(tr("hlPh")) + '" value="' + layoutEsc(b.hl || "") + '">';
+    html += '<label class="checkRow"><input type="checkbox" id="bfBold"' + (b.bold ? " checked" : "") + "> " + layoutEsc(tr("bold")) + "</label>";
+    html += '<div class="btnRow"><div><label class="fLabel" for="bfInk">' + layoutEsc(tr("inkColor")) + '</label><select class="fInput" id="bfInk">' + layoutColorOptions(b.ink, false) + "</select></div>";
+    html += '<div><label class="fLabel" for="bfFill">' + layoutEsc(tr("fillColor")) + '</label><select class="fInput" id="bfFill">' + layoutColorOptions(b.fill, true) + "</select></div></div>";
+  }
   html += '<div class="numGrid">' +
     ["X", "Y", "W", "H"].map(function (k) {
       var val = k === "X" ? b.x : (k === "Y" ? b.y : (k === "W" ? b.w : b.h));
@@ -662,17 +786,32 @@ function layoutRenderForm() {
     '<button type="button" class="ghostBtn" id="bfDel">' + layoutEsc(tr("blockDelete")) + "</button></div>";
   host.innerHTML = html;
 
-  document.getElementById("bfText").addEventListener("input", function () {
-    var blk = layoutSelBlock();
-    if (!blk) { return; }
-    blk.text = this.value.slice(0, LAYOUT_MAX_TEXT);
-    layoutTouch(); layoutSave(); layoutRenderStageOnly();
-  });
-  document.getElementById("bfScale").addEventListener("change", function () { layoutFormSet("scale", parseInt(this.value, 10) || 1); });
-  document.getElementById("bfAlign").addEventListener("change", function () { layoutFormSet("align", this.value); });
-  document.getElementById("bfBold").addEventListener("change", function () { layoutFormSet("bold", !!this.checked); });
-  document.getElementById("bfInk").addEventListener("change", function () { layoutFormSet("ink", this.value); });
-  document.getElementById("bfFill").addEventListener("change", function () { layoutFormSet("fill", this.value); });
+  if (b.kind === "board") {
+    document.getElementById("bfFen").addEventListener("change", function () { layoutFormSet("fen", String(this.value).trim()); });
+    document.getElementById("bfHlSq").addEventListener("change", function () { layoutFormSet("hlSq", String(this.value).toLowerCase().trim()); });
+    document.getElementById("bfCoords").addEventListener("change", function () { layoutFormSet("coords", !!this.checked); });
+    document.getElementById("bfInk").addEventListener("change", function () { layoutFormSet("ink", this.value); });
+  } else {
+    document.getElementById("bfText").addEventListener("input", function () {
+      var blk = layoutSelBlock();
+      if (!blk) { return; }
+      blk.text = this.value.slice(0, LAYOUT_MAX_TEXT);
+      layoutTouch(); layoutSave(); layoutRenderStageOnly();
+    });
+    document.getElementById("bfScale").addEventListener("change", function () { layoutFormSet("scale", parseInt(this.value, 10) || 1); });
+    document.getElementById("bfAlign").addEventListener("change", function () { layoutFormSet("align", this.value); });
+    document.getElementById("bfFont").addEventListener("change", function () { layoutFormSet("font", this.value === "serif" ? "serif" : "sans"); });
+    document.getElementById("bfHl").addEventListener("input", function () {
+      var blk = layoutSelBlock();
+      if (!blk) { return; }
+      blk.hl = this.value.slice(0, 80);
+      layoutTouch(); layoutSave(); layoutRenderStageOnly();
+    });
+    document.getElementById("bfHlInk").addEventListener("change", function () { layoutFormSet("hlInk", this.value); });
+    document.getElementById("bfBold").addEventListener("change", function () { layoutFormSet("bold", !!this.checked); });
+    document.getElementById("bfInk").addEventListener("change", function () { layoutFormSet("ink", this.value); });
+    document.getElementById("bfFill").addEventListener("change", function () { layoutFormSet("fill", this.value); });
+  }
   var numKeys = ["X", "Y", "W", "H"];
   for (var n = 0; n < numKeys.length; n++) {
     (function (k) {
@@ -809,22 +948,25 @@ function layoutInit() {
   document.getElementById("pageSizeSel").addEventListener("change", function () {
     var page = layoutActivePage();
     if (!page) { return; }
-    page.size = this.value === "square" ? "square" : "letter";
+    page.size = this.value === "square" ? "square" : (this.value === "poster" ? "poster" : "letter");
     layoutTouch(); layoutSaveNow(); layoutRenderAll();
   });
   document.getElementById("addTextBtn").addEventListener("click", function () { layoutAddBlock("text"); });
   document.getElementById("addBoxBtn").addEventListener("click", function () { layoutAddBlock("box"); });
+  document.getElementById("addBoardBtn").addEventListener("click", function () { layoutAddBlock("board"); });
 
   var stage = document.getElementById("pageStage");
   stage.addEventListener("click", function (ev) {
     var el = ev.target;
-    if (!el.classList || !el.classList.contains("pageBlock")) { return; }
+    while (el && !(el.classList && el.classList.contains("pageBlock"))) { el = el.parentNode; }
+    if (!el || !el.classList) { return; }
     layoutSelIdx = parseInt(el.getAttribute("data-idx"), 10) || 0;
     layoutRenderAll();
   });
   stage.addEventListener("pointerdown", function (ev) {
     var el = ev.target;
-    if (!el.classList || !el.classList.contains("pageBlock")) { return; }
+    while (el && !(el.classList && el.classList.contains("pageBlock"))) { el = el.parentNode; }
+    if (!el || !el.classList) { return; }
     var page = layoutActivePage();
     var idx = parseInt(el.getAttribute("data-idx"), 10);
     if (!page || !page.blocks[idx]) { return; }
@@ -874,6 +1016,8 @@ function layoutAddBlock(kind) {
   var blk;
   if (kind === "box") {
     blk = { id: layoutUid(), kind: "box", x: 15, y: 40, w: 70, h: 12, text: "", scale: 2, bold: true, align: "c", ink: "#26221c", fill: "#ffb347" };
+  } else if (kind === "board") {
+    blk = { id: layoutUid(), kind: "board", x: 15, y: 12, w: 70, h: 70, text: "", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", hlSq: "", coords: true, scale: 2, bold: false, align: "c", ink: "#26221c", fill: "none" };
   } else {
     blk = { id: layoutUid(), kind: "text", x: 10, y: 45, w: 80, h: 12, text: "", scale: 2, bold: false, align: "l", ink: "#26221c", fill: "none" };
   }
