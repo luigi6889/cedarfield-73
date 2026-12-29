@@ -3,7 +3,7 @@
 // own; the single exception is the optional screenshot fill, which lazy-loads
 // its OCR reader (Tesseract.js) from a CDN the first time it is tapped —
 // those assets land in this cache too, so later scans work offline.
-var CACHE = "soe-cache-v19";
+var CACHE = "soe-cache-v20";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/icon-maskable-512.png", "./icons/icon-180.png"];

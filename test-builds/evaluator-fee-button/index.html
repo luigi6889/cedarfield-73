@@ -389,7 +389,7 @@
       <button class="bigbtn" onclick="saveSettings()">Save settings</button>
     </div>
     <div class="card">
-      <a class="bigbtn" style="margin-top:0;display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="https://sealmentor.net/fee-limits/" target="_blank" rel="noopener">Fee limits by state</a>
+      <a class="bigbtn" style="margin-top:0;display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="https://sealmentor.net/state-notary-standards/" target="_blank" rel="noopener">Fee limits by state</a>
       <p class="hint">The most your state allows per notarial act, with the law cited — opens the SealMentor repository.</p>
     </div>
   </section>
@@ -1212,7 +1212,7 @@ function scanScreenshot(input){
 // The log lives in soe_errlog (filled by the early head script). This
 // section only reads it and hands the text to the phone's own share /
 // mail / clipboard at the user's tap. The app sends nothing itself.
-var APP_VERSION = "soe-cache-v19";
+var APP_VERSION = "soe-cache-v20";
 function readErrLog(){
   try{ var a = JSON.parse(localStorage.getItem("soe_errlog") || "[]"); return Array.isArray(a) ? a : []; }
   catch(e){ return []; }
