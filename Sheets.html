@@ -89,8 +89,9 @@ button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
   padding: 8px 10px; border-bottom: 2px solid #2e7d32; background: #f8f5ee;
 }
 .menuCloseBtn {
-  min-width: 44px; min-height: 44px; font-size: 18px; font-weight: 700;
-  background: #fff; color: #33302a; border: 1.5px solid #cfc4ab; border-radius: 9px; cursor: pointer;
+  min-width: 44px; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 700;
+  background: #c23e2a; color: #fff; border: none; border-radius: 10px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
 }
 .menuCloseBtn:active { filter: brightness(.93); }
 .menuBtn {
@@ -281,7 +282,7 @@ button.smallBtn.danger { background: #fbeae8; color: #8f2b21; border-color: #d9a
 <div id="sheetMenuBackdrop" class="hiddenMenu"></div>
 <div id="sheetMenu" class="hiddenMenu" role="menu" aria-label="Sheet menu">
   <div class="menuHead">
-    <button type="button" class="menuCloseBtn" id="menuCloseBtn">&#10005;</button>
+    <button type="button" class="menuCloseBtn" id="menuCloseBtn">&#10005;<span class="menuCloseLabel">Close</span></button>
   </div>
   <button type="button" class="menuBtn" id="menuAddRow"></button>
   <button type="button" class="menuBtn" id="menuDelRow"></button>
@@ -1686,6 +1687,8 @@ function applyI18n() {
   el("menuImportCsv").textContent = tr("importCsv");
   el("menuPrint").textContent = tr("printSheet");
   el("menuCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  var mcLabels = document.querySelectorAll(".menuCloseLabel");
+  for (var mcI = 0; mcI < mcLabels.length; mcI++) { mcLabels[mcI].textContent = tr("menuClose"); }
   var fmtSel = el("fmtSelect");
   fmtSel.options[0].textContent = tr("fmtGeneral");
   fmtSel.options[1].textContent = tr("fmtNumber");

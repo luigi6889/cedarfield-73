@@ -68,7 +68,7 @@
   #layoutMenu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 260; width: 320px; max-width: 85vw; background: #fff; box-shadow: -6px 0 24px rgba(40,35,20,.28); display: flex; flex-direction: column; overflow-y: auto; transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
   #layoutMenu.hiddenMenu { transform: translateX(106%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
   .menuHead { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 8px 10px; border-bottom: 2px solid #2e7d32; background: #f8f5ee; }
-  .menuCloseBtn { min-width: 44px; min-height: 44px; font-size: 18px; font-weight: 700; background: #fff; color: #33302a; border: 1.5px solid #cfc4ab; border-radius: 9px; cursor: pointer; }
+  .menuCloseBtn { min-width: 44px; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 700; background: #c23e2a; color: #fff; border: none; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: inherit; }
   #panelBody { padding: 6px 14px 20px; }
   .layerRow { display: block; width: 100%; text-align: left; min-height: 44px; margin: 6px 0; padding: 9px 12px; font-size: 14.5px; font-family: inherit; background: #f2eee1; border: 1.5px solid #cfc4ab; border-radius: 10px; cursor: pointer; color: #26221c; }
   .layerRow.layerActive { background: #d9ecd4; border-color: #2e7d32; font-weight: 650; }
@@ -146,7 +146,7 @@
 
 <div id="layoutMenuBackdrop" class="hiddenMenu"></div>
 <aside id="layoutMenu" class="hiddenMenu">
-  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;</button></div>
+  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;<span class="menuCloseLabel">Close</span></button></div>
   <div id="panelBody"></div>
 </aside>
 
@@ -156,7 +156,7 @@
   <div class="tplWrap">
     <div class="tplHead">
       <h2 class="secTitle" id="tplTitle"></h2>
-      <button type="button" class="menuCloseBtn" id="tplCloseBtn" aria-label="Close">&#10005;</button>
+      <button type="button" class="menuCloseBtn" id="tplCloseBtn" aria-label="Close">&#10005;<span class="menuCloseLabel">Close</span></button>
     </div>
     <div id="tplGrid"></div>
   </div>
@@ -523,6 +523,8 @@ function layoutApplyLang() {
   document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
   document.getElementById("menuCloseBtn").setAttribute("aria-label", tr("menuClose"));
   document.getElementById("tplCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  var mcLabels = document.querySelectorAll(".menuCloseLabel");
+  for (var mcI = 0; mcI < mcLabels.length; mcI++) { mcLabels[mcI].textContent = tr("menuClose"); }
   document.getElementById("tplTitle").textContent = tr("tplTitle");
   document.getElementById("pageSizeLabel").textContent = tr("pageSize");
   var sizeSel = document.getElementById("pageSizeSel");
@@ -722,7 +724,7 @@ function layoutCreateFromTemplate(key) {
 }
 function layoutRenderHelp() {
   var host = document.getElementById("helpBody");
-  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + layoutEsc(tr("menuClose")) + '">&#10005;</button></div>';
+  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + layoutEsc(tr("menuClose")) + '">&#10005;<span class="menuCloseLabel">' + layoutEsc(tr("menuClose")) + '</span></button></div>';
   html += '<h2 class="secTitle">' + layoutEsc(tr("helpTitle")) + '</h2>';
   var topics = ["h1", "h2", "h3", "h4", "h5", "h6"];
   for (var i = 0; i < topics.length; i++) {

@@ -148,6 +148,7 @@
     display: flex; align-items: center; justify-content: center; padding: 0;
   }
   .winBtnClose { background: #e0533d; }
+  .winBtnCloseLabel { display: none; }
   .winBtnMin { background: #d9a441; }
   .winBtnMax { background: #7d9b5a; }
   .winBtn:hover { filter: brightness(1.12); }
@@ -245,7 +246,19 @@
       border-radius: 0; border: none; min-width: 0; min-height: 0;
     }
     .winBtnMin, .winBtnMax { display: none; }
-    .winBtnClose { width: 48px; height: 38px; border-radius: 0; background: transparent; color: #e0533d; font-size: 16px; }
+    /* Phone close control (v8 fix, Dad's catch Dec 29): the old phone close
+       was a bare 16px red glyph on a transparent 48x38 strip in the left
+       button cluster — testers could not find it. Now the close is a solid
+       high-contrast pill at the RIGHT end of the titlebar, glyph + the word
+       "Close", 44px tall and at least 96px wide. */
+    .winTitlebar { height: 52px; }
+    .winTitle { order: 1; }
+    .winBtns { order: 2; margin-left: auto; }
+    .winBtnClose {
+      width: auto; min-width: 96px; height: 44px; border-radius: 10px; padding: 0 16px;
+      background: #c23e2a; color: #fff; font-size: 15px; font-weight: 700; font-family: inherit; gap: 7px;
+    }
+    .winBtnCloseLabel { display: inline; }
     .fileRow button { min-height: 44px; }
   }
 </style>
@@ -402,7 +415,7 @@ function basaltLaunchApp(appId) {
   titlebar.className = "winTitlebar";
   titlebar.innerHTML =
     '<div class="winBtns">' +
-      '<button type="button" class="winBtn winBtnClose" aria-label="Close window">&#10005;</button>' +
+      '<button type="button" class="winBtn winBtnClose" aria-label="Close window"><span class="winBtnCloseGlyph" aria-hidden="true">&#10005;</span><span class="winBtnCloseLabel">Close</span></button>' +
       '<button type="button" class="winBtn winBtnMin" aria-label="Minimize window">&#8722;</button>' +
       '<button type="button" class="winBtn winBtnMax" aria-label="Maximize window">&#43;</button>' +
     "</div>" +

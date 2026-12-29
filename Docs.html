@@ -83,7 +83,7 @@
   #docMenu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 260; width: 320px; max-width: 85vw; background: #fff; box-shadow: -6px 0 24px rgba(40,35,20,.28); display: flex; flex-direction: column; overflow-y: auto; transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
   #docMenu.hiddenMenu { transform: translateX(106%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
   .menuHead { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 8px 10px; border-bottom: 2px solid #2e7d32; background: #f8f5ee; }
-  .menuCloseBtn { min-width: 44px; min-height: 44px; font-size: 18px; font-weight: 700; background: #fff; color: #33302a; border: 1.5px solid #cfc4ab; border-radius: 9px; cursor: pointer; }
+  .menuCloseBtn { min-width: 44px; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 700; background: #c23e2a; color: #fff; border: none; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: inherit; }
   .menuCloseBtn:active { filter: brightness(.93); }
   #panelBody { padding: 6px 14px 20px; }
 
@@ -142,7 +142,7 @@
 
 <div id="docMenuBackdrop" class="hiddenMenu"></div>
 <aside id="docMenu" class="hiddenMenu">
-  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;</button></div>
+  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;<span class="menuCloseLabel">Close</span></button></div>
   <div id="panelBody"></div>
 </aside>
 
@@ -591,6 +591,8 @@ function docsApplyLang() {
   document.getElementById("helpBtn").textContent = "❓ " + tr("help");
   document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
   document.getElementById("menuCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  var mcLabels = document.querySelectorAll(".menuCloseLabel");
+  for (var mcI = 0; mcI < mcLabels.length; mcI++) { mcLabels[mcI].textContent = tr("menuClose"); }
   document.getElementById("docTitleInput").setAttribute("placeholder", tr("untitled"));
   document.getElementById("blockAddBtn").textContent = "+ " + tr("addBlock");
   document.getElementById("fmtDoneBtn").textContent = tr("done");
@@ -600,7 +602,7 @@ function docsApplyLang() {
 }
 function docsRenderHelp() {
   var host = document.getElementById("helpBody");
-  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + docsEsc(tr("menuClose")) + '">&#10005;</button></div>';
+  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + docsEsc(tr("menuClose")) + '">&#10005;<span class="menuCloseLabel">' + docsEsc(tr("menuClose")) + '</span></button></div>';
   html += '<h2 class="secTitle">' + docsEsc(tr("helpTitle")) + "</h2>";
   var topics = ["h1", "h2", "h3", "h4", "h5", "h6"];
   for (var i = 0; i < topics.length; i++) {

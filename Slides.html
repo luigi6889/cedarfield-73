@@ -98,7 +98,7 @@
   #slidesMenu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 260; width: 320px; max-width: 85vw; background: #fff; box-shadow: -6px 0 24px rgba(40,35,20,.28); display: flex; flex-direction: column; overflow-y: auto; transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
   #slidesMenu.hiddenMenu { transform: translateX(106%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
   .menuHead { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 8px 10px; border-bottom: 2px solid #2e7d32; background: #f8f5ee; }
-  .menuCloseBtn { min-width: 44px; min-height: 44px; font-size: 18px; font-weight: 700; background: #fff; color: #33302a; border: 1.5px solid #cfc4ab; border-radius: 9px; cursor: pointer; }
+  .menuCloseBtn { min-width: 44px; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 700; background: #c23e2a; color: #fff; border: none; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: inherit; }
   #panelBody { padding: 6px 14px 20px; }
 
   /* ---------- Help overlay ---------- */
@@ -176,7 +176,7 @@
 
 <div id="slidesMenuBackdrop" class="hiddenMenu"></div>
 <aside id="slidesMenu" class="hiddenMenu">
-  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;</button></div>
+  <div class="menuHead"><button type="button" class="menuCloseBtn" id="menuCloseBtn" aria-label="Close">&#10005;<span class="menuCloseLabel">Close</span></button></div>
   <div id="panelBody"></div>
 </aside>
 
@@ -188,7 +188,7 @@
     <button type="button" class="pBtn" id="presentPrevBtn" aria-label="Previous">&#8592;</button>
     <span class="pCount" id="presentCounter"></span>
     <button type="button" class="pBtn" id="presentNextBtn" aria-label="Next">&#8594;</button>
-    <button type="button" class="pBtn" id="presentCloseBtn" aria-label="Close">&#10005;</button>
+    <button type="button" class="pBtn" id="presentCloseBtn" aria-label="Close">&#10005;<span class="menuCloseLabel">Close</span></button>
   </div>
 </div>
 
@@ -487,6 +487,8 @@ function slidesApplyLang() {
   document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
   document.getElementById("editorMenuBtn").setAttribute("aria-label", tr("menu"));
   document.getElementById("menuCloseBtn").setAttribute("aria-label", tr("menuClose"));
+  var mcLabels = document.querySelectorAll(".menuCloseLabel");
+  for (var mcI = 0; mcI < mcLabels.length; mcI++) { mcLabels[mcI].textContent = tr("menuClose"); }
   document.getElementById("backHomeBtn").setAttribute("aria-label", tr("back"));
   document.getElementById("presentBtn").textContent = "▶ " + tr("present");
   document.getElementById("slideAddBtn").setAttribute("aria-label", tr("addSlide"));
@@ -503,7 +505,7 @@ function slidesApplyLang() {
 }
 function slidesRenderHelp() {
   var host = document.getElementById("helpBody");
-  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + slidesEsc(tr("menuClose")) + '">&#10005;</button></div>';
+  var html = '<div class="menuHead" style="border-radius:10px;margin-bottom:12px"><button type="button" class="menuCloseBtn" id="helpCloseBtn" aria-label="' + slidesEsc(tr("menuClose")) + '">&#10005;<span class="menuCloseLabel">' + slidesEsc(tr("menuClose")) + '</span></button></div>';
   html += '<h2 class="secTitle">' + slidesEsc(tr("helpTitle")) + "</h2>";
   var topics = ["h1", "h2", "h3", "h4", "h5"];
   for (var i = 0; i < topics.length; i++) {
