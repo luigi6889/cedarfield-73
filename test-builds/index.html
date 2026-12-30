@@ -112,10 +112,18 @@
     if (bannerT > 0) bannerT -= dt;
     score = Math.floor(distanceM) + parcels * 50 + deliveries * 250;
 
-    // steering
+    // steering: finger-follow first (the penguin tracks your finger),
+    // then keys, then glide to a stop
     var accel = 1500;
-    if (steerDir !== 0) penguin.vx += steerDir * accel * dt;
-    penguin.vx *= Math.pow(0.0015, dt); // damping
+    if (activePointer) {
+      var wantVx = (activePointer.x - penguin.x) * 11;
+      if (wantVx > 560) wantVx = 560;
+      if (wantVx < -560) wantVx = -560;
+      penguin.vx += (wantVx - penguin.vx) * Math.min(1, dt * 16);
+    } else {
+      if (steerDir !== 0) penguin.vx += steerDir * accel * dt;
+      penguin.vx *= Math.pow(0.0015, dt); // damping
+    }
     var maxVx = 430;
     if (penguin.vx > maxVx) penguin.vx = maxVx;
     if (penguin.vx < -maxVx) penguin.vx = -maxVx;
@@ -338,7 +346,7 @@
     ctx.fillStyle = '#dceefb';
     ctx.fillText('The signing package must reach the post office!', W / 2, H * 0.505);
     ctx.font = '16px Georgia';
-    ctx.fillText('Steer: hold the left or right half of the screen', W / 2, H * 0.56);
+    ctx.fillText('Steer: drag your finger — he follows it', W / 2, H * 0.56);
     ctx.fillText('or use the arrow keys / A and D', W / 2, H * 0.585);
     ctx.fillText('Dodge the trees and rocks. Grab the parcels: +50 each.', W / 2, H * 0.63);
     ctx.fillStyle = '#ffd873';
@@ -403,10 +411,15 @@
   function computeSteer() {
     if (keysDown.left) steerDir = -1;
     else if (keysDown.right) steerDir = 1;
-    else if (activePointer) steerDir = activePointer.dir;
     else steerDir = 0;
   }
   var activePointer = null;
+
+  function toGameX(ev) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width) return ev.clientX;
+    return (ev.clientX - rect.left) * (W / rect.width);
+  }
 
   function handleTapOrHold(x) {
     if (mode === MODE_START) { startRun(); return true; }
@@ -416,14 +429,12 @@
 
   canvas.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
-    if (handleTapOrHold(ev.clientX)) return;
-    activePointer = { id: ev.pointerId, dir: ev.clientX < W / 2 ? -1 : 1 };
-    computeSteer();
+    activePointer = { id: ev.pointerId, x: toGameX(ev) };
+    handleTapOrHold(ev.clientX);
   });
   canvas.addEventListener('pointermove', function (ev) {
     if (activePointer && ev.pointerId === activePointer.id) {
-      activePointer.dir = ev.clientX < W / 2 ? -1 : 1;
-      computeSteer();
+      activePointer.x = toGameX(ev);
     }
   });
   function releasePointer(ev) {
