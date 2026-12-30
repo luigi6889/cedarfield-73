@@ -73,8 +73,13 @@
    nuevo gana su lugar del mismo modo: abierto y verificado primero.
    ========================================================================== */
 var LINKS = {
+    /* 30 de diciembre de 2026: Wicho report\u00f3 que el enlace no le
+       cargaba en el tel\u00e9fono. El PDF segu\u00eda vivo (200, 4.6 MB) pero
+       el primario era http:// \u2014 iOS frena descargas inseguras desde
+       una p\u00e1gina https. El mismo archivo responde por https://
+       (verificado ese d\u00eda); el primario pas\u00f3 a https. */
   fenamac: {  /* FENAMAC · CONADE · SEP — Manual para el Entrenador de Ajedrez */
-    primary:   'http://tebaevmartinez.com/documentos/manual_ajedrez.pdf',
+    primary:   'https://tebaevmartinez.com/documentos/manual_ajedrez.pdf',
     /* SIN respaldo institucional verificado al 29 de diciembre de 2026 —
        la cacería no encontró ningún segundo anfitrión oficial que sirva
        el manual combinado idéntico (ver FALLBACKS.md). Si el primario
