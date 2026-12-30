@@ -75,6 +75,28 @@ var LINKS = {
          and the book's long-standing survivor home. */
       'https://il-chess.org/wp-content/uploads/2010/08/ccf_beginner-intermediate-curriculum_2015.pdf'
     ]
+  },
+  uschess: {  /* US Chess — A Guide to Scholastic Chess (11th ed.) */
+    /* The national federation's book for teachers/coaches on starting
+       and running a school chess club; the book itself states it is
+       "provided FREE to all schools and scholastic organizers."
+       Scouted and verified Dec 30, 2026 (opened the PDF; 1.1 MB,
+       https direct). Beware the old http://uschess.org edition —
+       http fails the door rule (iOS blocks insecure downloads).
+       Added at Wicho's word Dec 30, 2026. NO verified fallback yet —
+       if the primary dies, hunt a replacement first. */
+    primary:   'https://new.uschess.org/sites/default/files/media/documents/11th-edition-guide-to-scholastic-chess-6-29-21.pdf',
+    fallbacks: [ ]
+  },
+  saintlouis: {  /* Saint Louis Chess Club — Learn to Read & Write Chess */
+    /* Free notation workbook by Dr. Jeanne Cairns Sinquefield; the
+       club's FAQ: "the PDF is completely free to download in 22
+       languages." Scouted and verified Dec 30, 2026 (opened the PDF;
+       3.2 MB, https direct — direct PDF to match the Spanish door's
+       style). Added at Wicho's word Dec 30, 2026. NO verified
+       fallback yet. */
+    primary:   'https://saintlouischessclub.org/wp-content/uploads/2025/08/RWC_English.pdf',
+    fallbacks: [ ]
   }
 };
 
@@ -92,10 +114,12 @@ var COPY = {
   head: 'TEACH A KID TO PLAY',
   monkLine: '\u201CYou\u2019re stepping out of the monastery for a moment.\u201D',
   intro: 'A door for adults teaching kids chess. Everything behind it is theirs, not ours \u2014 the Monk just points down the road.',
-  smallPrint: 'Small print: we suggest opening it after our lessons. The book assumes you already know how to play.',
+  smallPrint: 'Small print: we suggest opening them after our lessons. They assume you already know how to play.',
   closing: 'Everything on this page was made by other people, and given away freely. None of it is ours \u2014 we only point down the road, with thanks.',
   items: [
-    { link: 'ccf', name: 'Chicago Chess Foundation + Illinois Chess Association', desc: 'A free book: about 50 lessons for teaching kids chess, in one PDF.', dest: 'chicagochessfoundation.org \u00B7 PDF \u2197' }
+    { link: 'ccf', name: 'Chicago Chess Foundation + Illinois Chess Association', desc: 'A free book: about 50 lessons for teaching kids chess, in one PDF.', dest: 'chicagochessfoundation.org \u00B7 PDF \u2197' },
+    { link: 'uschess', name: 'US Chess \u00B7 A Guide to Scholastic Chess \u00B7 United States', desc: 'A free book from the national federation: how to start and run a school chess club, lesson-plan ideas included, in one PDF.', dest: 'uschess.org \u00B7 PDF \u2197' },
+    { link: 'saintlouis', name: 'Saint Louis Chess Club \u00B7 Learn to Read & Write Chess', desc: 'A free workbook that teaches kids to read and write chess moves, step by step, in one PDF.', dest: 'saintlouischessclub.org \u00B7 PDF \u2197' }
   ]
 };
 
