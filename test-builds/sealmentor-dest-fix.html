@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SealMentor</title>
+<style>
+  :root{
+    --navy:#1e3a5f; --navy2:#162c47; --cream:#f7f1e3; --paper:#fffdf7;
+    --gold:#c9a86a; --ink:#22303f; --muted:#6b7684; --line:#e3dcc9;
+    --good:#1e7a46; --goodbg:#e6f4ec; --warn:#9a6a00; --warnbg:#fdf3d7;
+    --bad:#b3362b; --badbg:#fbe9e7; --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--cream); color:var(--ink); font-size:17px; line-height:1.45}
+  header{position:relative; background:linear-gradient(160deg,var(--navy),var(--navy2)); color:var(--cream);
+    padding:22px 18px 18px; border-bottom:4px solid var(--gold)}
+  .doorbtn{width:100%; border:1.5px solid var(--navy); border-radius:14px; padding:13px; font-size:17px;
+    font-weight:800; background:transparent; color:var(--navy); cursor:pointer; min-height:52px;
+    display:flex; align-items:center; justify-content:center; gap:8px}
+  .doorbtn .gg{font-size:23px; line-height:1}
+  .brandrow{display:flex; align-items:center; gap:10px}
+  .brandlogo{width:44px; height:44px; border-radius:11px; flex:none; display:block}
+  .eyebrow{color:#a07d2c; font-size:12px; font-weight:800; letter-spacing:1.6px; margin:0 0 8px}
+  .p-scheduled{background:var(--warnbg); color:var(--warn)}
+  .p-done{background:#fff; color:var(--muted); border:1.5px solid var(--muted)}
+  .p-paid{background:var(--goodbg); color:var(--good)}
+  .p-direct{background:#fff; color:var(--navy); border:1.5px solid var(--navy)}
+  .secthead{font-size:14px; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+    color:var(--navy); margin:18px 0 10px}
+  .secthead:first-child{margin-top:0}
+  header h1{margin:0; font-size:24px; letter-spacing:.2px}
+  header p{margin:4px 0 0; font-size:14px; opacity:.85}
+  main{max-width:640px; margin:0 auto; padding:16px 14px 40px}
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(30,58,95,.06)}
+  .card h2{margin:0 0 10px; font-size:15px; text-transform:uppercase; letter-spacing:1px; color:var(--navy)}
+  label{display:block; font-weight:600; font-size:14px; margin:12px 0 5px}
+  label:first-of-type{margin-top:0}
+  input,select,textarea{width:100%; font-size:17px; padding:13px 12px; border:1.5px solid #cfc7ae;
+    border-radius:12px; background:#fff; color:var(--ink); min-height:52px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold); border-color:var(--gold)}
+  textarea{font-family:inherit; resize:vertical; line-height:1.4}
+  .row{display:flex; gap:10px} .row>div{flex:1}
+  .seg{display:flex; background:#eee6d2; border-radius:12px; padding:4px; gap:4px}
+  .seg button{flex:1; border:0; background:transparent; padding:12px 6px; font-size:15px; font-weight:700;
+    border-radius:9px; color:var(--navy); cursor:pointer; min-height:48px}
+  .seg button.on{background:var(--navy); color:var(--cream)}
+  .hint{font-size:13px; color:var(--muted); margin-top:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;max-width:92%;background:var(--navy);color:var(--cream);padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;line-height:1.35;display:none;text-align:center}
+  .bigbtn{width:100%; border:0; border-radius:14px; padding:17px; font-size:19px; font-weight:800;
+    background:var(--navy); color:var(--cream); cursor:pointer; min-height:60px; margin-top:14px}
+  .bigbtn:active{background:var(--navy2)}
+  .ghostbtn{width:100%; border:1.5px solid var(--navy); border-radius:14px; padding:13px; font-size:16px;
+    font-weight:700; background:transparent; color:var(--navy); cursor:pointer; min-height:52px; margin-top:10px}
+  #result{display:none}
+  .verdict{border-radius:14px; padding:16px; text-align:center; margin-bottom:12px}
+  .verdict .v{font-size:30px; font-weight:900; letter-spacing:.5px}
+  .verdict .s{font-size:15px; margin-top:2px}
+  .v-accept{background:var(--goodbg); color:var(--good); border:1.5px solid var(--good)}
+  .v-counter{background:var(--warnbg); color:var(--warn); border:1.5px solid var(--warn)}
+  .v-pass{background:var(--badbg); color:var(--bad); border:1.5px solid var(--bad)}
+  table{width:100%; border-collapse:collapse; font-size:15px}
+  td{padding:7px 2px; border-bottom:1px solid #f0ead8}
+  td:last-child{text-align:right; font-weight:700; font-variant-numeric:tabular-nums}
+  tr.total td{border-bottom:0; font-size:17px}
+  .tabs{display:flex; gap:8px; margin-bottom:16px}
+  .tabs button{flex:1; padding:13px; font-size:16px; font-weight:700; border-radius:12px; cursor:pointer;
+    border:1.5px solid var(--navy); background:transparent; color:var(--navy); min-height:52px}
+  .tabs button.on{background:var(--navy); color:var(--cream)}
+  .hist{border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; background:#fff}
+  .hist .top{display:flex; justify-content:space-between; font-weight:800}
+  .hist .meta{font-size:13px; color:var(--muted)}
+  .pill{font-size:11px; font-weight:800; letter-spacing:.6px; padding:2px 8px; border-radius:999px}
+  .p-accept{background:var(--goodbg); color:var(--good)} .p-counter{background:var(--warnbg); color:var(--warn)}
+  .p-pass{background:var(--badbg); color:var(--bad)}
+  .del{border:0; background:none; color:var(--bad); font-size:13px; font-weight:700; cursor:pointer;
+    padding:12px 6px; min-height:44px}
+  .summary{display:flex; gap:8px; text-align:center}
+  .summary div{flex:1; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 4px}
+  .summary b{display:block; font-size:22px}
+  .summary span{font-size:12px; color:var(--muted)}
+  footer{max-width:640px; margin:0 auto; padding:0 14px 30px; font-size:13px; color:var(--muted)}
+  .hidden{display:none}
+</style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1e3a5f">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SealMentor">
+</head>
+<body>
+<header>
+  <div class="brandrow">
+    <img class="brandlogo" src="data:image/png;base64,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" alt="SealMentor" width="44" height="44">
+    <h1>SealMentor</h1>
+  </div>
+  <p>Know your numbers before you answer. Private — everything stays on this phone.</p>
+</header>
+
+<main>
+  <div class="seg" style="margin-bottom:16px">
+    <button id="areaEval" class="on" onclick="showArea('eval')">Offer Evaluator</button>
+    <button id="areaPost" onclick="showArea('post')">Post Signing</button>
+  </div>
+
+  <!-- ============ OFFER EVALUATOR ============ -->
+  <section id="paneEval">
+    <div class="card">
+      <p class="eyebrow">Before you answer</p>
+      <h2>The offer</h2>
+      <label for="fee">Offered fee ($)</label>
+      <input id="fee" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 85">
+      <label for="type">Signing type</label>
+      <select id="type" onchange="typeDefaults()">
+        <option value="refi">Refinance</option>
+        <option value="purchase">Purchase</option>
+        <option value="seller">Seller package</option>
+        <option value="buyer">Buyer package</option>
+        <option value="heloc">HELOC</option>
+        <option value="reverse">Reverse mortgage</option>
+        <option value="loanmod">Loan modification</option>
+        <option value="loanapp">Loan application</option>
+        <option value="debt">Debt consolidation</option>
+        <option value="commercial">Commercial loan</option>
+        <option value="construction">Construction loan</option>
+        <option value="general">General notary work</option>
+      </select>
+      <button type="button" class="ghostbtn" id="scanBtn" onclick="document.getElementById('scanFile').click()">Fill from a screenshot</button>
+      <input type="file" id="scanFile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="scanScreenshot(this)">
+      <p class="hint" id="scanNote">Your screenshot is read right here on this phone — never uploaded, never saved. Only the offer numbers get filled in.</p>
+    </div>
+
+    <div class="card">
+      <h2>Distance</h2>
+      <div class="seg">
+        <button id="segManual" class="on" onclick="setMode('manual')">I'll type miles</button>
+        <button id="segAddr" onclick="setMode('addr')">Use addresses</button>
+      </div>
+
+      <div id="modeManual">
+        <p class="hint">Look the trip up in your own Maps app and type what it shows, minutes the way you'll really drive them, gas stop and all. No address is ever entered or stored.</p>
+        <div class="row">
+          <div>
+            <label for="miles1">One-way miles</label>
+            <input id="miles1" type="number" inputmode="decimal" min="0" step="0.1" placeholder="54.5">
+          </div>
+          <div>
+            <label for="mins1">One-way drive (min)</label>
+            <input id="mins1" type="number" inputmode="numeric" min="0" step="1" placeholder="59">
+          </div>
+        </div>
+      </div>
+
+      <div id="modeAddr" class="hidden">
+        <label for="base">Leaving from</label>
+        <input id="base" type="text" placeholder="Town or address" autocomplete="off">
+        <button type="button" class="ghostbtn" onclick="useMyLocation()">Use my current location</button>
+        <p class="hint" id="locNote"></p>
+        <label for="dest">Signing is in</label>
+        <input id="dest" type="text" placeholder="Town or address" autocomplete="off">
+        <p class="hint" id="addrNote">SealMentor estimates distance from a small built-in list of Washington towns. Addresses are used only for the estimate and are <b>never saved</b>. If a town isn't in the list, switch to "I'll type miles."</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Print/Packaging</h2>
+      <label for="pages">Pages to print</label>
+      <input id="pages" type="number" inputmode="numeric" min="0" step="1">
+      <p class="hint">Signing time is estimated from the type and the page count. Your real time is captured later, in Post Signing.</p>
+      <button class="bigbtn" onclick="runEvaluation()">Evaluate this offer</button>
+    </div>
+
+    <div class="card" id="result">
+      <div class="verdict" id="verdictBox"><div class="v" id="verdictWord"></div><div class="s" id="verdictSub"></div></div>
+      <table id="breakdown"></table>
+      <p class="hint" id="defaultsNote">Figured with standard average numbers. Set your own under Your numbers, at the bottom of the screen, for an evaluation tuned to your real costs.</p>
+      <button class="ghostbtn hidden" id="counterBtn" onclick="showCounterMsg()">Write my counter message</button>
+      <div id="counterBox" class="hidden">
+        <label for="counterText">Copy it and send it from your own messaging app — this app sends nothing itself.</label>
+        <textarea id="counterText" rows="4" readonly></textarea>
+        <button class="ghostbtn" onclick="copyCounterMsg()">Copy message</button>
+      </div>
+      <button class="ghostbtn" id="saveBtn" onclick="saveEntry()">Save evaluation</button>
+      <p class="hint">Saving stores only the date, town, type, company and the math — never a signer name or address.</p>
+    </div>
+
+    <div class="card">
+      <h2>Optional</h2>
+      <label for="town">Destination town <span style="font-weight:400;color:var(--muted)">(for your history only)</span></label>
+      <input id="town" type="text" placeholder="e.g. Mattawa" autocomplete="off">
+      <label for="company">Signing service / title company <span style="font-weight:400;color:var(--muted)">(for your records)</span></label>
+      <input id="company" type="text" placeholder="e.g. Snapdocs, Hometown Title" autocomplete="off">
+      <label for="optPrep">Prep, scanbacks &amp; drop-off (min) <span style="font-weight:400;color:var(--muted)">(only counted if you add it)</span></label>
+      <input id="optPrep" type="number" inputmode="numeric" min="0" step="5" placeholder="e.g. 15">
+    </div>
+
+    <div class="card">
+      <button class="doorbtn" onclick="showSettings()" aria-label="Your numbers"><span class="gg" aria-hidden="true">&#9881;</span> Your numbers</button>
+      <p class="hint">Your mileage rate, target, floor and home town — the numbers every verdict is figured with.</p>
+    </div>
+  </section>
+
+  <!-- ============ POST SIGNING ============ -->
+  <section id="panePost" class="hidden">
+    <div class="card">
+      <p class="eyebrow">After the signing</p>
+      <h2>Your jobs</h2>
+      <p class="hint">Jobs you took, closed out with the real numbers. Everything stays on this phone.</p>
+      <button class="ghostbtn" onclick="toggleDirect()">+ Add direct job</button>
+      <div id="directCard" class="hidden">
+        <label for="dDate">Date</label>
+        <input id="dDate" type="date">
+        <label for="dTown">Town</label>
+        <input id="dTown" type="text" placeholder="e.g. Prosser" autocomplete="off">
+        <label for="dType">Signing type</label>
+        <select id="dType"></select>
+        <label for="dCompany">Signing service / title company <span style="font-weight:400;color:var(--muted)">(optional, for your records)</span></label>
+        <input id="dCompany" type="text" placeholder="e.g. Hometown Title" autocomplete="off">
+        <div class="row">
+          <div>
+            <label for="dFee">Fee ($)</label>
+            <input id="dFee" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 150">
+          </div>
+          <div>
+            <label for="dMiles">Round-trip miles</label>
+            <input id="dMiles" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 40">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="dPages">Pages printed</label>
+            <input id="dPages" type="number" inputmode="numeric" min="0" step="1">
+          </div>
+          <div>
+            <label for="dMins">Total time (min)</label>
+            <input id="dMins" type="number" inputmode="numeric" min="0" step="5">
+          </div>
+        </div>
+        <button class="bigbtn" onclick="addDirect()">Save direct job</button>
+      </div>
+    </div>
+
+    <div id="closeoutCard" class="card hidden">
+      <h2>Close out this job</h2>
+      <label for="coCompany">Signing service / title company <span style="font-weight:400;color:var(--muted)">(optional, for your records)</span></label>
+      <input id="coCompany" type="text" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="coFee">Actual fee ($)</label>
+          <input id="coFee" type="number" inputmode="decimal" min="0" step="1">
+        </div>
+        <div>
+          <label for="coMiles">Actual round-trip miles</label>
+          <input id="coMiles" type="number" inputmode="decimal" min="0" step="0.1">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="coPages">Actual pages printed</label>
+          <input id="coPages" type="number" inputmode="numeric" min="0" step="1">
+        </div>
+        <div>
+          <label for="coMins">Actual total time (min)</label>
+          <input id="coMins" type="number" inputmode="numeric" min="0" step="5">
+        </div>
+      </div>
+      <button class="bigbtn" onclick="saveCloseout()">Save close-out</button>
+      <button class="ghostbtn" onclick="cancelCloseout()">Cancel</button>
+    </div>
+
+    <h3 class="secthead">Needs close-out</h3>
+    <div id="postNeeds"></div>
+    <h3 class="secthead">Closed out</h3>
+    <div id="postDone"></div>
+    <h3 class="secthead">Paid</h3>
+    <div id="postPaid"></div>
+    <div class="card">
+      <h2>Past evaluations</h2>
+      <div class="summary" id="summary" style="margin-bottom:14px"></div>
+      <div id="pastList"></div>
+      <button class="ghostbtn" onclick="exportCSV()">Export history (CSV)</button>
+      <button class="ghostbtn" onclick="shareCSV()">Share CSV</button>
+      <button class="ghostbtn" style="border-color:var(--bad);color:var(--bad)" onclick="clearHistory()">Clear all history</button>
+    </div>
+
+    <div class="card">
+      <button class="doorbtn" onclick="showSettings()" aria-label="Your numbers"><span class="gg" aria-hidden="true">&#9881;</span> Your numbers</button>
+      <p class="hint">Your mileage rate, target, floor and home town — the numbers every verdict is figured with.</p>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="paneSet" class="hidden">
+    <div class="card">
+      <h2>Your numbers</h2>
+      <label for="irs">Mileage rate ($/mile)</label>
+      <input id="irs" type="number" inputmode="decimal" min="0" step="0.01">
+      <p class="hint">Pre-filled at $0.70/mile, the rate used in our Dec 2026 validation math. Edit it when the IRS rate changes.</p>
+      <label for="cpp">Printing cost ($/page)</label>
+      <input id="cpp" type="number" inputmode="decimal" min="0" step="0.01">
+      <label for="target">Target pay ($/hour) — counter aims here</label>
+      <input id="target" type="number" inputmode="numeric" min="0" step="5">
+      <label for="floor">Floor ($/hour) — below this, pass</label>
+      <input id="floor" type="number" inputmode="numeric" min="0" step="5">
+      <label for="homeBase">Home base town (optional, pre-fills "Leaving from")</label>
+      <input id="homeBase" type="text" placeholder="e.g. Prosser" autocomplete="off">
+      <button class="bigbtn" onclick="saveSettings()">Save settings</button>
+    </div>
+    <div class="card">
+      <h2>Washington fee card</h2>
+      <p class="hint" style="margin-top:0">The most a Washington notary may charge for a notarial act, per WAC 308-30-220. A quick reference when an offer's fee looks off.</p>
+      <table>
+        <tr><td>In-person notarial act</td><td>$15.00</td></tr>
+        <tr><td>Remote (online) notarial act</td><td>$25.00</td></tr>
+      </table>
+      <p class="hint">Washington reference only — the statutory maximum per act, from WAC 308-30-220.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Manual input only. No account, no email access, no connection to
+  SigningOrder, Snapdocs or any platform — and no way to send or accept anything from inside this app.
+  Your history lives only in this phone's browser storage.
+</footer>
+
+<script>
+// ---------- Defaults by signing type: [pages, signing minutes] ----------
+var TYPE_DEFAULTS = {
+  refi:[150,60], purchase:[130,60], seller:[45,30], buyer:[90,60],
+  heloc:[80,35], reverse:[175,90], loanmod:[15,20], loanapp:[40,30],
+  debt:[60,45], commercial:[200,75], construction:[160,60], general:[10,15]
+};
+var TYPE_LABELS = { refi:"Refinance", purchase:"Purchase", seller:"Seller package",
+  buyer:"Buyer package", heloc:"HELOC", reverse:"Reverse mortgage", loanmod:"Loan modification",
+  loanapp:"Loan application", debt:"Debt consolidation", commercial:"Commercial loan",
+  construction:"Construction loan", general:"General notary work" };
+
+// ---------- Built-in town coordinates for the offline estimate (WA) ----------
+var TOWNS = {
+  "prosser":[46.206,-119.768], "mattawa":[46.736,-119.902], "benton city":[46.268,-119.488],
+  "kennewick":[46.208,-119.137], "pasco":[46.239,-119.100], "richland":[46.280,-119.275],
+  "west richland":[46.292,-119.354], "yakima":[46.602,-120.506], "sunnyside":[46.324,-120.012],
+  "grandview":[46.254,-119.903], "zillah":[46.404,-120.262], "toppenish":[46.379,-120.311],
+  "wapato":[46.446,-120.421], "selah":[46.654,-120.530], "union gap":[46.558,-120.472],
+  "mabton":[46.212,-119.996], "burbank":[46.196,-119.002], "finley":[46.176,-119.057],
+  "othena":"", "othello":[46.824,-119.169], "connell":[46.661,-118.861], "kahlotus":[46.645,-118.556],
+  "paterson":[45.935,-119.601], "boardman":[45.840,-119.701], "hermiston":[45.840,-119.289],
+  "umattilla":"", "umatilla":[45.917,-119.343], "wallula":[46.085,-118.907],
+  "touchet":[46.039,-118.671], "walla walla":[46.065,-118.343], "college place":[46.048,-118.390],
+  "eltopia":"", "basin city":[46.591,-119.149], "mesa":[46.577,-119.002], "el topia":"",
+  "goldendale":[45.821,-120.821], "white salmon":[45.727,-121.486], "bingen":[45.716,-121.466],
+  "stevenson":[45.695,-121.884], "dallesport":[45.626,-121.166], "the dalles":[45.594,-121.178],
+  "ellensburg":[47.004,-120.548], "cle elum":[47.195,-120.939], "naches":[46.734,-120.698],
+  "tieton":[46.708,-120.758], "granger":[46.343,-120.187], "moxee":[46.558,-120.391],
+  "moses lake":[47.130,-119.278], "ephrata":[47.318,-119.548], "quincy":[47.234,-119.852],
+  "royal city":[46.903,-119.639], "warden":[46.971,-119.041], "ritzville":[47.127,-118.378],
+  "lind":[46.968,-118.615], "washtucna":[46.751,-118.314], "dayton":[46.323,-117.979],
+  "waitsburg":[46.272,-118.154], "prescott":[46.283,-118.705], "starbuck":[46.514,-118.046],
+  "pomeroy":[46.474,-117.604], "clarkston":[46.419,-117.045], "asotin":[46.339,-117.048],
+  "lewiston":[46.416,-117.002]
+};
+delete TOWNS["othena"]; delete TOWNS["umattilla"]; delete TOWNS["eltopia"]; delete TOWNS["el topia"];
+
+// ---------- Settings ----------
+var DEF = { irs:0.70, cpp:0.10, target:50, floor:25, homeBase:"" };
+function settings(){
+  try{ var s = JSON.parse(localStorage.getItem("soe_settings")||"null"); if(s) return Object.assign({},DEF,s); }catch(e){}
+  return Object.assign({},DEF);
+}
+function fillSettings(){
+  var s = settings();
+  irsEl.value=s.irs; cppEl.value=s.cpp; targetEl.value=s.target; floorEl.value=s.floor; homeBaseEl.value=s.homeBase;
+  if(s.homeBase && !baseEl.value) baseEl.value = s.homeBase;
+}
+var toastTimer = null;
+function note(msg){
+  var t = document.getElementById("toast");
+  if(!t) return;
+  t.textContent = msg; t.style.display = "block";
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.style.display = "none"; }, 4000);
+}
+function saveSettings(){
+  function num(el, dflt){ var v = parseFloat(el.value); return isNaN(v) ? dflt : v; }
+  var s = { irs:num(irsEl, DEF.irs), cpp:num(cppEl, 0),
+    target:num(targetEl, DEF.target), floor:num(floorEl, 0),
+    homeBase:homeBaseEl.value.trim() };
+  localStorage.setItem("soe_settings", JSON.stringify(s));
+  note("Settings saved on this phone.");
+}
+
+// ---------- UI helpers ----------
+var feeEl=document.getElementById("fee"), typeEl=document.getElementById("type"),
+  optPrepEl=document.getElementById("optPrep"), townEl=document.getElementById("town"), companyEl=document.getElementById("company"),
+  milesEl=document.getElementById("miles1"),
+  minsEl=document.getElementById("mins1"), baseEl=document.getElementById("base"),
+  destEl=document.getElementById("dest"), pagesEl=document.getElementById("pages"),
+  irsEl=document.getElementById("irs"), cppEl=document.getElementById("cpp"),
+  targetEl=document.getElementById("target"), floorEl=document.getElementById("floor"),
+  homeBaseEl=document.getElementById("homeBase");
+
+var mode = "manual";
+function setMode(m){
+  mode = m;
+  document.getElementById("segManual").classList.toggle("on", m==="manual");
+  document.getElementById("segAddr").classList.toggle("on", m==="addr");
+  document.getElementById("modeManual").classList.toggle("hidden", m!=="manual");
+  document.getElementById("modeAddr").classList.toggle("hidden", m!=="addr");
+}
+var area = "eval";
+function showArea(a){
+  area = a;
+  document.getElementById("paneEval").classList.toggle("hidden", a!=="eval");
+  document.getElementById("panePost").classList.toggle("hidden", a!=="post");
+  document.getElementById("paneSet").classList.toggle("hidden", true);
+  document.getElementById("areaEval").classList.toggle("on", a==="eval");
+  document.getElementById("areaPost").classList.toggle("on", a==="post");
+  if(a==="post") renderPost();
+  if(a==="eval") renderPast();
+}
+function showSettings(){
+  document.getElementById("paneEval").classList.toggle("hidden", true);
+  document.getElementById("panePost").classList.toggle("hidden", true);
+  document.getElementById("paneSet").classList.toggle("hidden", false);
+  document.getElementById("areaEval").classList.toggle("on", false);
+  document.getElementById("areaPost").classList.toggle("on", false);
+}
+function typeDefaults(){
+  var d = TYPE_DEFAULTS[typeEl.value] || [100,45];
+  pagesEl.value = d[0];
+}
+function money(n){ return (n<0?"-$":"$") + Math.abs(n).toFixed(2); }
+
+// ---------- Distance ----------
+// Longest names first, so "West Richland" matches itself and not "Richland".
+var TOWN_NAMES = Object.keys(TOWNS).sort(function(a,b){ return b.length - a.length; });
+function matchedTown(text){
+  if(!text) return null;
+  var t = text.toLowerCase();
+  for(var i=0;i<TOWN_NAMES.length;i++){ if(t.indexOf(TOWN_NAMES[i]) !== -1) return TOWN_NAMES[i]; }
+  return null;
+}
+function townCoords(text){
+  var n = matchedTown(text);
+  return n ? TOWNS[n] : null;
+}
+function titleCase(t){ return t.replace(/\b\w/g, function(c){ return c.toUpperCase(); }); }
+// Current location: read once on tap, held in memory only, never saved anywhere.
+var myLoc = null;
+function useMyLocation(){
+  var note = document.getElementById("locNote");
+  if(!navigator.geolocation || !window.isSecureContext){
+    note.textContent = "This copy of the app can't read your location (that needs the installed web version). Type your town, or switch to \"I'll type miles.\"";
+    return;
+  }
+  note.textContent = "Asking your phone for its location\u2026";
+  var settled = false;
+  var dog = setTimeout(function(){
+    if(!settled){ settled = true; note.textContent = "Location didn't come through. Type your town, or switch to \"I'll type miles.\""; }
+  }, 8000);
+  function fail(){
+    if(settled) return; settled = true; clearTimeout(dog);
+    note.textContent = "Location wasn't shared. Type your town, or switch to \"I'll type miles.\"";
+  }
+  try {
+    navigator.geolocation.getCurrentPosition(function(pos){
+      if(settled) return; settled = true; clearTimeout(dog);
+      myLoc = [pos.coords.latitude, pos.coords.longitude];
+      baseEl.value = "Current location";
+      note.textContent = "Location set for this estimate only. It is never saved. Type a town instead any time.";
+    }, fail, { timeout: 10000, maximumAge: 300000 });
+  } catch(e){ fail(); }
+}
+function estimateTrip(){
+  var a = (myLoc && /current location/i.test(baseEl.value)) ? myLoc : townCoords(baseEl.value);
+  var b = townCoords(destEl.value);
+  if(!a || !b) return null;
+  var R=3958.8, rad=function(d){return d*Math.PI/180;};
+  var dLat=rad(b[0]-a[0]), dLon=rad(b[1]-a[1]);
+  var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)*Math.sin(dLon/2);
+  var straight = 2*R*Math.asin(Math.sqrt(h));
+  var road = straight*1.4;                    // road-winding factor
+  var mins = road/50*60;                      // ~50 mph average
+  return { miles1: road, mins1: mins, estimated:true };
+}
+function getTrip(){
+  if(mode==="manual"){
+    var m = parseFloat(milesEl.value), n = parseFloat(minsEl.value);
+    if(isNaN(m) || isNaN(n)) return null;
+    return { miles1:m, mins1:n, estimated:false };
+  }
+  return estimateTrip();
+}
+
+// ---------- Core math ----------
+// Signing-time estimate (Wicho, Dec 21: no signing-time box; type + pages
+// are enough). Base minutes are the researched typical appointment length
+// for a typical package of that type (working-NSA sources, Dec 2026:
+// refi 45-60, purchase 60-90, seller 20-40, HELOC 30-45, reverse 60-90+,
+// loan mod 15-20), scaled by pages vs the type's typical package.
+function estimateSigning(type, pages){
+  var d = TYPE_DEFAULTS[type] || [100,45];
+  if(!(pages > 0)) return d[1];
+  var est = Math.round(d[1] * pages / d[0] / 5) * 5;
+  return Math.max(10, Math.min(240, est));
+}
+function compute(fee, trip, pages, signMins, prepMins, s){
+  var rtMiles = trip.miles1*2;
+  var driveMins = trip.mins1*2;
+  var mileageCost = rtMiles * s.irs;
+  var printCost = pages * s.cpp;
+  var totalCosts = mileageCost + printCost;
+  var totalMins = driveMins + signMins + prepMins;
+  var hours = totalMins/60;
+  var net = fee - totalCosts;
+  var perHour = hours>0 ? net/hours : 0;
+  var feeForTarget = totalCosts + s.target*hours;
+  var counter = Math.ceil(feeForTarget/5)*5;
+  var verdict, cls;
+  if(perHour >= s.target){ verdict="ACCEPT"; cls="v-accept"; }
+  else if(perHour >= s.floor){ verdict="COUNTER"; cls="v-counter"; }
+  else { verdict="PASS"; cls="v-pass"; }
+  return { rtMiles:rtMiles, driveMins:driveMins, mileageCost:mileageCost, printCost:printCost,
+    totalCosts:totalCosts, totalMins:totalMins, hours:hours, net:net, perHour:perHour,
+    counter:counter, verdict:verdict, cls:cls, afterMileage: fee - mileageCost };
+}
+
+var lastResult = null;
+function runEvaluation(){
+  var fee = parseFloat(feeEl.value);
+  if(isNaN(fee)){ note("Enter the offered fee first."); feeEl.focus(); return; }
+  var trip = getTrip();
+  if(!trip){
+    note(mode==="manual" ? "Type the one-way miles and drive minutes from your Maps app."
+                          : "I couldn't place one of those towns in the built-in list. Switch to \"I'll type miles\" and enter what your Maps app shows.");
+    return;
+  }
+  var s = settings();
+  var pages = parseFloat(pagesEl.value)||0, signM = estimateSigning(typeEl.value, pages), prepM = parseFloat(optPrepEl.value)||0;
+  var r = compute(fee, trip, pages, signM, prepM, s);
+  r.miles1 = trip.miles1;
+  r.prepUsed = prepM;
+  r.fee = fee; r.type = typeEl.value;
+  // History stores a town name only — never a typed street address.
+  // A town typed in the Optional card wins; otherwise it comes from the
+  // Distance box's "Going to" town (Wicho, Dec 20: both fields live in the
+  // Optional card at the very bottom now).
+  r.town = townEl.value.trim() ||
+    (mode==="addr" ? titleCase(matchedTown(destEl.value) || "") : "");
+  // The hiring company is the user's own business record (who sent the offer) —
+  // never signer information. Stored on-device only, like the rest of History.
+  r.company = companyEl.value.trim();
+  r.date = new Date().toISOString().slice(0,10); r.estimated = trip.estimated;
+  lastResult = r;
+
+  var box = document.getElementById("verdictBox");
+  box.className = "verdict " + r.cls;
+  document.getElementById("verdictWord").textContent = r.verdict;
+  document.getElementById("verdictSub").textContent =
+    r.verdict==="ACCEPT" ? money(r.perHour)+"/hr after real costs — that clears your "+money(s.target)+"/hr target." :
+    r.verdict==="COUNTER" ? money(r.perHour)+"/hr after real costs — above your "+money(s.floor)+"/hr floor, but short of your "+money(s.target)+"/hr target. Counter at "+money(r.counter)+" to reach your target." :
+    money(r.perHour)+"/hr after real costs — below your "+money(s.floor)+"/hr floor. It only works at "+money(r.counter)+" — otherwise pass.";
+  var rows = [
+    ["Offered fee", money(r.fee)],
+    ["Round-trip miles", r.rtMiles.toFixed(1)+(r.estimated?" (est.)":"")],
+    ["Mileage cost @ "+money(s.irs)+"/mi", "−"+money(r.mileageCost)],
+    ["Left after mileage alone", money(r.afterMileage)],
+    ["Printing ("+pages+" pages)", "−"+money(r.printCost)],
+    ["Total time (drive "+Math.round(r.driveMins)+"m + signing ~"+signM+"m est."+(prepM>0 ? " + prep "+prepM+"m" : "")+")", (r.hours).toFixed(2)+" hr"],
+    ["Net after costs", money(r.net)],
+    ["Effective pay", money(r.perHour)+"/hr"]
+  ];
+  if(r.verdict!=="ACCEPT") rows.push(["Fee needed for "+money(s.target)+"/hr", money(r.counter)]);
+  document.getElementById("breakdown").innerHTML =
+    rows.map(function(x,i){ return "<tr"+(i===rows.length-1||x[0]==="Net after costs"?" class='total'":"")+"><td>"+x[0]+"</td><td>"+x[1]+"</td></tr>"; }).join("");
+  document.getElementById("saveBtn").textContent =
+    (r.verdict==="ACCEPT" || r.verdict==="COUNTER") ? "I took this job →" : "Save evaluation";
+  var cBtn = document.getElementById("counterBtn");
+  cBtn.textContent = r.verdict==="PASS" ? "Write my decline message" : "Write my counter message";
+  cBtn.classList.toggle("hidden", r.verdict==="ACCEPT");
+  document.getElementById("counterBox").classList.toggle("hidden", true);
+  var resEl = document.getElementById("result");
+  resEl.style.display = "block";
+  if(resEl.scrollIntoView){ try{ resEl.scrollIntoView({behavior:"smooth"}); }catch(e){} }
+}
+
+// ---------- Reply messages (Addendum 25) ----------
+// Two shapes, both in the voice of the reply Wicho actually sent on
+// Dec 17, 2026 (Coast2Coast, Moses Lake): thank them, plant the home
+// base, show the drive in real miles, name the fee that doesn't cover
+// it. A COUNTER verdict names the price it works at; a PASS verdict
+// names no price and spends its last line keeping the door open.
+// Built locally from the verdict's own numbers (fee, one-way miles,
+// town, counter) and the home base in Settings. No signer data exists
+// in this app, so none can leak into the message. No signature is
+// baked in — the sender signs it themselves when they paste it. The
+// app sends nothing — the agent copies the text and sends it from
+// their own messaging app, as always.
+function msgMoney(n){ return (Math.round(n) === n) ? "$" + n : money(n); }
+function buildMessageText(r){
+  var home = (settings().homeBase || "").trim();
+  var one = Math.round(r.miles1), rt = Math.round(r.rtMiles);
+  var head = "Thank you for thinking of me. " + (home ? "I'm based in " + home + ", and " : "");
+  var drive = r.town
+    ? r.town + " is about " + one + " miles each way for me, " + rt + " round trip, "
+    : "This signing is about " + one + " miles each way for me, " + rt + " round trip, ";
+  if(r.verdict === "PASS"){
+    return head + drive +
+      "so the " + msgMoney(r.fee) + " fee doesn't cover the travel on this one. " +
+      "Please keep me in mind for signings closer to " + (home ? home : "home") + ". " +
+      "I'm available Friday through Sunday with same-day scanbacks.";
+  }
+  return head + drive +
+    "so the " + msgMoney(r.fee) + " fee doesn't cover the travel and my time. " +
+    "I can do this one at " + msgMoney(r.counter) + ". " +
+    "I'm available Friday through Sunday with same-day scanbacks.";
+}
+function showCounterMsg(){
+  if(!lastResult){ note("Evaluate an offer first."); return; }
+  var r = Object.assign({}, lastResult);
+  r.town = liveLabels().town;
+  document.getElementById("counterText").value = buildMessageText(r);
+  document.getElementById("counterBox").classList.toggle("hidden", false);
+}
+function copyCounterMsg(){
+  var ta = document.getElementById("counterText");
+  if(!ta.value){ note("Write the message first."); return; }
+  ta.focus(); ta.select();
+  function done(){ note((lastResult && lastResult.verdict==="PASS" ? "Decline" : "Counter") + " message copied. Paste it into your own messaging app to send it."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done, function(){
+      try{ document.execCommand("copy"); }catch(e){}
+      done();
+    });
+  } else {
+    try{ document.execCommand("copy"); }catch(e){}
+    done();
+  }
+}
+
+// ---------- History (on-device only, one store: soe_history) ----------
+function loadHistory(){ try{ return JSON.parse(localStorage.getItem("soe_history")||"[]"); }catch(e){ return []; } }
+// Cheap insurance: before every overwrite, keep the previous value in soe_history_bak.
+function storeHistory(h){
+  var prev = localStorage.getItem("soe_history");
+  if(prev !== null && prev !== undefined) localStorage.setItem("soe_history_bak", prev);
+  localStorage.setItem("soe_history", JSON.stringify(h));
+}
+function newId(){
+  return "e" + Date.now().toString(36) + Math.floor(Math.random()*1e9).toString(36);
+}
+// One-time schema migration: mint ids on legacy entries, stamp soe_schema = "2".
+function migrate(){
+  if(localStorage.getItem("soe_schema") === "2") return;
+  var h = loadHistory();
+  h.forEach(function(e){ if(!e.id) e.id = newId(); });
+  storeHistory(h);
+  localStorage.setItem("soe_schema", "2");
+}
+function findEntry(id){
+  var h = loadHistory();
+  for(var i=0;i<h.length;i++){ if(h[i].id === id) return { h:h, i:i, e:h[i] }; }
+  return null;
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function round2(n){ return Math.round(n*100)/100; }
+
+// ---------- Actuals math (compute() above is frozen; this is its own function) ----------
+// Snapshots are computed once, at close-out, from the Settings rates in effect then.
+function actualMath(fee, milesRT, pages, totalMins, s){
+  var mileageCost = milesRT * s.irs;
+  var printCost = pages * s.cpp;
+  var net = fee - mileageCost - printCost;
+  var perHour = totalMins > 0 ? net/(totalMins/60) : 0;
+  return { actualFee:fee, actualMiles:milesRT, actualPages:pages, actualTotalMins:totalMins,
+    actualNet:round2(net), actualPerHour:round2(perHour) };
+}
+
+// Town and company are history labels, not math (Addendum 24): they are
+// read from the Optional card as they stand when the user saves or writes
+// the counter message — never frozen at evaluate time. A blank town box
+// still falls back to the town the verdict derived at evaluate time.
+function liveLabels(){
+  return {
+    town: townEl.value.trim() || (lastResult ? lastResult.town : "") || "",
+    company: companyEl.value.trim()
+  };
+}
+
+function saveEntry(){
+  if(!lastResult){ note("Evaluate an offer first."); return; }
+  // Prep minutes are part of the math. If they changed after the verdict,
+  // the verdict on screen no longer matches the offer as it now stands —
+  // refuse the stale save and say why, in so many words (Addendum 24).
+  var prepNow = parseFloat(optPrepEl.value)||0;
+  if(prepNow !== (lastResult.prepUsed||0)){
+    note("Prep time changed the math. Evaluate again so it's counted.");
+    return;
+  }
+  var lab = liveLabels();
+  var took = (lastResult.verdict==="ACCEPT" || lastResult.verdict==="COUNTER");
+  // A verdict already on the record (this same evaluation was saved a
+  // moment ago) gets its labels refreshed in place — never a duplicate,
+  // and the verdict stays live on screen for the counter message.
+  var found = lastResult.savedId ? findEntry(lastResult.savedId) : null;
+  if(found){
+    found.e.town = lab.town || "—";
+    found.e.company = lab.company || "—";
+    storeHistory(found.h);
+    if(took){ showArea("post"); }
+    else { note("Saved to your past evaluations on this phone."); renderPast(); }
+    return;
+  }
+  var entry = { id:newId(), date:lastResult.date, town:lab.town||"—", type:lastResult.type,
+    company:lab.company||"—",
+    fee:lastResult.fee, net:round2(lastResult.net),
+    perHour:round2(lastResult.perHour), verdict:lastResult.verdict };
+  if(took){
+    entry.post = { status:"scheduled", doneDate:null, actualFee:null, actualMiles:null,
+      actualPages:null, actualTotalMins:null, actualNet:null, actualPerHour:null, paidDate:null };
+  }
+  var h = loadHistory();
+  h.unshift(entry);
+  storeHistory(h);
+  lastResult.savedId = entry.id;
+  if(took){ showArea("post"); }
+  else { note("Saved to your past evaluations on this phone."); renderPast(); }
+}
+
+// ---------- Past evaluations (Evaluator area) ----------
+function renderPast(){
+  var h = loadHistory();
+  var counts = { ACCEPT:0, COUNTER:0, PASS:0 };
+  h.forEach(function(e){ if(counts[e.verdict]!==undefined) counts[e.verdict]++; });
+  var total = counts.ACCEPT + counts.COUNTER + counts.PASS;
+  document.getElementById("summary").innerHTML =
+    "<div><b>"+total+"</b><span>evaluated</span></div>"+
+    "<div><b>"+counts.ACCEPT+"</b><span>accept</span></div>"+
+    "<div><b>"+counts.COUNTER+"</b><span>counter</span></div>"+
+    "<div><b>"+counts.PASS+"</b><span>pass</span></div>";
+  var past = [];
+  h.forEach(function(e,i){ if(!e.post && e.verdict!=="DIRECT") past.push({ e:e, i:i }); });
+  var list = document.getElementById("pastList");
+  if(!past.length){ list.innerHTML = "<p class='hint'>Nothing saved yet. Evaluate an offer and save it — the record lands here.</p>"; return; }
+  list.innerHTML = past.map(function(x){
+    var e = x.e;
+    return "<div class='hist'><div class='top'><span>"+e.town+" · "+(TYPE_LABELS[e.type]||e.type)+"</span>"+
+      "<span class='pill p-"+e.verdict.toLowerCase()+"'>"+e.verdict+"</span></div>"+
+      "<div class='meta'>"+e.date+" — "+(e.company&&e.company!=="—" ? e.company+" · " : "")+"fee "+money(e.fee)+" · net "+money(e.net)+" · "+money(e.perHour)+"/hr</div>"+
+      "<button class='del' onclick='delEntry("+x.i+")'>Remove</button></div>";
+  }).join("");
+}
+function delEntry(i){ var h=loadHistory(); h.splice(i,1); storeHistory(h); renderPast(); renderPost(); }
+var clearArmed = false, clearTimer = null;
+function clearHistory(){
+  if(!clearArmed){
+    clearArmed = true;
+    note("Tap Clear all history once more to erase everything saved on this phone.");
+    clearTimer = setTimeout(function(){ clearArmed = false; }, 5000);
+    return;
+  }
+  clearArmed = false; if(clearTimer) clearTimeout(clearTimer);
+  var prev = localStorage.getItem("soe_history");
+  if(prev !== null && prev !== undefined) localStorage.setItem("soe_history_bak", prev);
+  localStorage.removeItem("soe_history"); renderPast(); renderPost();
+  note("History cleared from this phone.");
+}
+
+// ---------- Post Signing ----------
+function recordHead(e){
+  return e.town+" · "+(TYPE_LABELS[e.type]||e.type)+
+    (e.company&&e.company!=="—" ? " · "+e.company : "")+" · "+e.date;
+}
+function renderPost(){
+  var h = loadHistory();
+  var needs = [], done = [], paid = [];
+  h.forEach(function(e){
+    if(!e.post) return;
+    if(e.post.status==="scheduled") needs.push(e);
+    else if(e.post.status==="done") done.push(e);
+    else if(e.post.status==="paid") paid.push(e);
+  });
+  function estLine(e){
+    return "<div class='meta'>Estimated — fee "+money(e.fee)+" · net "+money(e.net)+" · "+money(e.perHour)+"/hr</div>";
+  }
+  function actLine(e){
+    var p = e.post;
+    return "<div class='meta'>Actual — fee "+money(p.actualFee)+" · "+p.actualMiles+" mi · "+p.actualPages+" pp · "+p.actualTotalMins+" min · net "+money(p.actualNet)+" · "+money(p.actualPerHour)+"/hr</div>";
+  }
+  var empty = "<p class='hint'>None here yet.</p>";
+  document.getElementById("postNeeds").innerHTML = needs.length ? needs.map(function(e){
+    return "<div class='hist'><div class='top'><span>"+recordHead(e)+"</span>"+
+      "<span class='pill p-scheduled'>Needs close-out</span></div>"+ estLine(e)+
+      "<button class='ghostbtn' onclick='openCloseout(\""+e.id+"\")'>Close out this job</button></div>";
+  }).join("") : empty;
+  document.getElementById("postDone").innerHTML = done.length ? done.map(function(e){
+    return "<div class='hist'><div class='top'><span>"+recordHead(e)+"</span>"+
+      (e.verdict==="DIRECT" ? "<span class='pill p-direct'>DIRECT</span>" : "<span class='pill p-done'>Closed out</span>")+"</div>"+
+      estLine(e)+ actLine(e)+
+      "<div class='meta'>Closed out "+e.post.doneDate+"</div>"+
+      "<label for='paidDate-"+e.id+"'>Paid date</label>"+
+      "<input id='paidDate-"+e.id+"' type='date' value='"+todayStr()+"'>"+
+      "<button class='ghostbtn' onclick='markPaid(\""+e.id+"\")'>Mark paid</button></div>";
+  }).join("") : empty;
+  document.getElementById("postPaid").innerHTML = paid.length ? paid.map(function(e){
+    return "<div class='hist'><div class='top'><span>"+recordHead(e)+"</span>"+
+      "<span class='pill p-paid'>PAID</span></div>"+
+      estLine(e)+ actLine(e)+
+      "<div class='meta'>Closed out "+e.post.doneDate+" · Paid "+e.post.paidDate+"</div></div>";
+  }).join("") : empty;
+}
+
+// ---------- Close-out ----------
+var closeoutId = null;
+function openCloseout(id){
+  var f = findEntry(id); if(!f) return;
+  closeoutId = id;
+  document.getElementById("coCompany").value = (f.e.company && f.e.company!=="—") ? f.e.company : "";
+  document.getElementById("coFee").value = f.e.fee;
+  document.getElementById("coMiles").value = "";
+  document.getElementById("coPages").value = "";
+  document.getElementById("coMins").value = "";
+  document.getElementById("closeoutCard").classList.toggle("hidden", false);
+  var _sv = document.getElementById("closeoutCard"); if(_sv && _sv.scrollIntoView){ try{ _sv.scrollIntoView({behavior:"smooth"}); }catch(e){} }
+}
+function cancelCloseout(){
+  closeoutId = null;
+  document.getElementById("closeoutCard").classList.toggle("hidden", true);
+}
+function saveCloseout(){
+  if(!closeoutId) return;
+  var f = findEntry(closeoutId); if(!f) return;
+  var fee = parseFloat(document.getElementById("coFee").value);
+  var miles = parseFloat(document.getElementById("coMiles").value);
+  var pages = parseFloat(document.getElementById("coPages").value);
+  var mins = parseFloat(document.getElementById("coMins").value);
+  if(isNaN(fee) || isNaN(miles) || isNaN(pages) || isNaN(mins)){
+    note("Fill in the actual fee, round-trip miles, pages and total minutes."); return;
+  }
+  var snap = actualMath(fee, miles, pages, mins, settings());
+  var company = document.getElementById("coCompany").value.trim();
+  f.e.company = company || "—";
+  f.e.post = { status:"done", doneDate:todayStr(),
+    actualFee:snap.actualFee, actualMiles:snap.actualMiles, actualPages:snap.actualPages,
+    actualTotalMins:snap.actualTotalMins, actualNet:snap.actualNet,
+    actualPerHour:snap.actualPerHour, paidDate:null };
+  storeHistory(f.h);
+  cancelCloseout();
+  renderPost();
+}
+function markPaid(id){
+  var f = findEntry(id); if(!f || !f.e.post) return;
+  var dEl = document.getElementById("paidDate-"+id);
+  var d = (dEl && dEl.value) ? dEl.value : todayStr();
+  f.e.post.status = "paid";
+  f.e.post.paidDate = d;
+  storeHistory(f.h);
+  renderPost();
+}
+
+// ---------- Direct jobs ----------
+function toggleDirect(){
+  var c = document.getElementById("directCard");
+  c.classList.toggle("hidden");
+  if(!document.getElementById("dDate").value) document.getElementById("dDate").value = todayStr();
+}
+function addDirect(){
+  var date = document.getElementById("dDate").value || todayStr();
+  var town = document.getElementById("dTown").value.trim();
+  var type = document.getElementById("dType").value;
+  var company = document.getElementById("dCompany").value.trim();
+  var fee = parseFloat(document.getElementById("dFee").value);
+  var miles = parseFloat(document.getElementById("dMiles").value);
+  var pages = parseFloat(document.getElementById("dPages").value);
+  var mins = parseFloat(document.getElementById("dMins").value);
+  if(!town){ note("Enter the town for this job."); return; }
+  if(isNaN(fee) || isNaN(miles) || isNaN(pages) || isNaN(mins)){
+    note("Fill in the fee, round-trip miles, pages and total minutes."); return;
+  }
+  var snap = actualMath(fee, miles, pages, mins, settings());
+  var entry = { id:newId(), date:date, town:town, type:type, company:company||"—",
+    fee:fee, net:snap.actualNet, perHour:snap.actualPerHour, verdict:"DIRECT",
+    post:{ status:"done", doneDate:date,
+      actualFee:snap.actualFee, actualMiles:snap.actualMiles, actualPages:snap.actualPages,
+      actualTotalMins:snap.actualTotalMins, actualNet:snap.actualNet,
+      actualPerHour:snap.actualPerHour, paidDate:null } };
+  var h = loadHistory();
+  h.unshift(entry);
+  storeHistory(h);
+  document.getElementById("directCard").classList.toggle("hidden", true);
+  renderPost();
+}
+
+// ---------- CSV ----------
+// One builder for both exits (Addendum 25): Export downloads the file,
+// Share hands the identical bytes to the phone's share panel. The app
+// sends nothing itself either way — with Share, the user picks the
+// destination (Drive, Files, email) in their own panel.
+function csvQ(v){ return '"'+String(v===null||v===undefined?"":v).replace(/"/g,'""')+'"'; }
+function buildCSV(){
+  var h = loadHistory(); if(!h.length) return null;
+  return "date,town,type,company,fee,net,per_hour,verdict,actual_fee,actual_net,actual_per_hour,status,paid_date\n" + h.map(function(e){
+    var p = e.post || {};
+    return [e.date, csvQ(e.town), e.type, csvQ(e.company||""), e.fee, e.net, e.perHour, e.verdict,
+      (p.actualFee===null||p.actualFee===undefined?"":p.actualFee),
+      (p.actualNet===null||p.actualNet===undefined?"":p.actualNet),
+      (p.actualPerHour===null||p.actualPerHour===undefined?"":p.actualPerHour),
+      (p.status||""), (p.paidDate||"")].join(",");
+  }).join("\n");
+}
+function downloadCSV(csv){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "offer-history.csv"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+function exportCSV(){
+  var csv = buildCSV();
+  if(csv === null){ note("No history to export."); return; }
+  downloadCSV(csv);
+}
+function shareCSV(){
+  var csv = buildCSV();
+  if(csv === null){ note("No history to share."); return; }
+  var file = null;
+  try{ file = new File([csv], "offer-history.csv", {type:"text/csv"}); }catch(e){}
+  if(file && navigator.canShare && navigator.share && navigator.canShare({ files:[file] })){
+    navigator.share({ files:[file] }).then(function(){}, function(err){
+      if(err && err.name === "AbortError") return; // the user closed the panel — their call, stay silent
+      downloadCSV(csv);                            // any other failure: the download still delivers the file
+    });
+  } else {
+    downloadCSV(csv);
+  }
+}
+
+// ---------- Screenshot fill (optional, on-device OCR) ----------
+// The only feature that ever touches the network, and only when tapped:
+// the OCR reader (Tesseract.js) is lazy-loaded from a CDN. The screenshot
+// itself is read entirely on this device — never uploaded, never saved —
+// and the raw text is discarded the moment the fields are filled, because
+// screenshots can carry signer PII and this app stores no signer data.
+// Any failure here (offline first use, unreadable picture) leaves the form
+// exactly as it was; typing always works.
+var TESS_URLS = {
+  lib: "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js",
+  workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/worker.min.js",
+  corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0",
+  langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int"
+};
+var tessLoading = null;
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve();
+  if(tessLoading) return tessLoading;
+  tessLoading = new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = TESS_URLS.lib;
+    s.onload = function(){ resolve(); };
+    s.onerror = function(){ tessLoading = null; reject(new Error("reader load failed")); };
+    document.head.appendChild(s);
+  });
+  return tessLoading;
+}
+function parseOfferText(text){
+  var out = {};
+  if(!text) return out;
+  var flat = String(text).replace(/\s+/g, " ");
+  var low = flat.toLowerCase();
+  // Fee: $-amounts in a sane range; prefer one near fee/offer/total/pay/amount.
+  var amounts = [], m, re = /\$\s?(\d[\d,]*(?:\.\d{1,2})?)/g;
+  var guard = 0;
+  while((m = re.exec(flat)) !== null){
+    if(!m[0]){ re.lastIndex++; continue; }
+    if(++guard > 1000) break;
+    var v = parseFloat(m[1].replace(/,/g, ""));
+    if(v >= 20 && v <= 2000) amounts.push({ v:v, at:m.index });
+  }
+  if(amounts.length){
+    var near = amounts.filter(function(a){
+      return /fee|offer|total|pay|amount/.test(flat.slice(Math.max(0, a.at - 30), a.at + 40).toLowerCase());
+    });
+    var pool = near.length ? near : amounts;
+    out.fee = Math.max.apply(null, pool.map(function(a){ return a.v; }));
+  }
+  // Type: first keyword hit, in this priority order.
+  var rules = [
+    ["reverse", /reverse/], ["loanmod", /loan modification|modification/],
+    ["heloc", /heloc|home equity/], ["seller", /seller/], ["purchase", /purchase/],
+    ["buyer", /buyer/], ["loanapp", /loan application/],
+    ["debt", /debt consolidation|consolidation/], ["commercial", /commercial/],
+    ["construction", /construction/], ["refi", /refinance|refi\b/]
+  ];
+  for(var i = 0; i < rules.length; i++){ if(rules[i][1].test(low)){ out.type = rules[i][0]; break; } }
+  // Pages: "150 pages" / "86 pp" / "Pages: 150".
+  var pm = flat.match(/(\d{1,4})\s*(?:pages?|pp)\b/i) || flat.match(/pages?\s*[:#]?\s*(\d{1,4})/i);
+  if(pm){ var pv = parseInt(pm[1], 10); if(pv >= 1 && pv <= 2000) out.pages = pv; }
+  // Town: the built-in WA list (longest names first, via matchedTown).
+  var town = matchedTown(flat);
+  if(town) out.town = town;
+  // Destination fallback: a "City, WA 98620" line (Snapdocs prints one even
+  // for towns outside the built-in list). City/state/ZIP only, never a
+  // street address, so no signer data is ever pulled from the picture.
+  if(!out.town){
+    var dm = flat.match(/([A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?),\s*(WA|OR|ID)\s+(\d{5})\b/);
+    if(dm){
+      var city = dm[1].replace(/^(Where|Location|City|Address|Signing|In)\s+/i, "");
+      out.destText = city + ", " + dm[2] + " " + dm[3];
+    }
+  }
+  // One-way miles, if the offer prints a distance.
+  var mm = flat.match(/(\d+(?:\.\d+)?)\s*(?:miles?|mi)\b/i);
+  if(mm){ var mv = parseFloat(mm[1]); if(mv > 0 && mv <= 500) out.miles1 = mv; }
+  return out;
+}
+function applyScan(got){
+  var feePart = null, typePart = null, placePart = null, pagesPart = null;
+  if(got.fee){ feeEl.value = got.fee; feePart = "fee $" + (got.fee % 1 ? got.fee.toFixed(2) : got.fee); }
+  if(got.type){ typeEl.value = got.type; typeDefaults(); typePart = TYPE_LABELS[got.type]; }
+  if(got.town){
+    setMode("addr");
+    destEl.value = titleCase(got.town);
+    townEl.value = titleCase(got.town);
+    placePart = titleCase(got.town);
+  } else if(got.destText){
+    setMode("addr");
+    destEl.value = got.destText;
+    placePart = got.destText + " (not in my town list \u2014 enter miles if the estimate can't place it)";
+  } else if(got.miles1){
+    setMode("manual");
+    milesEl.value = got.miles1;
+    placePart = got.miles1 + " mi";
+  }
+  // Pages override runs last, after the type defaults have had their say.
+  if(got.pages){ pagesEl.value = got.pages; pagesPart = got.pages + " pages"; }
+  return [feePart, typePart, placePart, pagesPart].filter(Boolean);
+}
+var scanning = false;
+function scanScreenshot(input){
+  var file = input.files && input.files[0];
+  input.value = ""; // let the same picture be picked again; the image itself is never kept
+  if(!file || scanning) return;
+  scanning = true;
+  var note = document.getElementById("scanNote");
+  var btn = document.getElementById("scanBtn");
+  btn.disabled = true;
+  note.textContent = "Reading the screenshot on this phone… (the first scan downloads the reader, so it needs internet once)";
+  var work = loadTesseract()
+    .then(function(){
+      return Tesseract.createWorker("eng", 1, {
+        workerPath: TESS_URLS.workerPath, corePath: TESS_URLS.corePath,
+        langPath: TESS_URLS.langPath, cacheMethod: "write"
+      });
+    })
+    .then(function(worker){
+      return worker.recognize(file).then(function(res){
+        return worker.terminate().then(function(){ return res; });
+      }, function(err){
+        return worker.terminate().then(function(){ throw err; });
+      });
+    })
+    .then(function(res){
+      var got = parseOfferText(res && res.data ? res.data.text : "");
+      var parts = applyScan(got);
+      note.textContent = parts.length
+        ? "Filled from your screenshot: " + parts.join(" · ") + ". Check it" +
+          (got.type ? "" : " \u2014 signing type wasn't read, set it") + ", then evaluate."
+        : "I couldn't find an offer in that screenshot. Nothing was changed — typing works as always.";
+    })
+    .catch(function(){
+      note.textContent = "The screenshot reader couldn't load or read that picture. Nothing was changed — typing works as always. (The first scan needs internet; after that it can work offline.)";
+    })
+    .then(function(){ scanning = false; btn.disabled = false; });
+  var watchdog = new Promise(function(_, reject){
+    setTimeout(function(){ reject(new Error("scan watchdog")); }, 75000);
+  });
+  Promise.race([work, watchdog]).catch(function(){
+    note.textContent = "The screenshot reader couldn't load or read that picture. Nothing was changed \u2014 typing works as always. (The first scan needs internet; after that it can work offline.)";
+    scanning = false; btn.disabled = false;
+  });
+}
+
+// ---------- Init ----------
+(function(){
+  var dsel = document.getElementById("dType");
+  dsel.innerHTML = Object.keys(TYPE_LABELS).map(function(k){
+    return "<option value='"+k+"'>"+TYPE_LABELS[k]+"</option>";
+  }).join("");
+})();
+migrate();
+typeDefaults(); fillSettings();
+renderPast(); renderPost();
+</script>
+<div id="toast" class="toast" role="status"></div>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
