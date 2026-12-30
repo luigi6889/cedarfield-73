@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insegna a un Bambino a Giocare — The Monk's Gambit</title>
+<!--
+  ============================================================================
+  INSEGNA A UN BAMBINO A GIOCARE — la pagina porta in ITALIANO di The
+  Monk's Gambit (v2).
+
+  Il disegno di Wicho (deciso il 29 dicembre 2026, 15:41 PT): non esiste
+  una sola pagina trilingue né un selettore di lingua. Il gioco conosce
+  già la lingua del giocatore, quindi il suo pulsante INSEGNA A UN
+  BAMBINO A GIOCARE porta dritto alla pagina di QUELLA lingua —
+  teach-en.html, teach-es.html o teach-it.html, tutte sullo stesso
+  scaffale GitHub Pages. Questa pagina è interamente in italiano ed
+  elenca SOLO la risorsa in lingua italiana. (Il disegno v1, pagina
+  unica con selettore, è conservato come index-v1-rejected.html.)
+
+  Il gioco non conosce mai gli indirizzi qui sotto — conosce solo
+  l'indirizzo di questa pagina. I link possono morire; quando uno muore,
+  la riparazione avviene QUI, in questo unico file, e ogni copia del
+  gioco già scaricata è riparata nel momento in cui questa pagina viene
+  ripubblicata.
+
+  Colleghiamo i loro libri. Non copiamo né ri-ospitiamo mai i loro file.
+  (Che un libro sia gratuito da scaricare dalla distribuzione
+  dell'editore non è una licenza per ripubblicarlo noi. Indichiamo la
+  strada; non prendiamo.)
+
+  ----------------------------------------------------------------------------
+  SE UN LINK MUORE — LO SCAMBIO IN 4 PASSI
+  ----------------------------------------------------------------------------
+  1. Il controllo mensile dei link (vedi LINK_WATCH.md in
+     ccf-door-mockup/) segnala una destinazione morta — oppure Wicho /
+     un giocatore la segnala prima.
+  2. Conferma che sia davvero morta: apri tu stesso l'indirizzo.
+     Un'interruzione momentanea non è una morte; un dominio parcheggiato
+     o un file sparito, sì.
+  3. Nel blocco LINKS nello <script> qui sotto, sostituisci il "primary"
+     di quella risorsa con la sua riserva n. 1 (la prima voce della sua
+     lista "fallbacks") e rimuovi quella voce dalla lista. Non scrivere
+     mai un indirizzo che non sia stato aperto e verificato prima. Se la
+     lista delle riserve è vuota, prima va cacciata una copia sostitutiva
+     (FALLBACKS.md, in ccf-door-mockup/) — la caccia è l'unico passo
+     lento; lo scambio richiede minuti.
+  4. Conferma (commit) questo file. GitHub Pages ripubblica da solo in
+     circa un minuto (misurato). Fatto — il gioco non cambia mai, perché
+     ha sempre puntato solo a questa pagina.
+
+  Solo in scena: questa pagina NON è ospitata da nessuna parte finché
+  Wicho non la approva e la porta del gioco non viene lanciata. Vedi
+  README.md in questa cartella.
+  ============================================================================
+-->
+<script>
+/* ==========================================================================
+   LINKS — IL BLOCCO SCIALUPPA. L'unico posto dove vivono gli indirizzi
+   in questa pagina.
+   --------------------------------------------------------------------------
+   Ogni riga visibile qui sotto è disegnata da questo blocco. Per
+   riparare un link morto, modifica UN indirizzo qui (vedi lo scambio in
+   4 passi nel commento all'inizio di questo file) — le righe seguono da
+   sole. Non modificare indirizzi altrove; non ce ne sono altrove.
+
+   La lista "fallbacks" è stata riempita il 29 dicembre 2026 da
+   FALLBACKS.md (in ccf-door-mockup/) — ogni URL aperto e verificato
+   quel giorno, nell'ordine del dossier. Non inventare URL; una nuova
+   riserva guadagna il suo posto allo stesso modo: aperta e verificata
+   prima.
+   ========================================================================== */
+var LINKS = {
+  fsi: {  /* Federazione Scacchistica Italiana — portale scolastico */
+    primary:   'https://federscacchiascuola.it',
+    fallbacks: [
+      /* Il sito principale della federazione: l'articolo completo sulla
+         fase attuale (la quinta) del programma. */
+      'https://federscacchi.com/fsi/index.php/component/content/article/476-nuova-fase-del-progetto-a-scuola-dagli-sport-della-mente-richieste-dal-7-dicembre-al-18-gennaio-2027?catid=24&Itemid=457',
+      /* Il sito principale della federazione: il regolamento ufficiale
+         della fase precedente (IV) — stesso programma, turno precedente. */
+      'https://www.federscacchi.com/fsi/images/FSI/progetto_a_scuola_sport_della_mente_2026-signed.pdf'
+    ]
+  }
+};
+
+/* ==========================================================================
+   COPY — le parole, solo in italiano.
+   Le righe portano una chiave "link" al blocco LINKS qui sopra — mai un
+   URL grezzo. La redazione della riga è il testo approvato del mockup
+   v3 (ccf-door-mockup/CAPTIONS.md). La frase di chiusura è la frase
+   approvata da Wicho. L'introduzione e la nota in piccolo sono i testi
+   della v1 adattati a una pagina con una sola risorsa (l'introduzione
+   non conta più quattro porte in tre lingue; la nota torna al singolare
+   del testo originale approvato) — segnalati nel rapporto di
+   costruzione.
+   ========================================================================== */
+var COPY = {
+  head: 'INSEGNA A UN BAMBINO A GIOCARE',
+  monkLine: '\u201CStai uscendo dal monastero per un momento.\u201D',
+  intro: 'Una porta per adulti che insegnano gli scacchi ai bambini. Tutto ci\u00F2 che c\u2019\u00E8 dietro \u00E8 loro, non nostro \u2014 il Monaco indica solo la strada.',
+  smallPrint: 'In piccolo: ti consigliamo di aprirlo dopo le nostre lezioni. D\u00E0 per scontato che tu sappia gi\u00E0 giocare.',
+  closing: 'Tutto ci\u00F2 che trovi in questa pagina \u00E8 stato fatto da altre persone, e donato liberamente. Niente \u00E8 nostro \u2014 indichiamo solo la strada, con gratitudine.',
+  items: [
+    { link: 'fsi', name: 'Federazione Scacchistica Italiana', desc: '\u201CA Scuola dagli Sport della Mente\u201D: corsi gratuiti di scacchi nelle scuole primarie e medie.', dest: 'federscacchiascuola.it \u2197' }
+  ]
+};
+
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function renderDoorPage() {
+  document.getElementById('head').textContent = COPY.head;
+  document.getElementById('monkLine').textContent = COPY.monkLine;
+  document.getElementById('intro').textContent = COPY.intro;
+  document.getElementById('smallPrint').textContent = COPY.smallPrint;
+  document.getElementById('closing').textContent = COPY.closing;
+  var g = '';
+  for (var j = 0; j < COPY.items.length; j++) {
+    var it = COPY.items[j];
+    g += '<a class="row" href="' + LINKS[it.link].primary + '" target="_blank" rel="noopener">' +
+      '<div class="rn">' + esc(it.name) + '</div>' +
+      '<div class="rd">' + esc(it.desc) + '</div>' +
+      '<div class="ru">' + esc(it.dest) + '</div></a>';
+  }
+  document.getElementById('rows').innerHTML = g;
+}
+document.addEventListener('DOMContentLoaded', renderDoorPage);
+</script>
+<style>
+  /* Il mondo visivo del gioco stesso: sfondo nero, testo crema,
+     intestazioni dorate in Georgia, righe marrone scuro (#2b2118),
+     dorato #c9a86a. Stili copiati dal foglio di stile del gioco e dalla
+     pagina porta v1 — nessun colore nuovo, niente di esterno. */
+  *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+  body{background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;padding:12px 0 24px}
+  .w{width:min(92vw,420px);display:flex;flex-direction:column;align-items:center}
+  h1{text-align:center;font-size:24px;line-height:1.15}
+  .teacher{color:#c9a86a;font-family:Georgia,serif;font-style:italic;text-align:center;margin-top:6px}
+  .promise{color:#D9E6F2;font-size:13px;text-align:center;margin-top:8px;line-height:1.45}
+  .row{width:100%;background:#2b2118;color:#F5E6C8;border-radius:12px;padding:12px 14px;margin-top:6px;text-align:left;cursor:pointer;display:block;text-decoration:none}
+  .row .rn{font-weight:800;font-size:14.5px;line-height:1.3}
+  .row .rd{font-size:13px;line-height:1.45;margin-top:3px;color:#D9E6F2}
+  .row .ru{font-size:12px;margin-top:5px;color:#c9a86a;font-weight:700}
+  .small{color:#8a7a5c;font-size:11.5px;text-align:center;margin-top:16px;line-height:1.45;padding:0 10px}
+  .closing{color:#D9E6F2;font-size:13px;text-align:center;margin-top:14px;line-height:1.45;border-top:1px solid #2b2118;padding-top:14px}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1 id="head"></h1>
+  <p class="teacher" id="monkLine"></p>
+  <p class="promise" id="intro"></p>
+  <div id="rows" style="width:100%"></div>
+  <p class="small" id="smallPrint"></p>
+  <p class="closing" id="closing"></p>
+  <noscript><p class="promise">Questa pagina ha bisogno di JavaScript per mostrare le sue porte.</p></noscript>
+</div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach a Kid to Play — The Monk's Gambit</title>
+<!--
+  ============================================================================
+  TEACH A KID TO PLAY — the ENGLISH door page of The Monk's Gambit (v2).
+
+  Wicho's design (ruled Dec 29, 2026, 15:41 PT): there is no single
+  trilingual page and no language toggle. The game already knows the
+  player's language, so its TEACH A KID TO PLAY button routes straight to
+  the page for THAT language — teach-en.html, teach-es.html, or
+  teach-it.html, all on the same GitHub Pages shelf. This page is entirely
+  in English and lists ONLY the English-language resource. (The v1
+  single-page toggle design is preserved as index-v1-rejected.html.)
+
+  The game never learns the addresses below — it only knows this page's
+  address. Links can die; when one does, the repair happens HERE, in this
+  one file, and every copy of the game ever downloaded is fixed the moment
+  this page republishes.
+
+  We link to their books. We never copy or re-host their files.
+  (Free for teachers to download from the publisher's own distribution is
+  not a license for us to republish it. We point; we don't take.)
+
+  ----------------------------------------------------------------------------
+  IF A LINK DIES — THE 4-STEP SWAP
+  ----------------------------------------------------------------------------
+  1. The monthly link watch (see LINK_WATCH.md in ccf-door-mockup/)
+     reports a destination dead — or Wicho / a player reports it first.
+  2. Confirm it is really dead: open the address yourself. A momentary
+     outage is not a death; a parked domain or a vanished file is.
+  3. In the LINKS block in the <script> below, replace that resource's
+     "primary" with its fallback #1 (the first entry of its "fallbacks"
+     list), and remove that entry from the fallbacks list. Never type in
+     an address that has not been opened and verified first. If the
+     fallbacks list is empty, hunt a replacement copy first (FALLBACKS.md,
+     in ccf-door-mockup/) — the hunt is the only slow step; the swap is
+     minutes.
+  4. Commit this file. GitHub Pages republishes automatically (about a
+     minute, measured). Done — the game never changes, because it only
+     ever pointed at this page.
+
+  Staged only: this page is NOT hosted anywhere until Wicho approves it
+  and the game door ships. See README.md in this folder.
+  ============================================================================
+-->
+<script>
+/* ==========================================================================
+   LINKS — THE LIFEBOAT BLOCK. The only place addresses live on this page.
+   --------------------------------------------------------------------------
+   Every visible row below is rendered from this block. To repair a dead
+   link, edit ONE address here (see the 4-step swap in the comment at the
+   top of this file) — the rows follow on their own. Do not edit addresses
+   anywhere else; there are none anywhere else.
+
+   The "fallbacks" list was filled Dec 29, 2026 from FALLBACKS.md (in
+   ccf-door-mockup/) — every URL opened and verified that day, in the
+   dossier's ranked order. Do not invent URLs; a new fallback earns its
+   slot the same way, by being opened and verified first.
+   ========================================================================== */
+var LINKS = {
+  ccf: {  /* Chicago Chess Foundation + Illinois Chess Association — the book */
+    /* SWAPPED Dec 29, 2026, per Wicho's ruling (14:45 PT): the Chicago
+       Chess Foundation's own site is now PRIMARY — the thank-you points
+       at the publisher's own shelf first — and the Illinois Chess
+       Association's copy, the original primary, is now fallback #1.
+       Both serve the identical document (byte-size identical, verified
+       Dec 29, 2026; see FALLBACKS.md in ccf-door-mockup/). */
+    primary:   'https://chicagochessfoundation.org/s/ccf_beginner-intermediate-curriculum_2015.pdf',
+    fallbacks: [
+      /* The Illinois Chess Association's copy — the original primary,
+         and the book's long-standing survivor home. */
+      'https://il-chess.org/wp-content/uploads/2010/08/ccf_beginner-intermediate-curriculum_2015.pdf'
+    ]
+  }
+};
+
+/* ==========================================================================
+   COPY — the words, English only.
+   Rows carry a "link" key into the LINKS block above — never a raw URL.
+   Row wording is the approved v3 mockup copy (ccf-door-mockup/CAPTIONS.md).
+   The closing line is Wicho's approved line. The intro and small print
+   are the v1 texts adapted to a single-resource page (the intro no longer
+   counts four doors in three languages; the small print returns to the
+   singular of the original approved panel copy) — flagged in the build
+   report.
+   ========================================================================== */
+var COPY = {
+  head: 'TEACH A KID TO PLAY',
+  monkLine: '\u201CYou\u2019re stepping out of the monastery for a moment.\u201D',
+  intro: 'A door for adults teaching kids chess. Everything behind it is theirs, not ours \u2014 the Monk just points down the road.',
+  smallPrint: 'Small print: we suggest opening it after our lessons. The book assumes you already know how to play.',
+  closing: 'Everything on this page was made by other people, and given away freely. None of it is ours \u2014 we only point down the road, with thanks.',
+  items: [
+    { link: 'ccf', name: 'Chicago Chess Foundation + Illinois Chess Association', desc: 'A free book: about 50 lessons for teaching kids chess, in one PDF.', dest: 'chicagochessfoundation.org \u00B7 PDF \u2197' }
+  ]
+};
+
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function renderDoorPage() {
+  document.getElementById('head').textContent = COPY.head;
+  document.getElementById('monkLine').textContent = COPY.monkLine;
+  document.getElementById('intro').textContent = COPY.intro;
+  document.getElementById('smallPrint').textContent = COPY.smallPrint;
+  document.getElementById('closing').textContent = COPY.closing;
+  var g = '';
+  for (var j = 0; j < COPY.items.length; j++) {
+    var it = COPY.items[j];
+    g += '<a class="row" href="' + LINKS[it.link].primary + '" target="_blank" rel="noopener">' +
+      '<div class="rn">' + esc(it.name) + '</div>' +
+      '<div class="rd">' + esc(it.desc) + '</div>' +
+      '<div class="ru">' + esc(it.dest) + '</div></a>';
+  }
+  document.getElementById('rows').innerHTML = g;
+}
+document.addEventListener('DOMContentLoaded', renderDoorPage);
+</script>
+<style>
+  /* The game's own visual world: black ground, cream text, gold Georgia
+     headings, dark-brown rows (#2b2118), gold #c9a86a. Styles copied from
+     the game's own stylesheet and the v1 door page — no new colors, no
+     external anything. */
+  *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+  body{background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;padding:12px 0 24px}
+  .w{width:min(92vw,420px);display:flex;flex-direction:column;align-items:center}
+  h1{text-align:center;font-size:24px;line-height:1.15}
+  .teacher{color:#c9a86a;font-family:Georgia,serif;font-style:italic;text-align:center;margin-top:6px}
+  .promise{color:#D9E6F2;font-size:13px;text-align:center;margin-top:8px;line-height:1.45}
+  .row{width:100%;background:#2b2118;color:#F5E6C8;border-radius:12px;padding:12px 14px;margin-top:6px;text-align:left;cursor:pointer;display:block;text-decoration:none}
+  .row .rn{font-weight:800;font-size:14.5px;line-height:1.3}
+  .row .rd{font-size:13px;line-height:1.45;margin-top:3px;color:#D9E6F2}
+  .row .ru{font-size:12px;margin-top:5px;color:#c9a86a;font-weight:700}
+  .small{color:#8a7a5c;font-size:11.5px;text-align:center;margin-top:16px;line-height:1.45;padding:0 10px}
+  .closing{color:#D9E6F2;font-size:13px;text-align:center;margin-top:14px;line-height:1.45;border-top:1px solid #2b2118;padding-top:14px}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1 id="head"></h1>
+  <p class="teacher" id="monkLine"></p>
+  <p class="promise" id="intro"></p>
+  <div id="rows" style="width:100%"></div>
+  <p class="small" id="smallPrint"></p>
+  <p class="closing" id="closing"></p>
+  <noscript><p class="promise">This page needs JavaScript to show its doors.</p></noscript>
+</div>
+</body>
+</html>
